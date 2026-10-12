@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Lokale Newman-rapporten (in GitHub Actions worden ze als artifact bewaard)
+assignments/*/reports/*
+!assignments/*/reports/.gitkeep
+
+# Editor- en OS-bestanden
+.vscode/
+.idea/
+.DS_Store
+*.log
