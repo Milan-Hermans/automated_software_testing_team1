@@ -1,93 +1,76 @@
 {
   "info": {
-    "_postman_id": "8a3f6c2e-4b1d-4e7a-9c5f-2d8e1b0a7c31",
+    "_postman_id": "0af19fbf-e386-4d5c-abc1-318e7eab6e20",
     "name": "QAcademy API - PE 1 (team 1)",
     "description": "API-tests voor QAcademy (PXL Automated Software Testing, PE 1, team 1).\n\n**Uitvoeren**\n- Postman: kies de environment 'QAcademy - team 1', vul bij `password` het wachtwoord van de testaccounts in (enkel als current value) en run de hele collectie.\n- Newman: `npm run test:a1 -- --env-var \"password=...\"` (zie README).\n\n**Opbouw**\n- Folders 01-08 volgen de epics van de user stories; elke testcase (TC-xx) controleert één regel uit de user stories. Het testplan staat in `docs/test-plan/testplan.md`.\n- Testnamen beginnen met hun TC-nummer, zodat het rapport rechtstreeks naar het testplan verwijst.\n- 'Setup', 'Fixture' en 'Opruimen' zijn geen testcases: ze maken data aan of ruimen op.\n\n**Variabelen**\n- Environment (verschilt per server): baseUrl, tokenUrl, clientId, gebruikersnamen, password, maxResponseTimeMs.\n- Collection (ontstaat tijdens de run): runId, id's van aangemaakte data, tokens.\n\n**Authenticatie**\nElke request kiest zijn rol met de header `Authorization: Bearer {{<rol>Token}}`. Het pre-request-script van de collectie haalt dat token bij Keycloak en hergebruikt het tot kort voor het verloopt.\n\n**Rode tests**\nEen rode test is een afwijking van de user stories (bug of performance-bevinding). De assertions zijn bewust niet aangepast om groen te worden; zie de bugrapporten.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38811439",
+    "_collection_link": "https://go.postman.co/collection/38811439-0af19fbf-e386-4d5c-abc1-318e7eab6e20?source=collection_link"
   },
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "// Authenticatie voor de hele collectie.",
-          "// Elke request kiest zijn rol via de header 'Authorization: Bearer {{<rol>Token}}'.",
-          "// Dit script haalt voor die rol een token bij Keycloak en hergebruikt het tot 30 s",
-          "// voor het verloopt (tokens leven ca. 5 minuten).",
-          "const ACCOUNTS = {",
-          "    admin: { user: pm.environment.get('adminUser'), pass: pm.environment.get('password') },",
-          "    instructor: { user: pm.environment.get('instructorUser'), pass: pm.environment.get('password') },",
-          "    student1: { user: pm.environment.get('student1User'), pass: pm.environment.get('password') },",
-          "    student2: { user: pm.environment.get('student2User'), pass: pm.environment.get('password') },",
-          "    student3: { user: pm.environment.get('student3User'), pass: pm.environment.get('password') },",
-          "    newInstructor: { user: pm.collectionVariables.get('newInstructorUsername'), pass: pm.collectionVariables.get('newUserPassword') },",
-          "    newStudent: { user: pm.collectionVariables.get('newStudentUsername'), pass: pm.collectionVariables.get('newUserPassword') }",
-          "};",
-          "",
-          "const header = pm.request.headers.get('Authorization') || '';",
-          "const match = header.match(/\\{\\{(\\w+)Token\\}\\}/);",
-          "",
-          "if (match && ACCOUNTS[match[1]]) {",
-          "    const role = match[1];",
-          "    const account = ACCOUNTS[role];",
-          "    const token = pm.collectionVariables.get(role + 'Token');",
-          "    const tokenUser = pm.collectionVariables.get(role + 'TokenUser');",
-          "    const expiresAt = Number(pm.collectionVariables.get(role + 'TokenExpiresAt') || 0);",
-          "",
-          "    if (!token || tokenUser !== account.user || Date.now() > expiresAt - 30000) {",
-          "        if (!account.pass) {",
-          "            console.error('Geen wachtwoord voor ' + role + '. Geef het mee met --env-var \"password=...\" of vul het in de environment in.');",
-          "        }",
-          "        pm.sendRequest({",
-          "            url: pm.environment.get('tokenUrl'),",
-          "            method: 'POST',",
-          "            header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
-          "            body: {",
-          "                mode: 'urlencoded',",
-          "                urlencoded: [",
-          "                    { key: 'grant_type', value: 'password' },",
-          "                    { key: 'client_id', value: pm.environment.get('clientId') },",
-          "                    { key: 'username', value: account.user },",
-          "                    { key: 'password', value: account.pass }",
-          "                ]",
-          "            }",
-          "        }, function (err, res) {",
-          "            if (err || res.code !== 200) {",
-          "                console.error('Token ophalen voor ' + role + ' mislukt: ' + (err || res.code));",
-          "                pm.collectionVariables.set(role + 'Token', '');",
-          "                return;",
-          "            }",
-          "            const body = res.json();",
-          "            pm.collectionVariables.set(role + 'Token', body.access_token);",
-          "            pm.collectionVariables.set(role + 'TokenUser', account.user);",
-          "            pm.collectionVariables.set(role + 'TokenExpiresAt', Date.now() + body.expires_in * 1000);",
-          "        });",
-          "    }",
-          "}"
-        ]
-      }
-    },
-    {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "// TC-66 (niet-functioneel): elke response moet binnen maxResponseTimeMs komen.",
-          "// Een overschrijding is een performance-bevinding, geen fout in de testcode.",
-          "const maxMs = Number(pm.environment.get('maxResponseTimeMs') || 2000);",
-          "pm.test('TC-66 Responstijd is lager dan ' + maxMs + ' ms', function () {",
-          "    pm.expect(pm.response.responseTime).to.be.below(maxMs);",
-          "});"
-        ]
-      }
-    }
-  ],
   "item": [
     {
       "name": "00 Setup - testdata",
-      "description": "Maakt de gedeelde testdata van deze run aan (unieke runId). Geen testcases, wel statuschecks zodat een mislukte setup meteen opvalt.",
       "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin login geslaagd\", () => {\n    pm.response.to.have.status(200);\n    const json = pm.response.json();\n    pm.environment.set(\"adminToken\", json.access_token);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{newStudentUsername}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{newUserPassword}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{tokenUrl}}",
+              "host": [
+                "{{tokenUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
         {
           "name": "Setup - Testdata resetten",
           "event": [
@@ -192,6 +175,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/locations",
               "host": [
@@ -202,15 +194,6 @@
                 "admin",
                 "locations"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 20\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given een admin-token\nWhen ik een locatie aanmaak met alle verplichte velden\nThen krijg ik 201 en dezelfde gegevens terug"
           },
@@ -246,6 +229,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{newInstructorUsername}}\",\n  \"email\": \"{{newInstructorUsername}}@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Instructor\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"INSTRUCTOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users",
               "host": [
@@ -256,15 +248,6 @@
                 "admin",
                 "users"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"{{newInstructorUsername}}\",\n  \"email\": \"{{newInstructorUsername}}@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Instructor\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"INSTRUCTOR\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Eigen instructor voor deze run. Die wordt aan de cursussen toegewezen; instructor.test blijft bewust NIET toegewezen (zie TC-52 en TC-55). Zo wijzigen we niets aan de gedeelde accounts."
           },
@@ -300,6 +283,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Free course\",\n  \"slug\": \"{{runId}}-free\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 16\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -310,15 +302,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Free course\",\n  \"slug\": \"{{runId}}-free\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 16\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -350,6 +333,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Free course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 16,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 10,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseFreeId}}",
               "host": [
@@ -361,15 +353,6 @@
                 "courses",
                 "{{courseFreeId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Free course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 16,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 10,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -443,6 +426,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Paid course\",\n  \"slug\": \"{{runId}}-paid\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 150,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -453,15 +445,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Paid course\",\n  \"slug\": \"{{runId}}-paid\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 150,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -493,6 +476,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Paid course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 150,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 10,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}",
               "host": [
@@ -504,15 +496,6 @@
                 "courses",
                 "{{coursePaidId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Paid course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 150,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 10,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -586,6 +569,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Draft course\",\n  \"slug\": \"{{runId}}-draft\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -596,15 +588,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Draft course\",\n  \"slug\": \"{{runId}}-draft\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -636,6 +619,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module C\",\n  \"description\": \"Derde module\",\n  \"sequenceIndex\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/modules",
               "host": [
@@ -648,15 +640,6 @@
                 "{{coursePaidId}}",
                 "modules"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module C\",\n  \"description\": \"Derde module\",\n  \"sequenceIndex\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -688,6 +671,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module A\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/modules",
               "host": [
@@ -700,15 +692,6 @@
                 "{{coursePaidId}}",
                 "modules"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module A\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -740,6 +723,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module B\",\n  \"description\": \"Tweede module\",\n  \"sequenceIndex\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/modules",
               "host": [
@@ -752,24 +744,15 @@
                 "{{coursePaidId}}",
                 "modules"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module B\",\n  \"description\": \"Tweede module\",\n  \"sequenceIndex\": 2\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Maakt de gedeelde testdata van deze run aan (unieke runId). Geen testcases, wel statuschecks zodat een mislukte setup meteen opvalt."
     },
     {
       "name": "01 Autorisatie",
-      "description": "Rolgebaseerde toegang over de epics heen: zonder token, verkeerde rol.",
       "item": [
         {
           "name": "TC-01 Zonder token: eigen inschrijvingen opvragen",
@@ -875,6 +858,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Forbidden course\",\n  \"slug\": \"{{runId}}-forbidden\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -885,15 +877,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Forbidden course\",\n  \"slug\": \"{{runId}}-forbidden\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given een INSTRUCTOR-token\nWhen ik een cursus probeer aan te maken\nThen krijg ik 403 Forbidden (enkel ADMIN)"
           },
@@ -926,6 +909,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseDraftId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -936,24 +928,15 @@
                 "subscriptions"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{courseDraftId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "Given een ADMIN-token\nWhen ik me probeer in te schrijven\nThen krijg ik 403 Forbidden (enkel STUDENT)\n\nBewust op de DRAFT-cursus: lukt de rolcontrole niet (bug), dan stopt de businesslogica de inschrijving toch (409) en ontstaat er geen data."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Rolgebaseerde toegang over de epics heen: zonder token, verkeerde rol."
     },
     {
       "name": "02 Publieke catalogus (US-01 - US-03)",
-      "description": "Endpoints zonder token. Alle zoekopdrachten filteren op de runId, zodat enkel de cursussen van deze run meetellen.",
       "item": [
         {
           "name": "TC-05 Catalogus van deze run",
@@ -2133,11 +2116,11 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Endpoints zonder token. Alle zoekopdrachten filteren op de runId, zodat enkel de cursussen van deze run meetellen."
     },
     {
       "name": "03 Student - inschrijven en betalen (US-04 - US-07)",
-      "description": "Inschrijvingen en betalingen vanuit het standpunt van de student.",
       "item": [
         {
           "name": "TC-16 Inschrijven op de gratis cursus",
@@ -2187,6 +2170,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseFreeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -2196,15 +2188,6 @@
                 "api",
                 "subscriptions"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{courseFreeId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given een gepubliceerde cursus met prijs 0\nWhen student 1 zich inschrijft\nThen krijgt hij 201 en status CONFIRMED (niets te betalen)"
           },
@@ -2245,6 +2228,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -2254,15 +2246,6 @@
                 "api",
                 "subscriptions"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2294,6 +2277,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseDraftId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -2303,15 +2295,6 @@
                 "api",
                 "subscriptions"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{courseDraftId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2343,6 +2326,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -2352,15 +2344,6 @@
                 "api",
                 "subscriptions"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given student 1 heeft al een actieve inschrijving (PENDING_PAYMENT)\nWhen hij zich opnieuw inschrijft\nThen krijgt hij 409: één actieve inschrijving per student per cursus"
           },
@@ -2477,6 +2460,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{subPaidS1Id}}/checkout",
               "host": [
@@ -2488,15 +2480,6 @@
                 "{{subPaidS1Id}}",
                 "checkout"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given een inschrijving van student 1\nWhen student 2 ze probeert te betalen\nThen krijgt hij 404 (geen 403, zodat niet uitlekt dat de inschrijving bestaat)"
           },
@@ -2529,6 +2512,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"WALLET\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{subPaidS1Id}}/checkout",
               "host": [
@@ -2540,15 +2532,6 @@
                 "{{subPaidS1Id}}",
                 "checkout"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"method\": \"WALLET\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Wallets starten op 0 EUR en kunnen niet opgeladen worden, dus WALLET geeft altijd 409. Deze test komt vóór TC-23, zodat de 409 niet door een andere status komt."
           },
@@ -2594,6 +2577,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{subPaidS1Id}}/checkout",
               "host": [
@@ -2605,15 +2597,6 @@
                 "{{subPaidS1Id}}",
                 "checkout"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2645,6 +2628,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{subPaidS1Id}}/checkout",
               "host": [
@@ -2656,15 +2648,6 @@
                 "{{subPaidS1Id}}",
                 "checkout"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "US-07: 'worth checking whether paying for an already-CONFIRMED/CANCELLED subscription is actually blocked.'"
           },
@@ -2850,6 +2833,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{subFreeS1Id}}/checkout",
               "host": [
@@ -2861,15 +2853,6 @@
                 "{{subFreeS1Id}}",
                 "checkout"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -2904,6 +2887,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -2914,24 +2906,15 @@
                 "subscriptions"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{coursePaidId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "Geen testcase. Zorgt voor een PENDING_PAYMENT-inschrijving, nodig voor TC-42, TC-47 en TC-54."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Inschrijvingen en betalingen vanuit het standpunt van de student."
     },
     {
       "name": "04 Admin - cursussen en modules (US-09 - US-20)",
-      "description": "Levenscyclus van een cursus (DRAFT, PUBLISHED, CANCELLED), modules en roster.",
       "item": [
         {
           "name": "TC-28 Cursus aanmaken",
@@ -2972,6 +2955,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 75,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -2982,15 +2974,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Temp course\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 75,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3028,6 +3011,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Invalid slug\",\n  \"slug\": \"Niet Kebab\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -3038,15 +3030,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Invalid slug\",\n  \"slug\": \"Niet Kebab\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3084,6 +3067,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"slug\": \"{{runId}}-blank-title\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -3094,15 +3086,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"\",\n  \"slug\": \"{{runId}}-blank-title\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3140,6 +3123,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Negative price\",\n  \"slug\": \"{{runId}}-negative-price\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": -1,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -3150,15 +3142,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Negative price\",\n  \"slug\": \"{{runId}}-negative-price\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": -1,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3196,6 +3179,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Too old\",\n  \"slug\": \"{{runId}}-min-age\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 121\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -3206,15 +3198,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Too old\",\n  \"slug\": \"{{runId}}-min-age\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": 121\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3252,6 +3235,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Duplicate slug\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses",
               "host": [
@@ -3262,15 +3254,6 @@
                 "admin",
                 "courses"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Duplicate slug\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3342,6 +3325,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 75,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{endDateTime}}\",\n  \"endDateTime\": \"{{startDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}",
               "host": [
@@ -3353,15 +3345,6 @@
                 "courses",
                 "{{courseTmpId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Temp course\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 75,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{endDateTime}}\",\n  \"endDateTime\": \"{{startDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3409,6 +3392,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course (bijgewerkt)\",\n  \"description\": \"Bijgewerkt via PUT\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}",
               "host": [
@@ -3420,15 +3412,6 @@
                 "courses",
                 "{{courseTmpId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Temp course (bijgewerkt)\",\n  \"description\": \"Bijgewerkt via PUT\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Given een DRAFT-cursus\nWhen ik alle velden bijwerk, met een nieuwe titel\nThen zijn de nieuwe waarden opgeslagen, blijft de slug (onveranderlijk) dezelfde en blijft de status DRAFT"
           },
@@ -3464,6 +3447,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course (bijgewerkt)\",\n  \"description\": \"Bijgewerkt via PUT\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}",
               "host": [
@@ -3475,15 +3467,6 @@
                 "courses",
                 "{{courseTmpId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Temp course (bijgewerkt)\",\n  \"description\": \"Bijgewerkt via PUT\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": []\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "US-12: 'instructorIds fully replaces the course's instructor set - not additive.'\nGiven een cursus met 1 instructor\nWhen ik instructorIds = [] stuur\nThen heeft de cursus geen instructors meer"
           },
@@ -3600,6 +3583,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course (gepubliceerd)\",\n  \"description\": \"Bijgewerkt na publicatie\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}",
               "host": [
@@ -3611,15 +3603,6 @@
                 "courses",
                 "{{courseTmpId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Temp course (gepubliceerd)\",\n  \"description\": \"Bijgewerkt na publicatie\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": []\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3659,6 +3642,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module X\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}/modules",
               "host": [
@@ -3671,15 +3663,6 @@
                 "{{courseTmpId}}",
                 "modules"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module X\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -3714,6 +3697,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module Y\",\n  \"description\": \"Zelfde sequenceIndex als Module X\",\n  \"sequenceIndex\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}/modules",
               "host": [
@@ -3726,15 +3718,6 @@
                 "{{courseTmpId}}",
                 "modules"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module Y\",\n  \"description\": \"Zelfde sequenceIndex als Module X\",\n  \"sequenceIndex\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "US-17: 'Nothing prevents two modules on the same course sharing a sequenceIndex - worth probing.'"
           },
@@ -3809,6 +3792,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Module X (bijgewerkt)\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/modules/{{moduleAId}}",
               "host": [
@@ -3820,15 +3812,6 @@
                 "modules",
                 "{{moduleAId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Module X (bijgewerkt)\",\n  \"description\": \"Eerste module\",\n  \"sequenceIndex\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -4258,6 +4241,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseFreeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/subscriptions",
               "host": [
@@ -4267,15 +4259,6 @@
                 "api",
                 "subscriptions"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{courseFreeId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Geen testcase: actieve inschrijving nodig voor TC-44."
           },
@@ -4590,11 +4573,11 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Levenscyclus van een cursus (DRAFT, PUBLISHED, CANCELLED), modules en roster."
     },
     {
       "name": "05 Admin - locaties (US-21 - US-25)",
-      "description": "CRUD op locaties en de verwijderbeveiliging.",
       "item": [
         {
           "name": "TC-48b Locatie staat in de lijst",
@@ -4714,6 +4697,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/locations",
               "host": [
@@ -4724,15 +4716,6 @@
                 "admin",
                 "locations"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 10\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -4767,6 +4750,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/locations/{{locationId}}",
               "host": [
@@ -4778,15 +4770,6 @@
                 "locations",
                 "{{locationId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 30\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -4818,6 +4801,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/locations/{{locationId}}",
               "host": [
@@ -4829,15 +4821,6 @@
                 "locations",
                 "{{locationId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{runId}} Testlokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 30\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -4911,6 +4894,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{runId}} Ongebruikt lokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/locations",
               "host": [
@@ -4921,15 +4913,6 @@
                 "admin",
                 "locations"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{runId}} Ongebruikt lokaal\",\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5010,11 +4993,11 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "CRUD op locaties en de verwijderbeveiliging."
     },
     {
       "name": "06 Aanwezigheden en examenresultaten (US-26 - US-28, US-08)",
-      "description": "Toegang van admin en instructors, upsert-gedrag en validatie.",
       "item": [
         {
           "name": "TC-52a Admin leest aanwezigheden",
@@ -5164,6 +5147,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student1UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/attendance",
               "host": [
@@ -5176,15 +5168,6 @@
                 "{{coursePaidId}}",
                 "attendance"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student1UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5216,6 +5199,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student1UserId}}\",\n      \"status\": \"ABSENT\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/attendance",
               "host": [
@@ -5228,15 +5220,6 @@
                 "{{coursePaidId}}",
                 "attendance"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student1UserId}}\",\n      \"status\": \"ABSENT\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5318,6 +5301,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student2UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/attendance",
               "host": [
@@ -5330,15 +5322,6 @@
                 "{{coursePaidId}}",
                 "attendance"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student2UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Enkel studenten met een CONFIRMED inschrijving mogen gemarkeerd worden."
           },
@@ -5371,6 +5354,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 70,\n  \"passed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/exam-results",
               "host": [
@@ -5381,15 +5373,6 @@
                 "admin",
                 "exam-results"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 70,\n  \"passed\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5426,6 +5409,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 45,\n  \"passed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/exam-results",
               "host": [
@@ -5436,15 +5428,6 @@
                 "admin",
                 "exam-results"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 45,\n  \"passed\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5479,6 +5462,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 80,\n  \"passed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/exam-results",
               "host": [
@@ -5489,15 +5481,6 @@
                 "admin",
                 "exam-results"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"userId\": \"{{student1UserId}}\",\n  \"courseId\": \"{{coursePaidId}}\",\n  \"score\": 80,\n  \"passed\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5546,11 +5529,11 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Toegang van admin en instructors, upsert-gedrag en validatie."
     },
     {
       "name": "07 Admin - accounts (US-29 - US-34)",
-      "description": "Accounts aanmaken, wijzigen, uit- en inschakelen. Enkel zelf aangemaakte accounts worden gewijzigd: Keycloak is gedeeld met team 2.",
       "item": [
         {
           "name": "TC-57a Student-account aanmaken",
@@ -5588,6 +5571,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{newStudentUsername}}\",\n  \"email\": \"{{newStudentUsername}}@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Student\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"STUDENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users",
               "host": [
@@ -5598,15 +5590,6 @@
                 "admin",
                 "users"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"{{newStudentUsername}}\",\n  \"email\": \"{{newStudentUsername}}@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Student\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"STUDENT\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Het wachtwoord heeft exact 8 tekens: de ondergrens (grenswaarde) uit US-29."
           },
@@ -5719,12 +5702,6 @@
                 "value": "application/x-www-form-urlencoded"
               }
             ],
-            "url": {
-              "raw": "{{tokenUrl}}",
-              "host": [
-                "{{tokenUrl}}"
-              ]
-            },
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -5748,6 +5725,12 @@
                   "value": "{{newUserPassword}}",
                   "type": "text"
                 }
+              ]
+            },
+            "url": {
+              "raw": "{{tokenUrl}}",
+              "host": [
+                "{{tokenUrl}}"
               ]
             }
           },
@@ -5786,6 +5769,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{runId}}-admin\",\n  \"email\": \"{{runId}}-admin@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Admin\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users",
               "host": [
@@ -5796,15 +5788,6 @@
                 "admin",
                 "users"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"{{runId}}-admin\",\n  \"email\": \"{{runId}}-admin@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Admin\",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"ADMIN\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5842,6 +5825,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{runId}}-short\",\n  \"email\": \"{{runId}}-short@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Student\",\n  \"password\": \"Qa1!234\",\n  \"role\": \"STUDENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users",
               "host": [
@@ -5852,15 +5844,6 @@
                 "admin",
                 "users"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"{{runId}}-short\",\n  \"email\": \"{{runId}}-short@example.com\",\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Student\",\n  \"password\": \"Qa1!234\",\n  \"role\": \"STUDENT\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             },
             "description": "Grenswaarde: 7 tekens is net onder het minimum van 8 (TC-57 gebruikt exact 8)."
           },
@@ -5896,6 +5879,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Hernoemd\",\n  \"role\": \"STUDENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users/{{newStudentId}}",
               "host": [
@@ -5907,15 +5899,6 @@
                 "users",
                 "{{newStudentId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Hernoemd\",\n  \"role\": \"STUDENT\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -5947,6 +5930,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Hernoemd\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/admin/users/{{newStudentId}}",
               "host": [
@@ -5958,15 +5950,6 @@
                 "users",
                 "{{newStudentId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Hernoemd\",\n  \"role\": \"ADMIN\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -6039,12 +6022,6 @@
                 "value": "application/x-www-form-urlencoded"
               }
             ],
-            "url": {
-              "raw": "{{tokenUrl}}",
-              "host": [
-                "{{tokenUrl}}"
-              ]
-            },
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -6068,6 +6045,12 @@
                   "value": "{{newUserPassword}}",
                   "type": "text"
                 }
+              ]
+            },
+            "url": {
+              "raw": "{{tokenUrl}}",
+              "host": [
+                "{{tokenUrl}}"
               ]
             }
           },
@@ -6141,12 +6124,6 @@
                 "value": "application/x-www-form-urlencoded"
               }
             ],
-            "url": {
-              "raw": "{{tokenUrl}}",
-              "host": [
-                "{{tokenUrl}}"
-              ]
-            },
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -6171,19 +6148,24 @@
                   "type": "text"
                 }
               ]
+            },
+            "url": {
+              "raw": "{{tokenUrl}}",
+              "host": [
+                "{{tokenUrl}}"
+              ]
             }
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Accounts aanmaken, wijzigen, uit- en inschakelen. Enkel zelf aangemaakte accounts worden gewijzigd: Keycloak is gedeeld met team 2."
     },
     {
       "name": "08 Scenario's",
-      "description": "Langere scenario's die meerdere user stories na elkaar doorlopen.",
       "item": [
         {
           "name": "TC-62 Scenario 1 - Van nieuwe cursus tot examenresultaat",
-          "description": "Admin maakt, plant en publiceert een betalende cursus met de eigen instructor. Student 3 vindt ze in de catalogus, schrijft in en betaalt. De admin ziet hem in de roster, de instructor registreert aanwezigheid en een examenresultaat, en de student ziet dat resultaat. (Het voorbeeld 'enroll -> pay -> attend -> certificate' uit hoofdstuk 1.)",
           "item": [
             {
               "name": "TC-62 Stap 1 - Admin maakt de cursus aan",
@@ -6215,6 +6197,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s1 Scenario 1\",\n  \"slug\": \"{{runId}}-s1\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 99,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses",
                   "host": [
@@ -6225,15 +6216,6 @@
                     "admin",
                     "courses"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s1 Scenario 1\",\n  \"slug\": \"{{runId}}-s1\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 99,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6265,6 +6247,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s1 Scenario 1\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 99,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses/{{s1CourseId}}",
                   "host": [
@@ -6276,15 +6267,6 @@
                     "courses",
                     "{{s1CourseId}}"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s1 Scenario 1\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 99,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": [\n    \"{{newInstructorId}}\"\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6405,6 +6387,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s1CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -6414,15 +6405,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s1CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6457,6 +6439,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/payments/{{s1SubId}}/checkout",
                   "host": [
@@ -6468,15 +6459,6 @@
                     "{{s1SubId}}",
                     "checkout"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6555,6 +6537,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student3UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses/{{s1CourseId}}/attendance",
                   "host": [
@@ -6567,15 +6558,6 @@
                     "{{s1CourseId}}",
                     "attendance"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"entries\": [\n    {\n      \"userId\": \"{{student3UserId}}\",\n      \"status\": \"PRESENT\"\n    }\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6607,6 +6589,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{student3UserId}}\",\n  \"courseId\": \"{{s1CourseId}}\",\n  \"score\": 90,\n  \"passed\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/exam-results",
                   "host": [
@@ -6617,15 +6608,6 @@
                     "admin",
                     "exam-results"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"userId\": \"{{student3UserId}}\",\n  \"courseId\": \"{{s1CourseId}}\",\n  \"score\": 90,\n  \"passed\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6715,11 +6697,11 @@
               },
               "response": []
             }
-          ]
+          ],
+          "description": "Admin maakt, plant en publiceert een betalende cursus met de eigen instructor. Student 3 vindt ze in de catalogus, schrijft in en betaalt. De admin ziet hem in de roster, de instructor registreert aanwezigheid en een examenresultaat, en de student ziet dat resultaat. (Het voorbeeld 'enroll -> pay -> attend -> certificate' uit hoofdstuk 1.)"
         },
         {
           "name": "TC-63 Scenario 2 - HARD_CAP telt enkel CONFIRMED",
-          "description": "US-04: 'Capacity is counted by CONFIRMED subscriptions only ... Worth designing a boundary test around this distinction.' Cursus met maxSubscribers 1: twee onbetaalde inschrijvingen mogen, na één betaling is de cursus vol.",
           "item": [
             {
               "name": "TC-63 Stap 1 - Admin maakt de cursus aan",
@@ -6751,6 +6733,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s2 Scenario 2\",\n  \"slug\": \"{{runId}}-s2\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses",
                   "host": [
@@ -6761,15 +6752,6 @@
                     "admin",
                     "courses"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s2 Scenario 2\",\n  \"slug\": \"{{runId}}-s2\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6801,6 +6783,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s2 Scenario 2\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses/{{s2CourseId}}",
                   "host": [
@@ -6812,15 +6803,6 @@
                     "courses",
                     "{{s2CourseId}}"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s2 Scenario 2\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 50,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6900,6 +6882,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -6909,15 +6900,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -6952,6 +6934,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -6961,15 +6952,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7004,6 +6986,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/payments/{{s2SubS1Id}}/checkout",
                   "host": [
@@ -7015,15 +7006,6 @@
                     "{{s2SubS1Id}}",
                     "checkout"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7055,6 +7037,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7064,24 +7055,15 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s2CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
             }
-          ]
+          ],
+          "description": "US-04: 'Capacity is counted by CONFIRMED subscriptions only ... Worth designing a boundary test around this distinction.' Cursus met maxSubscribers 1: twee onbetaalde inschrijvingen mogen, na één betaling is de cursus vol."
         },
         {
           "name": "TC-64 Scenario 3 - Wachtlijst bij een betalende cursus",
-          "description": "US-06: bij annulering van een CONFIRMED plaats schuift de oudste WAITLISTED-inschrijving door, naar PENDING_PAYMENT omdat de cursus betalend is. De tweede wachtende blijft wachten.",
           "item": [
             {
               "name": "TC-64 Stap 1 - Admin maakt de cursus aan",
@@ -7113,6 +7095,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s3 Scenario 3\",\n  \"slug\": \"{{runId}}-s3\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 60,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses",
                   "host": [
@@ -7123,15 +7114,6 @@
                     "admin",
                     "courses"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s3 Scenario 3\",\n  \"slug\": \"{{runId}}-s3\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 60,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7163,6 +7145,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s3 Scenario 3\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 60,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses/{{s3CourseId}}",
                   "host": [
@@ -7174,15 +7165,6 @@
                     "courses",
                     "{{s3CourseId}}"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s3 Scenario 3\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 60,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7262,6 +7244,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7271,15 +7262,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7311,6 +7293,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/payments/{{s3SubS1Id}}/checkout",
                   "host": [
@@ -7322,15 +7313,6 @@
                     "{{s3SubS1Id}}",
                     "checkout"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"method\": \"EXTERNAL\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7368,6 +7350,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7377,15 +7368,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7423,6 +7405,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7432,15 +7423,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s3CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7566,11 +7548,11 @@
               },
               "response": []
             }
-          ]
+          ],
+          "description": "US-06: bij annulering van een CONFIRMED plaats schuift de oudste WAITLISTED-inschrijving door, naar PENDING_PAYMENT omdat de cursus betalend is. De tweede wachtende blijft wachten."
         },
         {
           "name": "TC-65 Scenario 4 - Wachtlijst bij een gratis cursus",
-          "description": "Zelfde regel als scenario 3, maar de andere tak van de beslissingstabel: bij een gratis cursus wordt de doorgeschoven student meteen CONFIRMED.",
           "item": [
             {
               "name": "TC-65 Stap 1 - Admin maakt de cursus aan",
@@ -7602,6 +7584,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s4 Scenario 4\",\n  \"slug\": \"{{runId}}-s4\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses",
                   "host": [
@@ -7612,15 +7603,6 @@
                     "admin",
                     "courses"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s4 Scenario 4\",\n  \"slug\": \"{{runId}}-s4\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7652,6 +7634,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{runId}}-s4 Scenario 4\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/courses/{{s4CourseId}}",
                   "host": [
@@ -7663,15 +7654,6 @@
                     "courses",
                     "{{s4CourseId}}"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"{{runId}}-s4 Scenario 4\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 0,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": null,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 1,\n  \"instructorIds\": []\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7751,6 +7733,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s4CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7760,15 +7751,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s4CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7806,6 +7788,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"{{s4CourseId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{baseUrl}}/api/subscriptions",
                   "host": [
@@ -7815,15 +7806,6 @@
                     "api",
                     "subscriptions"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courseId\": \"{{s4CourseId}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
               "response": []
@@ -7907,13 +7889,14 @@
               },
               "response": []
             }
-          ]
+          ],
+          "description": "Zelfde regel als scenario 3, maar de andere tak van de beslissingstabel: bij een gratis cursus wordt de doorgeschoven student meteen CONFIRMED."
         }
-      ]
+      ],
+      "description": "Langere scenario's die meerdere user stories na elkaar doorlopen."
     },
     {
       "name": "99 Opruimen",
-      "description": "Verwijdert de testdata van deze run. Geen testcases.",
       "item": [
         {
           "name": "Opruimen - Testdata resetten",
@@ -8391,7 +8374,86 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Verwijdert de testdata van deze run. Geen testcases."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Authenticatie voor de hele collectie.",
+          "// Elke request kiest zijn rol via de header 'Authorization: Bearer {{<rol>Token}}'.",
+          "// Dit script haalt voor die rol een token bij Keycloak en hergebruikt het tot 30 s",
+          "// voor het verloopt (tokens leven ca. 5 minuten).",
+          "const ACCOUNTS = {",
+          "    admin: { user: pm.environment.get('adminUser'), pass: pm.environment.get('password') },",
+          "    instructor: { user: pm.environment.get('instructorUser'), pass: pm.environment.get('password') },",
+          "    student1: { user: pm.environment.get('student1User'), pass: pm.environment.get('password') },",
+          "    student2: { user: pm.environment.get('student2User'), pass: pm.environment.get('password') },",
+          "    student3: { user: pm.environment.get('student3User'), pass: pm.environment.get('password') },",
+          "    newInstructor: { user: pm.collectionVariables.get('newInstructorUsername'), pass: pm.collectionVariables.get('newUserPassword') },",
+          "    newStudent: { user: pm.collectionVariables.get('newStudentUsername'), pass: pm.collectionVariables.get('newUserPassword') }",
+          "};",
+          "",
+          "const header = pm.request.headers.get('Authorization') || '';",
+          "const match = header.match(/\\{\\{(\\w+)Token\\}\\}/);",
+          "",
+          "if (match && ACCOUNTS[match[1]]) {",
+          "    const role = match[1];",
+          "    const account = ACCOUNTS[role];",
+          "    const token = pm.collectionVariables.get(role + 'Token');",
+          "    const tokenUser = pm.collectionVariables.get(role + 'TokenUser');",
+          "    const expiresAt = Number(pm.collectionVariables.get(role + 'TokenExpiresAt') || 0);",
+          "",
+          "    if (!token || tokenUser !== account.user || Date.now() > expiresAt - 30000) {",
+          "        if (!account.pass) {",
+          "            console.error('Geen wachtwoord voor ' + role + '. Geef het mee met --env-var \"password=...\" of vul het in de environment in.');",
+          "        }",
+          "        pm.sendRequest({",
+          "            url: pm.environment.get('tokenUrl'),",
+          "            method: 'POST',",
+          "            header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
+          "            body: {",
+          "                mode: 'urlencoded',",
+          "                urlencoded: [",
+          "                    { key: 'grant_type', value: 'password' },",
+          "                    { key: 'client_id', value: pm.environment.get('clientId') },",
+          "                    { key: 'username', value: account.user },",
+          "                    { key: 'password', value: account.pass }",
+          "                ]",
+          "            }",
+          "        }, function (err, res) {",
+          "            if (err || res.code !== 200) {",
+          "                console.error('Token ophalen voor ' + role + ' mislukt: ' + (err || res.code));",
+          "                pm.collectionVariables.set(role + 'Token', '');",
+          "                return;",
+          "            }",
+          "            const body = res.json();",
+          "            pm.collectionVariables.set(role + 'Token', body.access_token);",
+          "            pm.collectionVariables.set(role + 'TokenUser', account.user);",
+          "            pm.collectionVariables.set(role + 'TokenExpiresAt', Date.now() + body.expires_in * 1000);",
+          "        });",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// TC-66 (niet-functioneel): elke response moet binnen maxResponseTimeMs komen.",
+          "// Een overschrijding is een performance-bevinding, geen fout in de testcode.",
+          "const maxMs = Number(pm.environment.get('maxResponseTimeMs') || 2000);",
+          "pm.test('TC-66 Responstijd is lager dan ' + maxMs + ' ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(maxMs);",
+          "});"
+        ]
+      }
     }
   ],
   "variable": [
