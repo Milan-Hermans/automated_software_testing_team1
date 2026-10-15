@@ -4,6 +4,14 @@ Deze repository bevat de testoplossingen voor drie opdrachten. Elke opdracht
 heeft een eigen rubricbestand. Opdracht 1 heeft al een uitgewerkte basisstructuur;
 opdrachten 2 en 3 blijven voorlopig leeg totdat hun vereisten bekend zijn.
 
+## Logboeken
+| assignment | logboek |
+|---|---|
+| assignment 1 | [`assignments/assignment-1/docs/logboek.md`](assignments/assignment-1/docs/logboek.md) |
+| assignment 2 | [`assignments/assignment-2/docs/logboek.md`](assignments/assignment-2/docs/logboek.md) |
+| assignment 3 | [`assignments/assignment-3/docs/logboek.md`](assignments/assignment-3/docs/logboek.md) |
+
+
 ## Mappenstructuur
 
 ```text
