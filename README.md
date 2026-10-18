@@ -58,5 +58,5 @@ Meer uitleg in de README van de opdracht.
 - Bug reports volgen het template van de opdracht. Screenshots horen in `bug-reports/images/` en worden gelinkt in het report.
 - Gegenereerde rapporten komen in de `reports/`-map van de opdracht en gaan niet in git. In GitHub Actions worden ze als artifact bewaard.
 - Workflows staan onder `.github/workflows/` en hebben het opdrachtnummer in hun naam.
-- Geen tokens of persoonlijke secrets in git. Uitzondering: het wachtwoord van de gedeelde testaccounts van de schoolomgeving staat in de environment van team 1, zodat de tests na een clone meteen werken.
+- Geen tokens of persoonlijke secrets in git. Uitzondering: het wachtwoord van de gedeelde testaccounts van de schoolomgeving staat in de environment van team 1, zodat de tests lokaal en in Postman na een clone meteen werken. GitHub Actions gebruikt die waarde niet, maar haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD`.
 - Dependencies krijgen een vaste versie in `package-lock.json`. Installeer altijd met `npm ci`.

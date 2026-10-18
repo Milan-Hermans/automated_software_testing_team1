@@ -34,7 +34,7 @@ Dit plan beschrijft hoe we de REST API van QAcademy geautomatiseerd testen met P
 |---|---|
 | API team 1 | https://qacademya.duckdns.org (Swagger: `/swagger-ui.html`) |
 | Keycloak | https://qacademy-auth.duckdns.org, realm `qacademy`, client `qacademy-test-tools` (gedeeld met team 2) |
-| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat in de environment van team 1 (optioneel te overschrijven met `--env-var` of de secret `QACADEMY_PASSWORD`) |
+| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat in de environment van team 1 voor lokaal gebruik; GitHub Actions gebruikt enkel de secret `QACADEMY_PASSWORD` |
 | Postman | collectie `postman/collections/qacademy-api.postman_collection.json`, environments `postman/environments/qacademy-team1/-team2` |
 | Newman | 6.x met reporters cli, htmlextra (HTML-rapport), junit en json |
 | CI | GitHub Actions, `.github/workflows/assignment-1-api-tests.yml`, manueel te starten |
