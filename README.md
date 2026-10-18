@@ -1,43 +1,62 @@
 # QAcademy API testing
 
-Deze repository bevat de testoplossingen voor drie opdrachten. Elke opdracht
-heeft een eigen rubricbestand. Opdracht 1 heeft al een uitgewerkte basisstructuur;
-opdrachten 2 en 3 blijven voorlopig leeg totdat hun vereisten bekend zijn.
+Testoplossingen van team 1 (Milan Hermans, Niek Herrebout) voor de permanente evaluatie van het vak Automated Software Testing (PXL, 43SWM3230). We testen QAcademy, een opleidingsplatform met een Spring Boot-API achter Keycloak.
+
+Elke opdracht heeft een eigen map onder `assignments/` met een eigen README. Daar staat de uitleg over hoe je de tests draait, waar het testplan en de bug reports staan, enzovoort.
+
+## Opdrachten
+
+| Opdracht | Onderwerp | Uitleg | Logboek |
+|---|---|---|---|
+| Opdracht 1 | API-tests met Postman en Newman | [`assignments/assignment-1/README.md`](assignments/assignment-1/README.md) | [`logboek.md`](assignments/assignment-1/docs/logboek.md) |
+| Opdracht 2 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-2/docs/logboek.md) |
+| Opdracht 3 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-3/docs/logboek.md) |
+
+## Snel starten
+
+Vereist: Node.js 22 (dezelfde versie als in GitHub Actions).
+
+```bash
+npm ci            # Newman en de htmlextra-reporter installeren (versies vast in package-lock.json)
+npm run test:a1   # opdracht 1: Postman-collectie tegen de server van team 1
+```
+
+Meer uitleg in de README van de opdracht.
 
 ## Mappenstructuur
 
 ```text
 .
 ├── .github/
-│   └── workflows/                 # Workflows voor alle opdrachten
+│   └── workflows/
+│       └── assignment-1-api-tests.yml  # Opdracht 1: Newman manueel starten in GitHub Actions
+├── package.json                        # Newman + reporters, npm-scripts per opdracht
+├── package-lock.json
+├── tools/
+│   └── newman-summary.mjs              # Zet een Newman JSON-rapport om naar een samenvatting voor GitHub Actions
 └── assignments/
-    ├── assignment-1/
-    │   ├── assignment.md          # Opdrachtbeschrijving
-    │   ├── rubrics/               # Rubric voor deze opdracht (.xlsx, enz.)
-    │   ├── bug-reports/
-    │   │   └── images/            # Screenshots bij bugrapporten
-    │   ├── docs/
-    │   │   └── test-plan/         # Testplan
-    │   ├── postman/
-    │   │   ├── collections/       # Postman-collecties (.json)
-    │   │   ├── environments/      # Postman-environments (.json)
-    │   │   └── data/              # CSV/JSON-data voor data-driven runs
-    │   └── reports/               # Newman-rapporten
+    ├── assignment-1/                   # API testing (zie de README in die map)
+    │   ├── README.md
+    │   ├── assignment.md               # Opdrachtbeschrijving
+    │   ├── rubrics/                    # Rubric en user stories van de SUT
+    │   ├── docs/                       # Logboek en testplan
+    │   ├── postman/                    # Collectie en environments
+    │   ├── bug-reports/                # Bug reports + template, screenshots in images/
+    │   └── reports/                    # Newman-rapporten (niet in git)
     ├── assignment-2/
-    │   └── rubrics/               # Rubric; overige mappen volgen later
+    │   ├── docs/logboek.md
+    │   └── rubrics/                    # Volgt zodra de opdracht bekend is
     └── assignment-3/
-        └── rubrics/               # Rubric; overige mappen volgen later
+        ├── docs/logboek.md
+        └── rubrics/                    # Volgt zodra de opdracht bekend is
 ```
 
-## Belangrijke afspraken
+## Afspraken
 
-- Voeg geen wachtwoorden, tokens of andere secrets toe aan Git.
-- Bewaar de rubric van elke opdracht in de bijbehorende `rubrics/`-map.
-- Gebruik voor elke opdracht een eigen structuur zodra de vereisten bekend zijn.
-- Gebruik environment-templates zonder echte credentials; gevoelige waarden
-  worden via Newman/GitHub Actions aangeleverd.
-- Afbeeldingen bij bugrapporten horen in
-  `assignments/assignment-x/bug-reports/images/`.
-- Gegenereerde rapporten horen in de `reports/`-map van de juiste opdracht.
-- GitHub Actions-workflows blijven onder `.github/workflows/`, maar krijgen een
-  duidelijke naam met het opdrachtnummer.
+- Elke opdracht heeft haar eigen map met een README, `rubrics/`, `docs/` (logboek en testplan) en, waar nodig, `bug-reports/` en `reports/`.
+- Het logboek van een opdracht vullen we aan na elke werksessie: datum, wie, wat.
+- Bug reports volgen het template van de opdracht. Screenshots horen in `bug-reports/images/` en worden gelinkt in het report.
+- Gegenereerde rapporten komen in de `reports/`-map van de opdracht en gaan niet in git. In GitHub Actions worden ze als artifact bewaard.
+- Workflows staan onder `.github/workflows/` en hebben het opdrachtnummer in hun naam.
+- Geen tokens of persoonlijke secrets in git. Uitzondering: het wachtwoord van de gedeelde testaccounts van de schoolomgeving staat in de environment van team 1, zodat de tests na een clone meteen werken.
+- Dependencies krijgen een vaste versie in `package-lock.json`. Installeer altijd met `npm ci`.
