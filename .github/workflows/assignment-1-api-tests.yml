@@ -30,15 +30,25 @@ jobs:
       - name: Newman installeren
         run: npm ci
 
-      # Het wachtwoord van de testaccounts staat in de environment. Is de repository secret
-      # QACADEMY_PASSWORD ingesteld, dan overschrijft die het; anders blijft de environment-waarde.
+      # De pipeline gebruikt het wachtwoord enkel uit de repository secret QACADEMY_PASSWORD
+      # (Settings > Secrets and variables > Actions), nooit uit de environment-file.
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      # --env-var overschrijft de waarde uit de environment-file met die uit de secret.
       - name: Collectie uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
         run: >
           npx newman run assignments/assignment-1/postman/collections/qacademy-api.postman_collection.json
           -e assignments/assignment-1/postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json
-          ${QACADEMY_PASSWORD:+--env-var "password=$QACADEMY_PASSWORD"}
+          --env-var "password=$QACADEMY_PASSWORD"
           -r cli,htmlextra,junit,json
           --reporter-htmlextra-export assignments/assignment-1/reports/newman-report.html
           --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }})"

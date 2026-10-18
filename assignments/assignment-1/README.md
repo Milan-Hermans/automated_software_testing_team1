@@ -59,7 +59,7 @@ Het wachtwoord van de testaccounts staat al in de environment, je hoeft niets me
 
 Actions > **Assignment 1 - API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
 
-Een repository secret `QACADEMY_PASSWORD` is niet nodig. Als ze ingesteld is, overschrijft ze het wachtwoord uit de environment.
+De pipeline haalt het wachtwoord enkel uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions), niet uit de environment-file. Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding. De environment-file met het wachtwoord staat in git voor wie lokaal of in Postman test.
 
 ## Opbouw van de collectie
 
@@ -80,7 +80,7 @@ Elke testnaam begint met zijn testcasenummer (TC-xx), zodat je vanuit het rappor
 
 ## Bug reports
 
-Laatste run (18/10/2026): 179 requests, 425 assertions, 14 gefaald. Alle 14 komen door een bug in de SUT.
+Laatste runs (18/10/2026): 179 requests, 425 assertions, 14 of 15 gefaald. Alle fails komen door een bug in de SUT. Of het er 14 of 15 zijn, hangt af van TC-66 op de checkout (BUG-006): dat endpoint gaat soms over de 2000 ms en soms niet.
 
 | Bug | Testcase | User story | Ernst | Samenvatting |
 |---|---|---|---|---|
@@ -89,9 +89,9 @@ Laatste run (18/10/2026): 179 requests, 425 assertions, 14 gefaald. Alle 14 kome
 | [BUG-003](bug-reports/BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-63 | US-04 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
 | [BUG-004](bug-reports/BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-64, TC-65 | US-04, US-06 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
 | [BUG-005](bug-reports/BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-13 | US-02 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
-| [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 1794 ms) |
+| [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
 
-Vervolgfouten (een test die faalt omdat een eerdere stap al faalde) krijgen geen eigen report, maar staan vermeld in het report van de oorzaak. BUG-006 is een niet-functionele bevinding: TC-66 bleef groen, maar de metingen over 4 runs tonen dat het checkout-endpoint duidelijk afwijkt.
+Vervolgfouten (een test die faalt omdat een eerdere stap al faalde) krijgen geen eigen report, maar staan vermeld in het report van de oorzaak. BUG-006 is een niet-functionele bevinding: TC-66 is voor de checkout afwisselend groen en rood, en de metingen over meerdere runs tonen dat dit endpoint duidelijk afwijkt.
 
 Nieuwe bug reports volgen [`bug-reports/BUG-template.md`](bug-reports/BUG-template.md) en heten `BUG-xxx-korte-omschrijving.md`. Screenshots komen in `bug-reports/images/` als `BUG-xxx-*.png` en worden gelinkt in het report.
 
