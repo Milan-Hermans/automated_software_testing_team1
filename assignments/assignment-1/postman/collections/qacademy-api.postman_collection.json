@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "0af19fbf-e386-4d5c-abc1-318e7eab6e20",
     "name": "QAcademy API - PE 1 (team 1)",
-    "description": "API-tests voor QAcademy (PXL Automated Software Testing, PE 1, team 1).\n\n**Uitvoeren**\n- Postman: kies de environment 'QAcademy - team 1', vul bij `password` het wachtwoord van de testaccounts in (enkel als current value) en run de hele collectie.\n- Newman: `npm run test:a1 -- --env-var \"password=...\"` (zie README).\n\n**Opbouw**\n- Folders 01-08 volgen de epics van de user stories; elke testcase (TC-xx) controleert één regel uit de user stories. Het testplan staat in `docs/test-plan/testplan.md`.\n- Testnamen beginnen met hun TC-nummer, zodat het rapport rechtstreeks naar het testplan verwijst.\n- 'Setup', 'Fixture' en 'Opruimen' zijn geen testcases: ze maken data aan of ruimen op.\n\n**Variabelen**\n- Environment (verschilt per server): baseUrl, tokenUrl, clientId, gebruikersnamen, password, maxResponseTimeMs.\n- Collection (ontstaat tijdens de run): runId, id's van aangemaakte data, tokens.\n\n**Authenticatie**\nElke request kiest zijn rol met de header `Authorization: Bearer {{<rol>Token}}`. Het pre-request-script van de collectie haalt dat token bij Keycloak en hergebruikt het tot kort voor het verloopt.\n\n**Rode tests**\nEen rode test is een afwijking van de user stories (bug of performance-bevinding). De assertions zijn bewust niet aangepast om groen te worden; zie de bugrapporten.",
+    "description": "API-tests voor QAcademy (PXL Automated Software Testing, PE 1, team 1).\n\n**Uitvoeren**\n- Postman: kies de environment 'QAcademy - team 1' en run de hele collectie. Het wachtwoord van de testaccounts staat in de environment.\n- Newman: `npm run test:a1` (zie README).\n\n**Opbouw**\n- Folders 01-08 volgen de epics van de user stories; elke testcase (TC-xx) controleert één regel uit de user stories. Het testplan staat in `docs/test-plan/testplan.md`.\n- Testnamen beginnen met hun TC-nummer, zodat het rapport rechtstreeks naar het testplan verwijst.\n- 'Setup', 'Fixture' en 'Opruimen' zijn geen testcases: ze maken data aan of ruimen op.\n\n**Variabelen**\n- Environment (verschilt per server): baseUrl, tokenUrl, clientId, gebruikersnamen, password, maxResponseTimeMs.\n- Collection (ontstaat tijdens de run): runId, id's van aangemaakte data, tokens.\n\n**Authenticatie**\nElke request kiest zijn rol met de header `Authorization: Bearer {{<rol>Token}}`. Het pre-request-script van de collectie haalt dat token bij Keycloak en hergebruikt het tot kort voor het verloopt.\n\n**Rode tests**\nEen rode test is een afwijking van de user stories (bug of performance-bevinding). De assertions zijn bewust niet aangepast om groen te worden; zie de bugrapporten.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "38811439",
     "_collection_link": "https://go.postman.co/collection/38811439-0af19fbf-e386-4d5c-abc1-318e7eab6e20?source=collection_link"
@@ -11,66 +11,6 @@
     {
       "name": "00 Setup - testdata",
       "item": [
-        {
-          "name": "Login Admin",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  ""
-                ]
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Admin login geslaagd\", () => {\n    pm.response.to.have.status(200);\n    const json = pm.response.json();\n    pm.environment.set(\"adminToken\", json.access_token);\n});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded"
-              }
-            ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "grant_type",
-                  "value": "password"
-                },
-                {
-                  "key": "client_id",
-                  "value": "{{clientId}}"
-                },
-                {
-                  "key": "username",
-                  "value": "{{newStudentUsername}}"
-                },
-                {
-                  "key": "password",
-                  "value": "{{newUserPassword}}"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{tokenUrl}}",
-              "host": [
-                "{{tokenUrl}}"
-              ]
-            }
-          },
-          "response": []
-        },
         {
           "name": "Setup - Testdata resetten",
           "event": [

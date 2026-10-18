@@ -1,6 +1,6 @@
 # Opdracht 1 - Automated API Testing (PE 1)
 
-_Bron: Blackboard, 43SWM3230 Automated Software Testing, Evaluaties › Permanente Evaluatie (60%) › Deel 1: API testing (15%). De wachtwoorden van de testaccounts staan bewust niet in deze repo (zie [Inloggen](#inloggen))._
+_Bron: Blackboard, 43SWM3230 Automated Software Testing, Evaluaties › Permanente Evaluatie (60%) › Deel 1: API testing (15%)._
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ password=<wachtwoord>
 | student.second | STUDENT |
 | student.third | STUDENT |
 
-Het wachtwoord staat in de opdracht op Blackboard. In deze repo zit het nergens: lokaal geef je het mee aan Newman met `--env-var "password=..."`, in GitHub Actions komt het uit de repository secret `QACADEMY_PASSWORD`.
+Het wachtwoord staat in de opdracht op Blackboard en in de environment van team 1 (`postman/environments/qacademy-team1.postman_environment.json`), zodat Newman en GitHub Actions zonder extra instellingen werken.
 
 ## Testdata resetten
 

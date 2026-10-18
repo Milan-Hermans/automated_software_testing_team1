@@ -34,7 +34,7 @@ Dit plan beschrijft hoe we de REST API van QAcademy geautomatiseerd testen met P
 |---|---|
 | API team 1 | https://qacademya.duckdns.org (Swagger: `/swagger-ui.html`) |
 | Keycloak | https://qacademy-auth.duckdns.org, realm `qacademy`, client `qacademy-test-tools` (gedeeld met team 2) |
-| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Wachtwoord enkel via `--env-var` of de secret `QACADEMY_PASSWORD` |
+| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat in de environment van team 1 (optioneel te overschrijven met `--env-var` of de secret `QACADEMY_PASSWORD`) |
 | Postman | collectie `postman/collections/qacademy-api.postman_collection.json`, environments `postman/environments/qacademy-team1/-team2` |
 | Newman | 6.x met reporters cli, htmlextra (HTML-rapport), junit en json |
 | CI | GitHub Actions, `.github/workflows/assignment-1-api-tests.yml`, manueel te starten |
@@ -51,13 +51,13 @@ Elke testcase controleert één regel uit de user stories. Twee testcases die de
 
 | Techniek | Wat we ermee doen | Voorbeelden |
 |---|---|---|
-| Equivalentieklassen | Eén representatieve waarde per klasse van geldige of ongeldige invoer | TC-05, TC-14, TC-28, TC-49 |
-| Grenswaardenanalyse | Testen net op en net naast een grens | size 100/101 (TC-10, TC-11), age 15/16 bij minAge 16 (TC-07), wachtwoord 7/8 tekens (TC-57, TC-59), prijs exact op de filtergrens (TC-06) |
-| Beslissingstabel | Combinaties van voorwaarden met hun uitkomst | Inschrijven: gepubliceerd? gratis? vol? HARD_CAP of WAITLIST? al ingeschreven? (TC-16 tot TC-19, TC-63 tot TC-65) |
-| Toestandsovergangen | Geldige en ongeldige overgangen tussen statussen | Cursus DRAFT, PUBLISHED, CANCELLED (TC-35, TC-36, TC-42, TC-43, TC-44); inschrijving PENDING_PAYMENT, CONFIRMED, CANCELLED (TC-23, TC-24, TC-26, TC-27) |
-| Autorisatie | Rol en eigenaarschap per endpoint | TC-01 tot TC-04, TC-20, TC-21, TC-25, TC-52, TC-55 |
-| Foutgissen | Gericht testen op de hints in de user stories | TC-13, TC-34, TC-38 |
-| Scenario (use case) | Een langere flow over meerdere user stories, waarbij elke stap de toestand van de vorige gebruikt | TC-62 tot TC-65 |
+| Equivalence partitioning | Eén representatieve waarde per klasse van geldige of ongeldige invoer | TC-05, TC-14, TC-28, TC-49 |
+| Boundary value analysis | Testen net op en net naast een grens | size 100/101 (TC-10, TC-11), age 15/16 bij minAge 16 (TC-07), wachtwoord 7/8 tekens (TC-57, TC-59), prijs exact op de filtergrens (TC-06) |
+| Decision table testing | Combinaties van voorwaarden met hun uitkomst | Inschrijven: gepubliceerd? gratis? vol? HARD_CAP of WAITLIST? al ingeschreven? (TC-16 tot TC-19, TC-63 tot TC-65) |
+| State transition testing | Geldige en ongeldige overgangen tussen statussen | Cursus DRAFT, PUBLISHED, CANCELLED (TC-35, TC-36, TC-42, TC-43, TC-44); inschrijving PENDING_PAYMENT, CONFIRMED, CANCELLED (TC-23, TC-24, TC-26, TC-27) |
+| Authorization testing | Rol en eigenaarschap per endpoint | TC-01 tot TC-04, TC-20, TC-21, TC-25, TC-52, TC-55 |
+| Error guessing | Gericht testen op de hints in de user stories | TC-13, TC-34, TC-38 |
+| Use case testing (scenario) | Een langere flow over meerdere user stories, waarbij elke stap de toestand van de vorige gebruikt | TC-62 tot TC-65 |
 
 ### 4.3 Wat elke test controleert
 
@@ -90,8 +90,8 @@ De gedeelde server en de gedeelde Keycloak bepalen hoe we met testdata omgaan:
 
 | Waar | Hoe |
 |---|---|
-| Postman | Environment 'QAcademy - team 1' kiezen, wachtwoord als current value invullen, de hele collectie runnen |
-| Lokaal met Newman | `npm ci`, daarna `npm run test:a1 -- --env-var "password=..."`; rapport in `assignments/assignment-1/reports/` |
+| Postman | Environment 'QAcademy - team 1' kiezen en de hele collectie runnen |
+| Lokaal met Newman | `npm ci`, daarna `npm run test:a1`; rapport in `assignments/assignment-1/reports/` |
 | GitHub Actions | Actions > 'Assignment 1 - API tests (Newman)' > Run workflow, server kiezen. Het rapport (HTML, JUnit, JSON) wordt ook bij een rode build als artifact gepubliceerd |
 
 De folders draaien in volgorde, omdat latere folders de data van eerdere gebruiken (bv. de inschrijvingen uit folder 03 in de roster van folder 04). Run daarom altijd de hele collectie.
@@ -126,106 +126,106 @@ De folders draaien in volgorde, omdat latere folders de data van eerdere gebruik
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-01 | US-05 | Zonder token geen toegang tot een beschermd endpoint | Autorisatie | Negatief | Hoog | 401 Unauthorized |
-| TC-02 | US-10 | Student krijgt geen toegang tot een admin-endpoint | Autorisatie | Negatief | Hoog | 403 Forbidden |
-| TC-03 | US-09 | Instructor mag geen cursus aanmaken | Autorisatie | Negatief | Hoog | 403 Forbidden |
-| TC-04 | US-04 | Admin kan zich niet inschrijven op een cursus (enkel STUDENT) | Autorisatie | Negatief | Hoog | 403 Forbidden |
+| TC-01 | US-05 | Zonder token geen toegang tot een beschermd endpoint | Authorization testing | Negatief | Hoog | 401 Unauthorized |
+| TC-02 | US-10 | Student krijgt geen toegang tot een admin-endpoint | Authorization testing | Negatief | Hoog | 403 Forbidden |
+| TC-03 | US-09 | Instructor mag geen cursus aanmaken | Authorization testing | Negatief | Hoog | 403 Forbidden |
+| TC-04 | US-04 | Admin kan zich niet inschrijven op een cursus (enkel STUDENT) | Authorization testing | Negatief | Hoog | 403 Forbidden |
 
 ### 02 Publieke catalogus (US-01 - US-03)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-05 | US-01 | Catalogus toont enkel PUBLISHED cursussen, met de juiste envelope en standaardwaarden (page 0, size 20) | Equivalentieklassen | Positief | Midden | 200; enkel de 2 gepubliceerde cursussen van de run, DRAFT ontbreekt |
-| TC-06 | US-01 | Filters combineren met AND; prijsgrenzen zijn inclusief | Beslissingstabel + grenswaarden | Randgeval | Midden | free=true en maxPrice=149.99 geven enkel de gratis cursus; minPrice=maxPrice=150 geeft enkel de betalende |
-| TC-07 | US-01 | Leeftijdsfilter: cursus met minAge 16 verschijnt vanaf age=16, minAge null altijd | Grenswaarden | Randgeval | Midden | age=15: enkel de cursus zonder minAge; age=16: beide |
-| TC-08 | US-01 | Sorteren op prijs, oplopend en aflopend | Equivalentieklassen | Positief | Laag | Volgorde volgt de prijs |
-| TC-09 | US-01 | Paginering: tweede pagina met size=1, standaard gesorteerd op titel | Grenswaarden | Randgeval | Midden | 1 resultaat (de tweede titel), page=1, totalPages=2 |
-| TC-10 | US-01 | Ongeldige queryparameters worden geweigerd | Grenswaarden + equivalentieklassen | Negatief | Midden | 400 voor size 0/101, page -1, age -1/121, minPrice -1, minPrice > maxPrice, onbekend sorteerveld, ongeldige richting, minPrice=abc |
-| TC-11 | US-01 | Geldige grenswaarden en een onbekende parameter worden aanvaard | Grenswaarden | Randgeval | Laag | 200 voor size=100 en age=120; onbekende parameter wordt genegeerd |
-| TC-12 | US-02 | Detail van een gepubliceerde cursus komt overeen met de aangemaakte data | Equivalentieklassen | Positief | Midden | 200; velden en JSON-schema kloppen |
-| TC-13 | US-02 | Een DRAFT-cursus is opvraagbaar via haar id | Foutgissen (hint in US-02) | Randgeval | Midden | 200 met status DRAFT (detail filtert niet op status) |
-| TC-14 | US-02 | Onbekende cursus-id | Equivalentieklassen | Negatief | Laag | 404 Not Found |
-| TC-15 | US-03 | Modules staan in volgorde van sequenceIndex en bevatten geen prijs | Equivalentieklassen | Positief | Midden | 200; modules 1, 2, 3 (aangemaakt als 3, 1, 2), geen price-veld |
+| TC-05 | US-01 | Catalogus toont enkel PUBLISHED cursussen, met de juiste envelope en standaardwaarden (page 0, size 20) | Equivalence partitioning | Positief | Midden | 200; enkel de 2 gepubliceerde cursussen van de run, DRAFT ontbreekt |
+| TC-06 | US-01 | Filters combineren met AND; prijsgrenzen zijn inclusief | Decision table testing + boundary value analysis | Randgeval | Midden | free=true en maxPrice=149.99 geven enkel de gratis cursus; minPrice=maxPrice=150 geeft enkel de betalende |
+| TC-07 | US-01 | Leeftijdsfilter: cursus met minAge 16 verschijnt vanaf age=16, minAge null altijd | Boundary value analysis | Randgeval | Midden | age=15: enkel de cursus zonder minAge; age=16: beide |
+| TC-08 | US-01 | Sorteren op prijs, oplopend en aflopend | Equivalence partitioning | Positief | Laag | Volgorde volgt de prijs |
+| TC-09 | US-01 | Paginering: tweede pagina met size=1, standaard gesorteerd op titel | Boundary value analysis | Randgeval | Midden | 1 resultaat (de tweede titel), page=1, totalPages=2 |
+| TC-10 | US-01 | Ongeldige queryparameters worden geweigerd | Boundary value analysis + equivalence partitioning | Negatief | Midden | 400 voor size 0/101, page -1, age -1/121, minPrice -1, minPrice > maxPrice, onbekend sorteerveld, ongeldige richting, minPrice=abc |
+| TC-11 | US-01 | Geldige grenswaarden en een onbekende parameter worden aanvaard | Boundary value analysis | Randgeval | Laag | 200 voor size=100 en age=120; onbekende parameter wordt genegeerd |
+| TC-12 | US-02 | Detail van een gepubliceerde cursus komt overeen met de aangemaakte data | Equivalence partitioning | Positief | Midden | 200; velden en JSON-schema kloppen |
+| TC-13 | US-02 | Een DRAFT-cursus is opvraagbaar via haar id | Error guessing (hint in US-02) | Randgeval | Midden | 200 met status DRAFT (detail filtert niet op status) |
+| TC-14 | US-02 | Onbekende cursus-id | Equivalence partitioning | Negatief | Laag | 404 Not Found |
+| TC-15 | US-03 | Modules staan in volgorde van sequenceIndex en bevatten geen prijs | Equivalence partitioning | Positief | Midden | 200; modules 1, 2, 3 (aangemaakt als 3, 1, 2), geen price-veld |
 
 ### 03 Student - inschrijven en betalen (US-04 - US-07)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-16 | US-04 | Inschrijven op een gratis cursus | Beslissingstabel | Positief | Hoog | 201; status CONFIRMED |
-| TC-17 | US-04 | Inschrijven op een betalende cursus | Beslissingstabel | Positief | Hoog | 201; status PENDING_PAYMENT, prijs 150 |
-| TC-18 | US-04 | Inschrijven op een niet-gepubliceerde (DRAFT) cursus | Beslissingstabel | Negatief | Hoog | 409 Conflict |
-| TC-19 | US-04 | Tweede actieve inschrijving op dezelfde cursus | Beslissingstabel | Negatief | Hoog | 409 Conflict |
-| TC-20 | US-05 | Een student ziet enkel zijn eigen inschrijvingen | Autorisatie | Positief | Hoog | student 1 ziet zijn 2 inschrijvingen, student 2 ziet ze niet |
-| TC-21 | US-07 | Betalen voor de inschrijving van een andere student | Autorisatie | Negatief | Hoog | 404 Not Found (geen 403, eigenaarschap lekt niet) |
-| TC-22 | US-07 | Betalen met WALLET (saldo is altijd 0) | Equivalentieklassen | Negatief | Hoog | 409 Conflict (insufficient wallet balance) |
-| TC-23 | US-07 | Betalen met EXTERNAL | Toestandsovergangen | Positief | Hoog | 201; payment PAID, subscriptionStatus CONFIRMED, bedrag = cursusprijs |
-| TC-24 | US-07 | Betalen kan enkel vanuit PENDING_PAYMENT | Toestandsovergangen (hint in US-07) | Negatief | Hoog | 409 voor een CONFIRMED en een CANCELLED inschrijving |
-| TC-25 | US-06 | De inschrijving van een andere student annuleren | Autorisatie | Negatief | Hoog | 404 Not Found (geen 403) |
-| TC-26 | US-06, US-05 | Eigen inschrijving annuleren | Toestandsovergangen | Positief | Hoog | 204; daarna status CANCELLED in /subscriptions/me |
-| TC-27 | US-06 | Een reeds geannuleerde inschrijving opnieuw annuleren | Toestandsovergangen | Negatief | Hoog | 409 Conflict |
+| TC-16 | US-04 | Inschrijven op een gratis cursus | Decision table testing | Positief | Hoog | 201; status CONFIRMED |
+| TC-17 | US-04 | Inschrijven op een betalende cursus | Decision table testing | Positief | Hoog | 201; status PENDING_PAYMENT, prijs 150 |
+| TC-18 | US-04 | Inschrijven op een niet-gepubliceerde (DRAFT) cursus | Decision table testing | Negatief | Hoog | 409 Conflict |
+| TC-19 | US-04 | Tweede actieve inschrijving op dezelfde cursus | Decision table testing | Negatief | Hoog | 409 Conflict |
+| TC-20 | US-05 | Een student ziet enkel zijn eigen inschrijvingen | Authorization testing | Positief | Hoog | student 1 ziet zijn 2 inschrijvingen, student 2 ziet ze niet |
+| TC-21 | US-07 | Betalen voor de inschrijving van een andere student | Authorization testing | Negatief | Hoog | 404 Not Found (geen 403, eigenaarschap lekt niet) |
+| TC-22 | US-07 | Betalen met WALLET (saldo is altijd 0) | Equivalence partitioning | Negatief | Hoog | 409 Conflict (insufficient wallet balance) |
+| TC-23 | US-07 | Betalen met EXTERNAL | State transition testing | Positief | Hoog | 201; payment PAID, subscriptionStatus CONFIRMED, bedrag = cursusprijs |
+| TC-24 | US-07 | Betalen kan enkel vanuit PENDING_PAYMENT | State transition testing (hint in US-07) | Negatief | Hoog | 409 voor een CONFIRMED en een CANCELLED inschrijving |
+| TC-25 | US-06 | De inschrijving van een andere student annuleren | Authorization testing | Negatief | Hoog | 404 Not Found (geen 403) |
+| TC-26 | US-06, US-05 | Eigen inschrijving annuleren | State transition testing | Positief | Hoog | 204; daarna status CANCELLED in /subscriptions/me |
+| TC-27 | US-06 | Een reeds geannuleerde inschrijving opnieuw annuleren | State transition testing | Negatief | Hoog | 409 Conflict |
 
 ### 04 Admin - cursussen en modules (US-09 - US-20)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-28 | US-09 | Cursus aanmaken | Equivalentieklassen | Positief | Midden | 201; status DRAFT, locatie/data/capaciteit/instructors leeg |
-| TC-29 | US-09 | Validatie bij aanmaken | Grenswaarden + equivalentieklassen | Negatief | Midden | 400 voor slug niet in kebab-case, lege titel, prijs -1, minAge 121 |
-| TC-30 | US-09 | Cursus aanmaken met een slug die al bestaat | Equivalentieklassen | Negatief | Midden | 409 Conflict |
-| TC-31 | US-13 | Publiceren terwijl locatie, data en capaciteit ontbreken | Beslissingstabel | Negatief | Midden | 400 Bad Request |
-| TC-32 | US-12 | Bijwerken met een einddatum vóór de startdatum | Grenswaarden | Negatief | Midden | 400 Bad Request |
-| TC-33 | US-12 | Cursus bijwerken: velden worden opgeslagen, slug blijft ongewijzigd, status blijft DRAFT | Equivalentieklassen | Positief | Midden | 200; nieuwe waarden, oorspronkelijke slug, status DRAFT |
-| TC-34 | US-12 | instructorIds vervangt de bestaande set (niet aanvullen) | Foutgissen (hint in US-12) | Randgeval | Midden | 200; met een lege lijst zijn alle instructors weg |
-| TC-35 | US-13 | Volledig ingevulde DRAFT-cursus publiceren | Toestandsovergangen | Positief | Midden | 200; status PUBLISHED |
-| TC-36 | US-13 | Een cursus publiceren die niet DRAFT is | Toestandsovergangen | Negatief | Midden | 409 Conflict |
-| TC-37 | US-12 | Een gepubliceerde cursus bijwerken verandert de status niet | Toestandsovergangen | Randgeval | Midden | 200; status blijft PUBLISHED |
-| TC-38 | US-17 | Modules toevoegen; een dubbele sequenceIndex wordt aanvaard | Foutgissen (hint in US-17) | Randgeval | Midden | 201 voor beide; beide modules in de lijst |
-| TC-39 | US-18 | Module bijwerken via haar eigen id | Equivalentieklassen | Positief | Laag | 200; nieuwe titel zichtbaar in de modulelijst |
-| TC-40 | US-19 | Module verwijderen | Toestandsovergangen | Positief + negatief | Midden | 204; module weg uit de lijst; tweede keer 404 |
-| TC-41 | US-16 | Cursus zonder inschrijvingen verwijderen | Equivalentieklassen | Positief | Midden | 204; daarna 404 op de modules van die cursus |
-| TC-42 | US-14 | Gepubliceerde cursus met inschrijvingen terug naar DRAFT | Toestandsovergangen | Positief | Midden | 200; status DRAFT, weg uit de catalogus, inschrijvingen blijven |
-| TC-43 | US-14 | Unpublish van een DRAFT-cursus | Toestandsovergangen | Negatief | Midden | 409 Conflict |
-| TC-44 | US-15 | Cursus annuleren met een actieve inschrijving | Toestandsovergangen | Positief | Midden | 200; status CANCELLED, inschrijving blijft CONFIRMED |
-| TC-45 | US-10, US-11 | Admin ziet cursussen in elke status | Equivalentieklassen | Positief | Midden | Lijst bevat DRAFT en CANCELLED; detail van CANCELLED geeft 200 |
-| TC-46 | US-16 | Cursus verwijderen die enkel nog geannuleerde inschrijvingen heeft | Beslissingstabel | Negatief | Midden | 409 Conflict (elke inschrijving ooit blokkeert) |
-| TC-47 | US-20 | Roster toont alle inschrijvers met status en contactgegevens | Equivalentieklassen | Positief | Midden | 200; 1 CONFIRMED en 1 PENDING_PAYMENT met e-mail en naam |
+| TC-28 | US-09 | Cursus aanmaken | Equivalence partitioning | Positief | Midden | 201; status DRAFT, locatie/data/capaciteit/instructors leeg |
+| TC-29 | US-09 | Validatie bij aanmaken | Boundary value analysis + equivalence partitioning | Negatief | Midden | 400 voor slug niet in kebab-case, lege titel, prijs -1, minAge 121 |
+| TC-30 | US-09 | Cursus aanmaken met een slug die al bestaat | Equivalence partitioning | Negatief | Midden | 409 Conflict |
+| TC-31 | US-13 | Publiceren terwijl locatie, data en capaciteit ontbreken | Decision table testing | Negatief | Midden | 400 Bad Request |
+| TC-32 | US-12 | Bijwerken met een einddatum vóór de startdatum | Boundary value analysis | Negatief | Midden | 400 Bad Request |
+| TC-33 | US-12 | Cursus bijwerken: velden worden opgeslagen, slug blijft ongewijzigd, status blijft DRAFT | Equivalence partitioning | Positief | Midden | 200; nieuwe waarden, oorspronkelijke slug, status DRAFT |
+| TC-34 | US-12 | instructorIds vervangt de bestaande set (niet aanvullen) | Error guessing (hint in US-12) | Randgeval | Midden | 200; met een lege lijst zijn alle instructors weg |
+| TC-35 | US-13 | Volledig ingevulde DRAFT-cursus publiceren | State transition testing | Positief | Midden | 200; status PUBLISHED |
+| TC-36 | US-13 | Een cursus publiceren die niet DRAFT is | State transition testing | Negatief | Midden | 409 Conflict |
+| TC-37 | US-12 | Een gepubliceerde cursus bijwerken verandert de status niet | State transition testing | Randgeval | Midden | 200; status blijft PUBLISHED |
+| TC-38 | US-17 | Modules toevoegen; een dubbele sequenceIndex wordt aanvaard | Error guessing (hint in US-17) | Randgeval | Midden | 201 voor beide; beide modules in de lijst |
+| TC-39 | US-18 | Module bijwerken via haar eigen id | Equivalence partitioning | Positief | Laag | 200; nieuwe titel zichtbaar in de modulelijst |
+| TC-40 | US-19 | Module verwijderen | State transition testing | Positief + negatief | Midden | 204; module weg uit de lijst; tweede keer 404 |
+| TC-41 | US-16 | Cursus zonder inschrijvingen verwijderen | Equivalence partitioning | Positief | Midden | 204; daarna 404 op de modules van die cursus |
+| TC-42 | US-14 | Gepubliceerde cursus met inschrijvingen terug naar DRAFT | State transition testing | Positief | Midden | 200; status DRAFT, weg uit de catalogus, inschrijvingen blijven |
+| TC-43 | US-14 | Unpublish van een DRAFT-cursus | State transition testing | Negatief | Midden | 409 Conflict |
+| TC-44 | US-15 | Cursus annuleren met een actieve inschrijving | State transition testing | Positief | Midden | 200; status CANCELLED, inschrijving blijft CONFIRMED |
+| TC-45 | US-10, US-11 | Admin ziet cursussen in elke status | Equivalence partitioning | Positief | Midden | Lijst bevat DRAFT en CANCELLED; detail van CANCELLED geeft 200 |
+| TC-46 | US-16 | Cursus verwijderen die enkel nog geannuleerde inschrijvingen heeft | Decision table testing | Negatief | Midden | 409 Conflict (elke inschrijving ooit blokkeert) |
+| TC-47 | US-20 | Roster toont alle inschrijvers met status en contactgegevens | Equivalence partitioning | Positief | Midden | 200; 1 CONFIRMED en 1 PENDING_PAYMENT met e-mail en naam |
 
 ### 05 Admin - locaties (US-21 - US-25)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-48 | US-21, US-22, US-23 | Locatie aanmaken, ophalen en terugvinden in de lijst | Equivalentieklassen | Positief | Laag | 201; detail en lijst bevatten dezelfde gegevens |
-| TC-49 | US-23 | Locatie aanmaken zonder verplicht veld (name) | Equivalentieklassen | Negatief | Midden | 400 Bad Request |
-| TC-50 | US-24 | Locatie bijwerken; zonder verplicht veld (city) geweigerd | Equivalentieklassen | Positief + negatief | Laag | 200 met nieuwe capaciteit; 400 zonder city |
-| TC-51 | US-25 | Locatie verwijderen: in gebruik geweigerd, ongebruikt toegestaan | Beslissingstabel | Positief + negatief | Midden | 409 als een cursus ernaar verwijst; 204 en daarna 404 voor een ongebruikte |
+| TC-48 | US-21, US-22, US-23 | Locatie aanmaken, ophalen en terugvinden in de lijst | Equivalence partitioning | Positief | Laag | 201; detail en lijst bevatten dezelfde gegevens |
+| TC-49 | US-23 | Locatie aanmaken zonder verplicht veld (name) | Equivalence partitioning | Negatief | Midden | 400 Bad Request |
+| TC-50 | US-24 | Locatie bijwerken; zonder verplicht veld (city) geweigerd | Equivalence partitioning | Positief + negatief | Laag | 200 met nieuwe capaciteit; 400 zonder city |
+| TC-51 | US-25 | Locatie verwijderen: in gebruik geweigerd, ongebruikt toegestaan | Decision table testing | Positief + negatief | Midden | 409 als een cursus ernaar verwijst; 204 en daarna 404 voor een ongebruikte |
 
 ### 06 Aanwezigheden en examenresultaten (US-26 - US-28, US-08)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-52 | US-26 | Aanwezigheden lezen: admin en toegewezen instructor wel, andere instructor niet | Autorisatie + beslissingstabel | Positief + negatief | Hoog | 200, 200, 403 |
-| TC-53 | US-27 | Aanwezigheid registreren is een upsert en markedBy is de aanroeper | Equivalentieklassen | Positief | Midden | Na PRESENT en daarna ABSENT: 1 record met ABSENT, markedByUserId = instructor |
-| TC-54 | US-27 | Aanwezigheid registreren voor een student met PENDING_PAYMENT | Beslissingstabel | Negatief | Midden | 400 Bad Request |
-| TC-55 | US-28 | Niet-toegewezen instructor registreert een examenresultaat | Autorisatie | Negatief | Hoog | 403 Forbidden |
-| TC-56 | US-28, US-08 | Examenresultaat is een upsert per student en cursus; de student ziet het | Toestandsovergangen | Positief | Midden | Na 45/false en 80/true: 1 resultaat met 80 en passed=true in /exam-results/me |
+| TC-52 | US-26 | Aanwezigheden lezen: admin en toegewezen instructor wel, andere instructor niet | Authorization testing + decision table testing | Positief + negatief | Hoog | 200, 200, 403 |
+| TC-53 | US-27 | Aanwezigheid registreren is een upsert en markedBy is de aanroeper | Equivalence partitioning | Positief | Midden | Na PRESENT en daarna ABSENT: 1 record met ABSENT, markedByUserId = instructor |
+| TC-54 | US-27 | Aanwezigheid registreren voor een student met PENDING_PAYMENT | Decision table testing | Negatief | Midden | 400 Bad Request |
+| TC-55 | US-28 | Niet-toegewezen instructor registreert een examenresultaat | Authorization testing | Negatief | Hoog | 403 Forbidden |
+| TC-56 | US-28, US-08 | Examenresultaat is een upsert per student en cursus; de student ziet het | State transition testing | Positief | Midden | Na 45/false en 80/true: 1 resultaat met 80 en passed=true in /exam-results/me |
 
 ### 07 Admin - accounts (US-29 - US-34)
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-57 | US-29, US-30, US-31 | Student-account aanmaken met een wachtwoord van exact 8 tekens, terugvinden en inloggen | Grenswaarden + equivalentieklassen | Positief | Midden | 201; account in lijst en detail; token-aanvraag geeft 200 |
-| TC-58 | US-29 | Account aanmaken met rol ADMIN | Equivalentieklassen | Negatief | Midden | 400 Bad Request |
-| TC-59 | US-29 | Account aanmaken met een wachtwoord van 7 tekens | Grenswaarden | Negatief | Midden | 400 Bad Request |
-| TC-60 | US-32 | Account hernoemen; rol wijzigen naar ADMIN geweigerd | Equivalentieklassen | Positief + negatief | Midden | 200 met nieuwe naam; 400 voor rol ADMIN |
-| TC-61 | US-34, US-33 | Uitgeschakeld account kan niet inloggen, opnieuw ingeschakeld wel | Toestandsovergangen | Positief + negatief | Midden | disable: token-aanvraag 400 invalid_grant; enable: token 200 |
+| TC-57 | US-29, US-30, US-31 | Student-account aanmaken met een wachtwoord van exact 8 tekens, terugvinden en inloggen | Boundary value analysis + equivalence partitioning | Positief | Midden | 201; account in lijst en detail; token-aanvraag geeft 200 |
+| TC-58 | US-29 | Account aanmaken met rol ADMIN | Equivalence partitioning | Negatief | Midden | 400 Bad Request |
+| TC-59 | US-29 | Account aanmaken met een wachtwoord van 7 tekens | Boundary value analysis | Negatief | Midden | 400 Bad Request |
+| TC-60 | US-32 | Account hernoemen; rol wijzigen naar ADMIN geweigerd | Equivalence partitioning | Positief + negatief | Midden | 200 met nieuwe naam; 400 voor rol ADMIN |
+| TC-61 | US-34, US-33 | Uitgeschakeld account kan niet inloggen, opnieuw ingeschakeld wel | State transition testing | Positief + negatief | Midden | disable: token-aanvraag 400 invalid_grant; enable: token 200 |
 
 ### 08 Scenario's
 
 | ID | User story | Testcase | Techniek | Soort | Prioriteit | Verwacht resultaat |
 |---|---|---|---|---|---|---|
-| TC-62 | US-09, US-12, US-13, US-01, US-04, US-07, US-20, US-27, US-28, US-08 | Scenario 1: van nieuwe cursus tot zichtbaar examenresultaat | Scenario (use case) | Positief | Hoog | Elke stap slaagt; de student ziet zijn resultaat en een CONFIRMED inschrijving |
-| TC-63 | US-04, US-07 | Scenario 2: HARD_CAP-capaciteit telt enkel CONFIRMED inschrijvingen | Scenario + grenswaarden | Randgeval | Hoog | Bij max 1: tweede PENDING_PAYMENT toegestaan; na betaling is de cursus vol (409) |
-| TC-64 | US-04, US-06, US-07 | Scenario 3: wachtlijst bij een betalende cursus, de oudste schuift door | Scenario + toestandsovergangen | Positief | Hoog | Na annulering: oudste wachtende PENDING_PAYMENT, de andere blijft WAITLISTED |
-| TC-65 | US-04, US-06 | Scenario 4: wachtlijst bij een gratis cursus | Scenario + beslissingstabel | Positief | Hoog | Na annulering: de wachtende student is meteen CONFIRMED |
+| TC-62 | US-09, US-12, US-13, US-01, US-04, US-07, US-20, US-27, US-28, US-08 | Scenario 1: van nieuwe cursus tot zichtbaar examenresultaat | Use case testing (scenario) | Positief | Hoog | Elke stap slaagt; de student ziet zijn resultaat en een CONFIRMED inschrijving |
+| TC-63 | US-04, US-07 | Scenario 2: HARD_CAP-capaciteit telt enkel CONFIRMED inschrijvingen | Use case testing + boundary value analysis | Randgeval | Hoog | Bij max 1: tweede PENDING_PAYMENT toegestaan; na betaling is de cursus vol (409) |
+| TC-64 | US-04, US-06, US-07 | Scenario 3: wachtlijst bij een betalende cursus, de oudste schuift door | Use case testing + state transition testing | Positief | Hoog | Na annulering: oudste wachtende PENDING_PAYMENT, de andere blijft WAITLISTED |
+| TC-65 | US-04, US-06 | Scenario 4: wachtlijst bij een gratis cursus | Use case testing + decision table testing | Positief | Hoog | Na annulering: de wachtende student is meteen CONFIRMED |
 
 ### alle requests (collectie-test)
 
@@ -266,7 +266,7 @@ De folders draaien in volgorde, omdat latere folders de data van eerdere gebruik
 5. Student 2, de oudste op de wachtlijst, schuift door naar PENDING_PAYMENT (betalende cursus).
 6. Student 3 blijft WAITLISTED.
 
-**TC-65 Scenario 4 - Wachtlijst bij een gratis cursus** (andere tak van dezelfde beslissingstabel)
+**TC-65 Scenario 4 - Wachtlijst bij een gratis cursus** (andere tak van dezelfde decision table)
 
 1. Admin maakt, plant en publiceert een gratis WAITLIST-cursus met maxSubscribers 1.
 2. Student 1 schrijft in: CONFIRMED.

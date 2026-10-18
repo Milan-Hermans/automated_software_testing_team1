@@ -1,96 +1,62 @@
 # QAcademy API testing
 
-Deze repository bevat de testoplossingen voor drie opdrachten. Elke opdracht
-heeft een eigen rubricbestand. Opdracht 1 heeft al een uitgewerkte basisstructuur;
-opdrachten 2 en 3 blijven voorlopig leeg totdat hun vereisten bekend zijn.
+Testoplossingen van team 1 (Milan Hermans, Niek Herrebout) voor de permanente evaluatie van het vak Automated Software Testing (PXL, 43SWM3230). We testen QAcademy, een opleidingsplatform met een Spring Boot-API achter Keycloak.
 
-## Logboeken
-| assignment | logboek |
-|---|---|
-| assignment 1 | [`assignments/assignment-1/docs/logboek.md`](assignments/assignment-1/docs/logboek.md) |
-| assignment 2 | [`assignments/assignment-2/docs/logboek.md`](assignments/assignment-2/docs/logboek.md) |
-| assignment 3 | [`assignments/assignment-3/docs/logboek.md`](assignments/assignment-3/docs/logboek.md) |
+Elke opdracht heeft een eigen map onder `assignments/` met een eigen README. Daar staat de uitleg over hoe je de tests draait, waar het testplan en de bug reports staan, enzovoort.
 
+## Opdrachten
+
+| Opdracht | Onderwerp | Uitleg | Logboek |
+|---|---|---|---|
+| Opdracht 1 | API-tests met Postman en Newman | [`assignments/assignment-1/README.md`](assignments/assignment-1/README.md) | [`logboek.md`](assignments/assignment-1/docs/logboek.md) |
+| Opdracht 2 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-2/docs/logboek.md) |
+| Opdracht 3 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-3/docs/logboek.md) |
+
+## Snel starten
+
+Vereist: Node.js 22 (dezelfde versie als in GitHub Actions).
+
+```bash
+npm ci            # Newman en de htmlextra-reporter installeren (versies vast in package-lock.json)
+npm run test:a1   # opdracht 1: Postman-collectie tegen de server van team 1
+```
+
+Meer uitleg in de README van de opdracht.
 
 ## Mappenstructuur
 
 ```text
 .
 ├── .github/
-│   └── workflows/                 # Workflows voor alle opdrachten
-├── package.json                   # Newman + reporters, npm-scripts per opdracht
-├── tools/                         # Hulpscripts (samenvatting van Newman-rapporten)
+│   └── workflows/
+│       └── assignment-1-api-tests.yml  # Opdracht 1: Newman manueel starten in GitHub Actions
+├── package.json                        # Newman + reporters, npm-scripts per opdracht
+├── package-lock.json
+├── tools/
+│   └── newman-summary.mjs              # Zet een Newman JSON-rapport om naar een samenvatting voor GitHub Actions
 └── assignments/
-    ├── assignment-1/
-    │   ├── assignment.md          # Opdrachtbeschrijving
-    │   ├── rubrics/               # Rubric voor deze opdracht (.xlsx, enz.)
-    │   ├── bug-reports/
-    │   │   └── images/            # Screenshots bij bugrapporten
-    │   ├── docs/
-    │   │   └── test-plan/         # Testplan
-    │   ├── postman/
-    │   │   ├── collections/       # Postman-collecties (.json)
-    │   │   ├── environments/      # Postman-environments (.json)
-    │   │   └── data/              # CSV/JSON-data voor data-driven runs
-    │   └── reports/               # Newman-rapporten
+    ├── assignment-1/                   # API testing (zie de README in die map)
+    │   ├── README.md
+    │   ├── assignment.md               # Opdrachtbeschrijving
+    │   ├── rubrics/                    # Rubric en user stories van de SUT
+    │   ├── docs/                       # Logboek en testplan
+    │   ├── postman/                    # Collectie en environments
+    │   ├── bug-reports/                # Bug reports + template, screenshots in images/
+    │   └── reports/                    # Newman-rapporten (niet in git)
     ├── assignment-2/
-    │   └── rubrics/               # Rubric; overige mappen volgen later
+    │   ├── docs/logboek.md
+    │   └── rubrics/                    # Volgt zodra de opdracht bekend is
     └── assignment-3/
-        └── rubrics/               # Rubric; overige mappen volgen later
+        ├── docs/logboek.md
+        └── rubrics/                    # Volgt zodra de opdracht bekend is
 ```
 
-## Belangrijke afspraken
+## Afspraken
 
-- Voeg geen wachtwoorden, tokens of andere secrets toe aan Git.
-- Bewaar de rubric van elke opdracht in de bijbehorende `rubrics/`-map.
-- Gebruik voor elke opdracht een eigen structuur zodra de vereisten bekend zijn.
-- Gebruik environment-templates zonder echte credentials; gevoelige waarden
-  worden via Newman/GitHub Actions aangeleverd.
-- Afbeeldingen bij bugrapporten horen in
-  `assignments/assignment-x/bug-reports/images/`.
-- Gegenereerde rapporten horen in de `reports/`-map van de juiste opdracht.
-- GitHub Actions-workflows blijven onder `.github/workflows/`, maar krijgen een
-  duidelijke naam met het opdrachtnummer.
-
-## Opdracht 1: API-tests uitvoeren
-
-Testplan: [`assignments/assignment-1/docs/test-plan/testplan.md`](assignments/assignment-1/docs/test-plan/testplan.md).
-
-### Lokaal met Newman
-
-Eenmalig de dependencies (Newman en de htmlextra-reporter) installeren:
-
-```bash
-npm ci
-```
-
-Daarna de hele collectie tegen de server van team 1 draaien. Het wachtwoord van de
-testaccounts geef je mee op de command line; het staat nergens in de repo:
-
-```bash
-npm run test:a1 -- --env-var "password=<wachtwoord>"
-```
-
-Het HTML-rapport komt in `assignments/assignment-1/reports/newman-report.html`.
-`npm run test:a1:team2` draait dezelfde collectie tegen de server van team 2.
-
-### In Postman
-
-1. Importeer de collectie uit `assignments/assignment-1/postman/collections/` en
-   beide environments uit `assignments/assignment-1/postman/environments/`.
-2. Kies de environment "QAcademy - team 1" en vul bij `password` het wachtwoord in
-   als *current value*, niet als *initial value* (die wordt gedeeld en mee geëxporteerd).
-3. Run de hele collectie: latere folders gebruiken data uit eerdere folders.
-
-Exporteer je de collectie of environment opnieuw, controleer dan of er geen
-wachtwoord of token in het bestand staat.
-
-### In GitHub Actions
-
-Actions > **Assignment 1 - API tests (Newman)** > **Run workflow**, kies de server.
-Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*,
-ook als de build rood is. Een rode build betekent dat een test een afwijking van
-de user stories vond.
-
-De workflow heeft de repository secret `QACADEMY_PASSWORD` nodig (Settings >
-Secrets and variables > Actions). Enkel de eigenaar van de repo kan die toevoegen.
+- Elke opdracht heeft haar eigen map met een README, `rubrics/`, `docs/` (logboek en testplan) en, waar nodig, `bug-reports/` en `reports/`.
+- Het logboek van een opdracht vullen we aan na elke werksessie: datum, wie, wat.
+- Bug reports volgen het template van de opdracht. Screenshots horen in `bug-reports/images/` en worden gelinkt in het report.
+- Gegenereerde rapporten komen in de `reports/`-map van de opdracht en gaan niet in git. In GitHub Actions worden ze als artifact bewaard.
+- Workflows staan onder `.github/workflows/` en hebben het opdrachtnummer in hun naam.
+- Geen tokens of persoonlijke secrets in git. Uitzondering: het wachtwoord van de gedeelde testaccounts van de schoolomgeving staat in de environment van team 1, zodat de tests na een clone meteen werken.
+- Dependencies krijgen een vaste versie in `package-lock.json`. Installeer altijd met `npm ci`.
