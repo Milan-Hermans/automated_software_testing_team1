@@ -62,8 +62,16 @@ jobs:
         run: node tools/newman-summary.mjs assignments/assignment-1/reports/newman-report.json "QAcademy API - PE 1 (${{ inputs.environment }})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testrapport publiceren als artifact
+        id: upload-report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: newman-report-${{ inputs.environment }}
           path: assignments/assignment-1/reports/
+
+      # Rechtstreekse downloadlink naar het artifact bovenaan de samenvatting van de run.
+      - name: Link naar testrapport in de samenvatting
+        if: always() && steps.upload-report.outputs.artifact-url != ''
+        run: |
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "📄 **HTML-testrapport:** [newman-report-${{ inputs.environment }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip, open \`newman-report.html\`)" >> "$GITHUB_STEP_SUMMARY"
