@@ -6,7 +6,7 @@
 | Testcase | TC-66 (requests: `TC-23 Betalen met EXTERNAL`, `TC-62 Stap 6 - Student 3 betaalt`, `TC-63 Stap 6 - Student 1 betaalt`, `TC-64 Stap 5 - Student 1 betaalt`) |
 | Ernst | Midden |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
-| Gevonden op | 2026-10-18, 4 lokale Newman-runs (08:09, 08:18, 08:18 en 08:19 UTC); TC-66 rood in een GitHub Actions-run op dezelfde dag |
+| Gevonden op | 2026-10-18, 4 lokale Newman-runs (08:09, 08:18, 08:18 en 08:19 UTC); TC-66 rood in GitHub Actions-run [39112168690](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/39112168690) |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
 Dit is een niet-functionele bevinding (zie opmerking 3 in de [opdracht](../assignment.md)). In de 4 lokale runs bleef elke meting net onder de grens van 2000 ms. In GitHub Actions ging dezelfde request er wel over (2122 ms) en werd TC-66 rood. Afhankelijk van de run faalt TC-66 dus wel of niet, en daarom zijn het in de pipeline soms 15 rode assertions in plaats van 14.
@@ -45,7 +45,7 @@ Alle geslaagde checkouts per run:
 | TC-63 Stap 6 - Student 1 betaalt | 162 ms | 1794 ms | 299 ms | 686 ms |
 | TC-64 Stap 5 - Student 1 betaalt | 76 ms | 1353 ms | 908 ms | 943 ms |
 
-In een GitHub Actions-run van 2026-10-18 faalde TC-66 op deze request:
+In GitHub Actions-run [39112168690](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/39112168690) faalde TC-66 op deze request:
 
 ```text
 AssertionError  TC-66 Responstijd is lager dan 2000 ms
@@ -65,4 +65,4 @@ Een student wacht bij het betalen soms meer dan 2 seconden, met een onvoorspelba
 
 ## Bijlagen
 
-- Metingen uit de Newman JSON-rapporten (`reports/newman-report.json`, lokaal en als artifact van de GitHub Actions-run), veld `response.responseTime` per execution.
+- Metingen uit de Newman JSON-rapporten (`reports/newman-report.json`, lokaal en als artifact `newman-report-team1` van de GitHub Actions-run), veld `response.responseTime` per execution.
