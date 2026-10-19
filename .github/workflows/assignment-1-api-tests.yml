@@ -17,6 +17,8 @@ jobs:
   api-tests:
     name: Postman-collectie via Newman (${{ inputs.environment }})
     runs-on: ubuntu-latest
+    outputs:
+      has-report: ${{ steps.check-report.outputs.has-report }}
     steps:
       - name: Code ophalen
         uses: actions/checkout@v4
@@ -42,6 +44,9 @@ jobs:
           fi
 
       # --env-var overschrijft de waarde uit de environment-file met die uit de secret.
+      # skipSensitiveData laat alle headers en request/response-bodies weg uit het HTML-rapport,
+      # omdat dat rapport publiek op GitHub Pages komt (wachtwoord in login-body, tokens in headers).
+      # De volledige data blijft in newman-report.json in het (private) artifact.
       - name: Collectie uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
@@ -52,6 +57,7 @@ jobs:
           -r cli,htmlextra,junit,json
           --reporter-htmlextra-export assignments/assignment-1/reports/newman-report.html
           --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }})"
+          --reporter-htmlextra-skipSensitiveData
           --reporter-junit-export assignments/assignment-1/reports/newman-report.xml
           --reporter-json-export assignments/assignment-1/reports/newman-report.json
 
@@ -74,4 +80,98 @@ jobs:
         if: always() && steps.upload-report.outputs.artifact-url != ''
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "📄 **HTML-testrapport:** [newman-report-${{ inputs.environment }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip, open \`newman-report.html\`)" >> "$GITHUB_STEP_SUMMARY"
+          echo "📦 **Volledige data (privé):** [newman-report-${{ inputs.environment }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip met HTML, JSON en JUnit)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Controleren of er een rapport is
+        id: check-report
+        if: always()
+        run: |
+          if [ -f assignments/assignment-1/reports/newman-report.html ] && [ -f assignments/assignment-1/reports/newman-report.json ]; then
+            echo "has-report=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-report=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Publiceert het HTML-rapport op GitHub Pages (branch gh-pages), elke run in een eigen map:
+  #   https://<owner>.github.io/<repo>/                  -> overzicht van alle runs
+  #   https://<owner>.github.io/<repo>/runs/<run-map>/   -> rapport van precies deze run
+  publish-report:
+    name: Testrapport publiceren op GitHub Pages
+    needs: api-tests
+    if: always() && needs.api-tests.outputs.has-report == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Eén publicatie tegelijk, zodat twee runs niet tegelijk naar gh-pages pushen.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    # De environment-URL verschijnt als klikbare link in het run-overzicht van Actions.
+    environment:
+      name: testrapport
+      url: ${{ steps.publish.outputs.report-url }}
+    env:
+      RUN_DIR: run-${{ github.run_number }}-${{ github.run_attempt }}-${{ inputs.environment }}
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Rapport ophalen
+        uses: actions/download-artifact@v4
+        with:
+          name: newman-report-${{ inputs.environment }}
+          path: report
+
+      # Tweede checkout als werkmap voor gh-pages; bestaat die branch nog niet, dan wordt hij aangemaakt.
+      - name: gh-pages ophalen
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Rapport toevoegen en publiceren
+        id: publish
+        run: |
+          cd site
+          if git fetch --depth=1 origin gh-pages; then
+            git checkout -q -B gh-pages FETCH_HEAD
+          else
+            git checkout -q --orphan gh-pages
+            git rm -rf -q .
+          fi
+          cd ..
+
+          mkdir -p "site/runs/$RUN_DIR"
+          cp report/newman-report.html "site/runs/$RUN_DIR/index.html"
+          node repo/tools/report-site.mjs site "$RUN_DIR" report/newman-report.json \
+            "${{ inputs.environment }}" \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            "${{ github.run_number }}"
+
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Testrapport $RUN_DIR"
+          git push -q origin gh-pages
+
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+          echo "site-url=$SITE_URL/" >> "$GITHUB_OUTPUT"
+          echo "report-url=$SITE_URL/runs/$RUN_DIR/" >> "$GITHUB_OUTPUT"
+
+      # De notice verschijnt bovenaan de run-pagina (Annotations), de samenvatting onder de jobs.
+      - name: Link naar het rapport tonen
+        run: |
+          echo "::notice title=📊 Testrapport van deze run::${{ steps.publish.outputs.report-url }}"
+          {
+            echo "## 📊 Testrapport bekijken"
+            echo ""
+            echo "### 👉 [Open het HTML-rapport van deze run](${{ steps.publish.outputs.report-url }})"
+            echo ""
+            echo "${{ steps.publish.outputs.report-url }}"
+            echo ""
+            echo "📚 [Overzicht van alle runs](${{ steps.publish.outputs.site-url }})"
+            echo ""
+            echo "> GitHub Pages heeft na de publicatie meestal 1-2 minuten nodig. Krijg je een 404, ververs dan even later."
+          } >> "$GITHUB_STEP_SUMMARY"
