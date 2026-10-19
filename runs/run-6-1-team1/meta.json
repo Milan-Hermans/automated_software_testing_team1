@@ -1,0 +1,10 @@
+{
+  "runDir": "run-6-1-team1",
+  "runNumber": 6,
+  "environment": "team1",
+  "runUrl": "https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/39221145271",
+  "started": "2026-10-19T08:12:54.983Z",
+  "requests": 179,
+  "assertions": 425,
+  "failed": 14
+}

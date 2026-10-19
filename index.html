@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testrapporten - QAcademy API</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; color: #1f2328; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #d0d7de; }
+    th { background: #f6f8fa; }
+    .badge { padding: .15rem .5rem; border-radius: 1rem; font-size: .85rem; font-weight: 600; }
+    .ok { background: #dafbe1; color: #116329; }
+    .fail { background: #ffebe9; color: #a40e26; }
+  </style>
+</head>
+<body>
+  <h1>Testrapporten - QAcademy API</h1>
+  <p>Alle Newman-runs uit GitHub Actions, nieuwste eerst. Headers en request/response-bodies zijn
+  weggelaten uit de publieke rapporten; de volledige data staat in het artifact van de Actions-run.</p>
+  <table>
+    <thead>
+      <tr><th>Run</th><th>Omgeving</th><th>Datum</th><th>Resultaat</th><th>Omvang</th><th>Rapport</th><th>Pipeline</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>#6</td>
+        <td>team1</td>
+        <td>19/10/2026, 10:12</td>
+        <td><span class="badge fail">14 gefaald</span></td>
+        <td>179 requests, 425 assertions</td>
+        <td><a href="runs/run-6-1-team1/">Rapport bekijken</a></td>
+        <td><a href="https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/39221145271">Actions-run</a></td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
