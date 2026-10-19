@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | User story | US-02 |
-| Testcase | TC-13 (request: `TC-13 Detail van de DRAFT-cursus`) |
+| Testcase | TC-09 (request: `TC-09 Detail van de DRAFT-cursus`) |
 | Ernst | Midden |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
 | Gevonden op | 2026-10-18, run `t1-mvdjnrav` (lokaal, Newman) |
+| Hertest | 2026-10-19, run `t1-mvff6b4x` (lokaal, Newman, testplan v1.1 met de nieuwe TC-nummers): de bug is er nog. De screenshots komen uit deze run |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
 ## Stappen om te reproduceren
@@ -35,7 +36,7 @@
 }
 ```
 
-De cursus bestaat op dat moment echt. Later in dezelfde run geeft `POST /api/admin/courses/a1436621-.../unpublish` (TC-43) `409 "Only a PUBLISHED course can be unpublished: DRAFT"`, en `DELETE` bij het opruimen geeft `204`.
+De cursus bestaat op dat moment echt. Later in dezelfde run geeft `POST /api/admin/courses/a1436621-.../unpublish` (TC-31d) `409 "Only a PUBLISHED course can be unpublished: DRAFT"`, en `DELETE` bij het opruimen geeft `204`.
 
 ## Impact
 
@@ -44,5 +45,5 @@ Het endpoint wijkt af van de specificatie: de id is bekend, maar de API meldt "u
 ## Bijlagen
 
 - De DRAFT-cursus is aangemaakt (setup): ![Setup DRAFT-cursus](images/BUG-005-setup-draft-cursus-aangemaakt.png)
-- TC-13, `404` in plaats van `200`: ![TC-13](images/BUG-005-tc13-draft-detail-404.png)
+- TC-09, `404` in plaats van `200`: ![TC-09](images/BUG-005-tc09-draft-detail-404.png)
 - Volledig rapport (lokaal): `reports/newman-report.html`

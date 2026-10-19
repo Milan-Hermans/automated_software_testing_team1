@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | User story | US-04 |
-| Testcase | TC-63 (request: `TC-63 Stap 7 - Student 3 schrijft in op de volle cursus`) |
+| Testcase | TC-48 (request: `TC-48 Stap 7 - Student 3 schrijft in op de volle cursus`) |
 | Ernst | Hoog |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
 | Gevonden op | 2026-10-18, run `t1-mvdjnrav` (lokaal, Newman) |
+| Hertest | 2026-10-19, run `t1-mvff6b4x` (lokaal, Newman, testplan v1.1 met de nieuwe TC-nummers): de bug is er nog. De screenshots komen uit deze run |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
 ## Stappen om te reproduceren
@@ -48,6 +49,6 @@ Bij een cursus met een harde limiet (bv. door de grootte van het lokaal) komen s
 
 ## Bijlagen
 
-- Stap 3 in Newman, de cursus is gepubliceerd als HARD_CAP met `maxSubscribers: 1`: ![TC-63 stap 3](images/BUG-003-tc63-stap3-hardcap-gepubliceerd.png)
-- Stap 7 in Newman, `201 WAITLISTED` in plaats van `409`: ![TC-63 stap 7](images/BUG-003-tc63-stap7-waitlisted-ipv-409.png)
+- Stap 3 in Newman, de cursus is gepubliceerd als HARD_CAP met `maxSubscribers: 1`: ![TC-48 stap 3](images/BUG-003-tc48-stap3-hardcap-gepubliceerd.png)
+- Stap 7 in Newman, `201 WAITLISTED` in plaats van `409`: ![TC-48 stap 7](images/BUG-003-tc48-stap7-waitlisted-ipv-409.png)
 - Volledig rapport (lokaal): `reports/newman-report.html`
