@@ -28,7 +28,7 @@
                   "pm.collectionVariables.set('startDateTime', new Date(Date.now() + 30 * day).toISOString());",
                   "pm.collectionVariables.set('endDateTime', new Date(Date.now() + 32 * day).toISOString());",
                   "",
-                  "// Exact 8 tekens: de ondergrens voor wachtwoorden uit US-29 (grenswaarde, zie TC-43).",
+                  "// Exact 8 tekens: de ondergrens voor wachtwoorden uit US-29 (grenswaarde, zie TC-57).",
                   "pm.collectionVariables.set('newUserPassword', 'Qa1!' + Math.floor(1000 + Math.random() * 9000));",
                   "pm.collectionVariables.set('newInstructorUsername', runId + '-instructor');",
                   "pm.collectionVariables.set('newStudentUsername', runId + '-student');",
@@ -79,17 +79,17 @@
           "response": []
         },
         {
-          "name": "Setup - Locatie aanmaken (TC-35 stap 1)",
+          "name": "Setup - Locatie aanmaken (TC-48 stap 1)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-35 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-48 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-35 Locatie bevat de verstuurde gegevens\", function () {",
+                  "pm.test(\"TC-48 Locatie bevat de verstuurde gegevens\", function () {",
                   "    const location = pm.response.json();",
                   "    pm.expect(location.id).to.be.a('string');",
                   "    pm.expect(location.name).to.eql(pm.collectionVariables.get('runId') + ' Testlokaal');",
@@ -189,7 +189,7 @@
                 "users"
               ]
             },
-            "description": "Eigen instructor voor deze run. Die wordt aan de cursussen toegewezen; instructor.test blijft bewust NIET toegewezen (zie TC-38 en TC-41). Zo wijzigen we niets aan de gedeelde accounts."
+            "description": "Eigen instructor voor deze run. Die wordt aan de cursussen toegewezen; instructor.test blijft bewust NIET toegewezen (zie TC-52 en TC-55). Zo wijzigen we niets aan de gedeelde accounts."
           },
           "response": []
         },
@@ -728,7 +728,7 @@
           "response": []
         },
         {
-          "name": "TC-02a Student: admin-cursuslijst opvragen",
+          "name": "TC-02 Student: admin-cursuslijst opvragen",
           "event": [
             {
               "listen": "test",
@@ -761,19 +761,19 @@
                 "courses"
               ]
             },
-            "description": "Rolcontrole met één representatieve request per rol (TC-02a-c).\nGiven een geldig token van een rol die het endpoint niet mag gebruiken\nWhen student een admin-endpoint, instructor een cursus aanmaken of admin zich inschrijven probeert\nThen krijgt elk 403 Forbidden"
+            "description": "Given een STUDENT-token\nWhen ik GET /api/admin/courses aanroep\nThen krijg ik 403 Forbidden"
           },
           "response": []
         },
         {
-          "name": "TC-02b Instructor: cursus aanmaken",
+          "name": "TC-03 Instructor: cursus aanmaken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-02 Statuscode is 403\", function () {",
+                  "pm.test(\"TC-03 Statuscode is 403\", function () {",
                   "    pm.response.to.have.status(403);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -823,14 +823,14 @@
           "response": []
         },
         {
-          "name": "TC-02c Admin: inschrijven op een cursus",
+          "name": "TC-04 Admin: inschrijven op een cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-02 Statuscode is 403\", function () {",
+                  "pm.test(\"TC-04 Statuscode is 403\", function () {",
                   "    pm.response.to.have.status(403);",
                   "});"
                 ]
@@ -879,28 +879,28 @@
       "name": "02 Publieke catalogus (US-01 - US-03)",
       "item": [
         {
-          "name": "TC-03 Catalogus van deze run",
+          "name": "TC-05 Catalogus van deze run",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-03 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-05 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-03 Response heeft de paginerings-envelope met standaardwaarden\", function () {",
+                  "pm.test(\"TC-05 Response heeft de paginerings-envelope met standaardwaarden\", function () {",
                   "    const page = pm.response.json();",
                   "    pm.expect(page).to.include.all.keys('content', 'page', 'size', 'totalElements', 'totalPages');",
                   "    pm.expect(page.page).to.eql(0);",
                   "    pm.expect(page.size).to.eql(20);",
                   "});",
-                  "pm.test(\"TC-03 Enkel PUBLISHED cursussen\", function () {",
+                  "pm.test(\"TC-05 Enkel PUBLISHED cursussen\", function () {",
                   "    pm.response.json().content.forEach(function (course) {",
                   "        pm.expect(course.status).to.eql('PUBLISHED');",
                   "    });",
                   "});",
-                  "pm.test(\"TC-03 Gratis en betalende cursus staan erin, de DRAFT-cursus niet\", function () {",
+                  "pm.test(\"TC-05 Gratis en betalende cursus staan erin, de DRAFT-cursus niet\", function () {",
                   "    const page = pm.response.json();",
                   "    const ids = page.content.map(c => c.id);",
                   "    pm.expect(ids).to.include(pm.collectionVariables.get('courseFreeId'));",
@@ -937,17 +937,17 @@
           "response": []
         },
         {
-          "name": "TC-04a free=true",
+          "name": "TC-06a free=true",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-04 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-06 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-04 Enkel de gratis cursus\", function () {",
+                  "pm.test(\"TC-06 Enkel de gratis cursus\", function () {",
                   "    const ids = pm.response.json().content.map(c => c.id);",
                   "    pm.expect(ids).to.eql([pm.collectionVariables.get('courseFreeId')]);",
                   "});"
@@ -983,17 +983,17 @@
           "response": []
         },
         {
-          "name": "TC-04b maxPrice net onder de prijs van de betalende cursus",
+          "name": "TC-06b maxPrice net onder de prijs van de betalende cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-04 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-06 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-04 Enkel de gratis cursus (150 valt buiten de grens)\", function () {",
+                  "pm.test(\"TC-06 Enkel de gratis cursus (150 valt buiten de grens)\", function () {",
                   "    const ids = pm.response.json().content.map(c => c.id);",
                   "    pm.expect(ids).to.eql([pm.collectionVariables.get('courseFreeId')]);",
                   "});"
@@ -1029,17 +1029,17 @@
           "response": []
         },
         {
-          "name": "TC-04c minPrice = maxPrice = 150",
+          "name": "TC-06c minPrice = maxPrice = 150",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-04 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-06 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-04 Enkel de betalende cursus (grenzen zijn inclusief)\", function () {",
+                  "pm.test(\"TC-06 Enkel de betalende cursus (grenzen zijn inclusief)\", function () {",
                   "    const ids = pm.response.json().content.map(c => c.id);",
                   "    pm.expect(ids).to.eql([pm.collectionVariables.get('coursePaidId')]);",
                   "});"
@@ -1080,17 +1080,17 @@
           "response": []
         },
         {
-          "name": "TC-05a age=15 (onder minAge 16)",
+          "name": "TC-07a age=15 (onder minAge 16)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-05 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-07 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-05 Enkel de cursus zonder minAge\", function () {",
+                  "pm.test(\"TC-07 Enkel de cursus zonder minAge\", function () {",
                   "    const ids = pm.response.json().content.map(c => c.id);",
                   "    pm.expect(ids).to.eql([pm.collectionVariables.get('coursePaidId')]);",
                   "});"
@@ -1126,17 +1126,17 @@
           "response": []
         },
         {
-          "name": "TC-05b age=16 (gelijk aan minAge)",
+          "name": "TC-07b age=16 (gelijk aan minAge)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-05 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-07 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-05 Beide cursussen\", function () {",
+                  "pm.test(\"TC-07 Beide cursussen\", function () {",
                   "    const ids = pm.response.json().content.map(c => c.id);",
                   "    pm.expect(ids).to.have.members([pm.collectionVariables.get('courseFreeId'), pm.collectionVariables.get('coursePaidId')]);",
                   "});"
@@ -1172,17 +1172,109 @@
           "response": []
         },
         {
-          "name": "TC-06 size=1 en page=1",
+          "name": "TC-08a sort=price,desc",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-06 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-08 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-06 Tweede pagina bevat de tweede titel\", function () {",
+                  "pm.test(\"TC-08 Duurste cursus eerst\", function () {",
+                  "    const ids = pm.response.json().content.map(c => c.id);",
+                  "    pm.expect(ids).to.eql([pm.collectionVariables.get('coursePaidId'), pm.collectionVariables.get('courseFreeId')]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&sort=price,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "price,desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-08b sort=price,asc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-08 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-08 Goedkoopste cursus eerst\", function () {",
+                  "    const ids = pm.response.json().content.map(c => c.id);",
+                  "    pm.expect(ids).to.eql([pm.collectionVariables.get('courseFreeId'), pm.collectionVariables.get('coursePaidId')]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&sort=price,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "price,asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-09 size=1 en page=1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-09 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-09 Tweede pagina bevat de tweede titel\", function () {",
                   "    const page = pm.response.json();",
                   "    pm.expect(page.page).to.eql(1);",
                   "    pm.expect(page.size).to.eql(1);",
@@ -1227,14 +1319,14 @@
           "response": []
         },
         {
-          "name": "TC-07a size=0 (net onder de ondergrens 1)",
+          "name": "TC-10a size=0 (onder de ondergrens 1)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-07 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -1264,65 +1356,19 @@
                   "value": "0"
                 }
               ]
-            },
-            "description": "Grenswaarden van de queryparameters (TC-07a-f), telkens net op en net naast de grens.\nGiven size in [1, 100], age in [0, 120] en minPrice <= maxPrice\nWhen ik een waarde net buiten de grens stuur\nThen krijg ik 400; op de grens zelf 200"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-07b size=100 (op de bovengrens)",
+          "name": "TC-10b size=101 (boven de bovengrens 100)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-07 Statuscode is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"TC-07 size=100 wordt aanvaard\", function () {",
-                  "    pm.expect(pm.response.json().size).to.eql(100);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&size=100",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "public",
-                "courses"
-              ],
-              "query": [
-                {
-                  "key": "q",
-                  "value": "{{runId}}"
-                },
-                {
-                  "key": "size",
-                  "value": "100"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "TC-07c size=101 (net boven de bovengrens 100)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"TC-07 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -1357,18 +1403,15 @@
           "response": []
         },
         {
-          "name": "TC-07d age=120 (op de bovengrens)",
+          "name": "TC-10c page=-1",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-07 Statuscode is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"TC-07 Beide cursussen\", function () {",
-                  "    pm.expect(pm.response.json().totalElements).to.eql(2);",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
                   "});"
                 ]
               }
@@ -1378,7 +1421,49 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&age=120",
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&page=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10d age=-1 (onder 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&age=-1",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1394,7 +1479,7 @@
                 },
                 {
                   "key": "age",
-                  "value": "120"
+                  "value": "-1"
                 }
               ]
             }
@@ -1402,14 +1487,14 @@
           "response": []
         },
         {
-          "name": "TC-07e age=121 (net boven de bovengrens 120)",
+          "name": "TC-10e age=121 (boven 120)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-07 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -1444,14 +1529,56 @@
           "response": []
         },
         {
-          "name": "TC-07f minPrice groter dan maxPrice",
+          "name": "TC-10f minPrice=-1",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-07 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&minPrice=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10g minPrice groter dan maxPrice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -1490,14 +1617,276 @@
           "response": []
         },
         {
-          "name": "TC-08 Detail van de betalende cursus",
+          "name": "TC-10h onbekend sorteerveld",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-08 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&sort=duration,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "duration,asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10i ongeldige sorteerrichting",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&sort=title,up",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "title,up"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10j minPrice=abc (geen getal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-10 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&minPrice=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-11a size=100 (bovengrens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-11 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-11 size=100 wordt aanvaard\", function () {",
+                  "    pm.expect(pm.response.json().size).to.eql(100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-11b age=120 (bovengrens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-11 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-11 Beide cursussen\", function () {",
+                  "    pm.expect(pm.response.json().totalElements).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&age=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "age",
+                  "value": "120"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-11c onbekende queryparameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-11 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-11 Parameter wordt genegeerd\", function () {",
+                  "    pm.expect(pm.response.json().totalElements).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses?q={{runId}}&foo=bar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{runId}}"
+                },
+                {
+                  "key": "foo",
+                  "value": "bar"
+                }
+              ]
+            },
+            "description": "Given een onbekende queryparameter (foo=bar)\nWhen ik de catalogus opvraag\nThen wordt die genegeerd: 200 en hetzelfde resultaat als zonder"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-12 Detail van de betalende cursus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-12 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "const courseSchema = {",
@@ -1516,10 +1905,10 @@
                   "        instructorIds: { type: 'array', items: { type: 'string' } }",
                   "    }",
                   "};",
-                  "pm.test(\"TC-08 Response voldoet aan het CourseResponse-schema\", function () {",
+                  "pm.test(\"TC-12 Response voldoet aan het CourseResponse-schema\", function () {",
                   "    pm.response.to.have.jsonSchema(courseSchema);",
                   "});",
-                  "pm.test(\"TC-08 Velden komen overeen met de aangemaakte cursus\", function () {",
+                  "pm.test(\"TC-12 Velden komen overeen met de aangemaakte cursus\", function () {",
                   "    const course = pm.response.json();",
                   "    pm.expect(course.id).to.eql(pm.collectionVariables.get('coursePaidId'));",
                   "    pm.expect(course.slug).to.eql(pm.collectionVariables.get('runId') + '-paid');",
@@ -1553,17 +1942,17 @@
           "response": []
         },
         {
-          "name": "TC-09 Detail van de DRAFT-cursus",
+          "name": "TC-13 Detail van de DRAFT-cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-09 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-13 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-09 Status is DRAFT\", function () {",
+                  "pm.test(\"TC-13 Status is DRAFT\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('DRAFT');",
                   "});"
                 ]
@@ -1590,22 +1979,55 @@
           "response": []
         },
         {
-          "name": "TC-10 Modules van de betalende cursus",
+          "name": "TC-14 Onbekende cursus-id",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-10 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-14 Statuscode is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/courses/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "courses",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-15 Modules van de betalende cursus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-15 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-10 Modules staan in volgorde van sequenceIndex\", function () {",
+                  "pm.test(\"TC-15 Modules staan in volgorde van sequenceIndex\", function () {",
                   "    const modules = pm.response.json();",
                   "    pm.expect(modules.map(m => m.sequenceIndex)).to.eql([1, 2, 3]);",
                   "    pm.expect(modules.map(m => m.title)).to.eql(['Module A', 'Module B', 'Module C']);",
                   "});",
-                  "pm.test(\"TC-10 Modules bevatten geen prijs\", function () {",
+                  "pm.test(\"TC-15 Modules bevatten geen prijs\", function () {",
                   "    pm.response.json().forEach(function (module) {",
                   "        pm.expect(module).to.not.have.property('price');",
                   "    });",
@@ -1641,14 +2063,14 @@
       "name": "03 Student - inschrijven en betalen (US-04 - US-07)",
       "item": [
         {
-          "name": "TC-11a Inschrijven op de gratis cursus",
+          "name": "TC-16 Inschrijven op de gratis cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-11 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-16 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
                   "const subscriptionSchema = {",
@@ -1661,10 +2083,10 @@
                   "        status: { enum: ['PENDING_PAYMENT', 'CONFIRMED', 'WAITLISTED', 'CANCELLED'] }",
                   "    }",
                   "};",
-                  "pm.test(\"TC-11 Response voldoet aan het SubscriptionResponse-schema\", function () {",
+                  "pm.test(\"TC-16 Response voldoet aan het SubscriptionResponse-schema\", function () {",
                   "    pm.response.to.have.jsonSchema(subscriptionSchema);",
                   "});",
-                  "pm.test(\"TC-11 Status is CONFIRMED\", function () {",
+                  "pm.test(\"TC-16 Status is CONFIRMED\", function () {",
                   "    const sub = pm.response.json();",
                   "    pm.expect(sub.courseId).to.eql(pm.collectionVariables.get('courseFreeId'));",
                   "    pm.expect(sub.status).to.eql('CONFIRMED');",
@@ -1707,22 +2129,22 @@
                 "subscriptions"
               ]
             },
-            "description": "Beslissingstabel inschrijven (TC-11a-b): de prijs bepaalt de beginstatus.\nGiven een gepubliceerde gratis cursus en een gepubliceerde betalende cursus\nWhen student 1 zich op beide inschrijft\nThen krijgt hij 201 met CONFIRMED (gratis) en PENDING_PAYMENT met de cursusprijs (betalend)"
+            "description": "Given een gepubliceerde cursus met prijs 0\nWhen student 1 zich inschrijft\nThen krijgt hij 201 en status CONFIRMED (niets te betalen)"
           },
           "response": []
         },
         {
-          "name": "TC-11b Inschrijven op de betalende cursus",
+          "name": "TC-17 Inschrijven op de betalende cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-11 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-17 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-11 Status is PENDING_PAYMENT met de cursusprijs\", function () {",
+                  "pm.test(\"TC-17 Status is PENDING_PAYMENT met de cursusprijs\", function () {",
                   "    const sub = pm.response.json();",
                   "    pm.expect(sub.status).to.eql('PENDING_PAYMENT');",
                   "    pm.expect(sub.price).to.eql(150);",
@@ -1769,14 +2191,14 @@
           "response": []
         },
         {
-          "name": "TC-12 Inschrijven op de DRAFT-cursus",
+          "name": "TC-18 Inschrijven op de DRAFT-cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-12 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-18 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -1818,14 +2240,14 @@
           "response": []
         },
         {
-          "name": "TC-13 Tweede inschrijving op de betalende cursus",
+          "name": "TC-19 Tweede inschrijving op de betalende cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-13 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-19 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -1868,17 +2290,17 @@
           "response": []
         },
         {
-          "name": "TC-14a Student 1 bekijkt zijn inschrijvingen",
+          "name": "TC-20a Student 1 bekijkt zijn inschrijvingen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-14 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-20 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-14 Student 1 ziet zijn twee inschrijvingen\", function () {",
+                  "pm.test(\"TC-20 Student 1 ziet zijn twee inschrijvingen\", function () {",
                   "    const ids = pm.response.json().map(s => s.id);",
                   "    pm.expect(ids).to.include(pm.collectionVariables.get('subFreeS1Id'));",
                   "    pm.expect(ids).to.include(pm.collectionVariables.get('subPaidS1Id'));",
@@ -1910,17 +2332,17 @@
           "response": []
         },
         {
-          "name": "TC-14b Student 2 bekijkt zijn inschrijvingen",
+          "name": "TC-20b Student 2 bekijkt zijn inschrijvingen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-14 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-20 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-14 Student 2 ziet de inschrijvingen van student 1 niet\", function () {",
+                  "pm.test(\"TC-20 Student 2 ziet de inschrijvingen van student 1 niet\", function () {",
                   "    const ids = pm.response.json().map(s => s.id);",
                   "    pm.expect(ids).to.not.include(pm.collectionVariables.get('subFreeS1Id'));",
                   "    pm.expect(ids).to.not.include(pm.collectionVariables.get('subPaidS1Id'));",
@@ -1952,14 +2374,14 @@
           "response": []
         },
         {
-          "name": "TC-15a Student 2 betaalt de inschrijving van student 1",
+          "name": "TC-21 Student 2 betaalt de inschrijving van student 1",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-15 Statuscode is 404\", function () {",
+                  "pm.test(\"TC-21 Statuscode is 404\", function () {",
                   "    pm.response.to.have.status(404);",
                   "});"
                 ]
@@ -1999,56 +2421,19 @@
                 "checkout"
               ]
             },
-            "description": "Eigenaarschap (TC-15a-b).\nGiven een inschrijving van student 1\nWhen student 2 ze probeert te betalen of te annuleren\nThen krijgt hij 404 (geen 403, zodat niet uitlekt dat de inschrijving bestaat)"
+            "description": "Given een inschrijving van student 1\nWhen student 2 ze probeert te betalen\nThen krijgt hij 404 (geen 403, zodat niet uitlekt dat de inschrijving bestaat)"
           },
           "response": []
         },
         {
-          "name": "TC-15b Student 2 annuleert de inschrijving van student 1",
+          "name": "TC-22 Betalen met WALLET",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-15 Statuscode is 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{student2Token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/subscriptions/{{subFreeS1Id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "subscriptions",
-                "{{subFreeS1Id}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "TC-16 Betalen met WALLET",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"TC-16 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-22 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -2088,32 +2473,32 @@
                 "checkout"
               ]
             },
-            "description": "Wallets starten op 0 EUR en kunnen niet opgeladen worden, dus WALLET geeft altijd 409. Deze test komt vóór TC-17, zodat de 409 niet door een andere status komt."
+            "description": "Wallets starten op 0 EUR en kunnen niet opgeladen worden, dus WALLET geeft altijd 409. Deze test komt vóór TC-23, zodat de 409 niet door een andere status komt."
           },
           "response": []
         },
         {
-          "name": "TC-17 Betalen met EXTERNAL",
+          "name": "TC-23 Betalen met EXTERNAL",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-17 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-23 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-17 Betaling is PAID en de inschrijving CONFIRMED\", function () {",
+                  "pm.test(\"TC-23 Betaling is PAID en de inschrijving CONFIRMED\", function () {",
                   "    const payment = pm.response.json();",
                   "    pm.expect(payment.status).to.eql('PAID');",
                   "    pm.expect(payment.method).to.eql('EXTERNAL');",
                   "    pm.expect(payment.subscriptionId).to.eql(pm.collectionVariables.get('subPaidS1Id'));",
                   "    pm.expect(payment.subscriptionStatus).to.eql('CONFIRMED');",
                   "});",
-                  "pm.test(\"TC-17 Bedrag is exact de cursusprijs (150)\", function () {",
+                  "pm.test(\"TC-23 Bedrag is exact de cursusprijs (150)\", function () {",
                   "    pm.expect(pm.response.json().amount).to.eql(150);",
                   "});",
-                  "pm.test(\"TC-17 providerReference is ingevuld\", function () {",
+                  "pm.test(\"TC-23 providerReference is ingevuld\", function () {",
                   "    pm.expect(pm.response.json().providerReference).to.be.a('string').and.not.be.empty;",
                   "});"
                 ]
@@ -2157,14 +2542,14 @@
           "response": []
         },
         {
-          "name": "TC-18a Opnieuw betalen voor een CONFIRMED inschrijving",
+          "name": "TC-24a Opnieuw betalen voor een CONFIRMED inschrijving",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-18 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-24 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -2209,14 +2594,51 @@
           "response": []
         },
         {
-          "name": "TC-19a Student 1 annuleert zijn gratis inschrijving",
+          "name": "TC-25 Student 2 annuleert de inschrijving van student 1",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-19 Statuscode is 204\", function () {",
+                  "pm.test(\"TC-25 Statuscode is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/{{subFreeS1Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                "{{subFreeS1Id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-26a Student 1 annuleert zijn gratis inschrijving",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-26 Statuscode is 204\", function () {",
                   "    pm.response.to.have.status(204);",
                   "});"
                 ]
@@ -2241,23 +2663,22 @@
                 "subscriptions",
                 "{{subFreeS1Id}}"
               ]
-            },
-            "description": "Toestandsovergang annuleren (TC-19a-c).\nGiven een CONFIRMED inschrijving van student 1\nWhen hij ze annuleert en daarna nog eens annuleert\nThen krijgt hij eerst 204 (status CANCELLED) en daarna 409"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-19b Inschrijving staat op CANCELLED",
+          "name": "TC-26b Inschrijving staat op CANCELLED",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-19 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-26 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-19 Gratis inschrijving is CANCELLED\", function () {",
+                  "pm.test(\"TC-26 Gratis inschrijving is CANCELLED\", function () {",
                   "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('subFreeS1Id'));",
                   "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                   "    pm.expect(sub.status).to.eql('CANCELLED');",
@@ -2289,14 +2710,14 @@
           "response": []
         },
         {
-          "name": "TC-19c Dezelfde inschrijving opnieuw annuleren",
+          "name": "TC-27 Dezelfde inschrijving opnieuw annuleren",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-19 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-27 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -2326,14 +2747,14 @@
           "response": []
         },
         {
-          "name": "TC-18b Betalen voor een CANCELLED inschrijving",
+          "name": "TC-24b Betalen voor een CANCELLED inschrijving",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-18 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-24 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -2425,7 +2846,7 @@
                 "subscriptions"
               ]
             },
-            "description": "Geen testcase. Zorgt voor een PENDING_PAYMENT-inschrijving, nodig voor TC-31 en TC-40."
+            "description": "Geen testcase. Zorgt voor een PENDING_PAYMENT-inschrijving, nodig voor TC-42, TC-47 en TC-54."
           },
           "response": []
         }
@@ -2436,17 +2857,17 @@
       "name": "04 Admin - cursussen en modules (US-09 - US-20)",
       "item": [
         {
-          "name": "TC-20a Cursus aanmaken",
+          "name": "TC-28 Cursus aanmaken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-20 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-28 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-20 Nieuwe cursus is DRAFT zonder planning\", function () {",
+                  "pm.test(\"TC-28 Nieuwe cursus is DRAFT zonder planning\", function () {",
                   "    const course = pm.response.json();",
                   "    pm.expect(course.status).to.eql('DRAFT');",
                   "    pm.expect(course.locationId, 'locationId').to.not.exist;",
@@ -2493,76 +2914,19 @@
                 "admin",
                 "courses"
               ]
-            },
-            "description": "TC-20a-b.\nGiven een admin-token\nWhen ik een cursus aanmaak en daarna een tweede met dezelfde slug\nThen is de eerste 201 en DRAFT zonder planning, de tweede 409 Conflict"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-20b Slug die al bestaat",
+          "name": "TC-29a Slug niet in kebab-case",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-20 Statuscode is 409\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "if (pm.response.code === 201) {",
-                  "    // Bug: er werd toch iets aangemaakt. Onthouden zodat '99 Opruimen' het opruimt.",
-                  "    const strays = (pm.collectionVariables.get('strayCourseIds') || '').split(',').filter(Boolean);",
-                  "    strays.push(pm.response.json().id);",
-                  "    pm.collectionVariables.set('strayCourseIds', strays.join(','));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{runId}} Duplicate slug\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/courses",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "courses"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "TC-21a Slug niet in kebab-case",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"TC-21 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-29 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -2606,20 +2970,131 @@
                 "admin",
                 "courses"
               ]
-            },
-            "description": "Validatie bij aanmaken (TC-21a-b): één ongeldige equivalentieklasse (slug) en één grenswaarde (minAge 121).\nThen krijg ik telkens 400"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-21b minAge 121 (net boven de bovengrens 120)",
+          "name": "TC-29b Lege titel",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-21 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-29 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    // Bug: er werd toch iets aangemaakt. Onthouden zodat '99 Opruimen' het opruimt.",
+                  "    const strays = (pm.collectionVariables.get('strayCourseIds') || '').split(',').filter(Boolean);",
+                  "    strays.push(pm.response.json().id);",
+                  "    pm.collectionVariables.set('strayCourseIds', strays.join(','));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"slug\": \"{{runId}}-blank-title\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-29c Negatieve prijs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-29 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    // Bug: er werd toch iets aangemaakt. Onthouden zodat '99 Opruimen' het opruimt.",
+                  "    const strays = (pm.collectionVariables.get('strayCourseIds') || '').split(',').filter(Boolean);",
+                  "    strays.push(pm.response.json().id);",
+                  "    pm.collectionVariables.set('strayCourseIds', strays.join(','));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Negative price\",\n  \"slug\": \"{{runId}}-negative-price\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": -1,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-29d minAge 121 (boven 120)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-29 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -2668,14 +3143,70 @@
           "response": []
         },
         {
-          "name": "TC-22 Publiceren zonder planning",
+          "name": "TC-30 Slug die al bestaat",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-22 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-30 Statuscode is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    // Bug: er werd toch iets aangemaakt. Onthouden zodat '99 Opruimen' het opruimt.",
+                  "    const strays = (pm.collectionVariables.get('strayCourseIds') || '').split(',').filter(Boolean);",
+                  "    strays.push(pm.response.json().id);",
+                  "    pm.collectionVariables.set('strayCourseIds', strays.join(','));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Duplicate slug\",\n  \"slug\": \"{{runId}}-temp\",\n  \"description\": \"Cursus voor de API-tests van team 1\",\n  \"price\": 10,\n  \"capacityPolicy\": \"HARD_CAP\",\n  \"minAge\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-31 Publiceren zonder planning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-31 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -2708,14 +3239,14 @@
           "response": []
         },
         {
-          "name": "TC-23 Einddatum vóór startdatum",
+          "name": "TC-32 Einddatum vóór startdatum",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-23 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-32 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -2759,17 +3290,17 @@
           "response": []
         },
         {
-          "name": "TC-24 Cursus volledig bijwerken",
+          "name": "TC-33 Cursus volledig bijwerken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-24 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-33 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-24 Nieuwe waarden zijn opgeslagen\", function () {",
+                  "pm.test(\"TC-33 Nieuwe waarden zijn opgeslagen\", function () {",
                   "    const course = pm.response.json();",
                   "    pm.expect(course.title).to.eql(pm.collectionVariables.get('runId') + ' Temp course (bijgewerkt)');",
                   "    pm.expect(course.price).to.eql(80);",
@@ -2779,10 +3310,10 @@
                   "    pm.expect(course.maxSubscribers).to.eql(5);",
                   "    pm.expect(course.instructorIds).to.eql([pm.collectionVariables.get('newInstructorId')]);",
                   "});",
-                  "pm.test(\"TC-24 Slug blijft ongewijzigd ondanks de nieuwe titel\", function () {",
+                  "pm.test(\"TC-33 Slug blijft ongewijzigd ondanks de nieuwe titel\", function () {",
                   "    pm.expect(pm.response.json().slug).to.eql(pm.collectionVariables.get('runId') + '-temp');",
                   "});",
-                  "pm.test(\"TC-24 Status blijft DRAFT\", function () {",
+                  "pm.test(\"TC-33 Status blijft DRAFT\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('DRAFT');",
                   "});"
                 ]
@@ -2827,17 +3358,17 @@
           "response": []
         },
         {
-          "name": "TC-25 instructorIds vervangen door een lege lijst",
+          "name": "TC-34 instructorIds vervangen door een lege lijst",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-25 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-34 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-25 Alle instructors zijn verwijderd\", function () {",
+                  "pm.test(\"TC-34 Alle instructors zijn verwijderd\", function () {",
                   "    pm.expect(pm.response.json().instructorIds || []).to.be.empty;",
                   "});"
                 ]
@@ -2882,17 +3413,17 @@
           "response": []
         },
         {
-          "name": "TC-26a Volledige DRAFT-cursus publiceren",
+          "name": "TC-35 Volledige DRAFT-cursus publiceren",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-26 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-35 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-26 Status is PUBLISHED\", function () {",
+                  "pm.test(\"TC-35 Status is PUBLISHED\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
                   "});"
                 ]
@@ -2919,20 +3450,19 @@
                 "{{courseTmpId}}",
                 "publish"
               ]
-            },
-            "description": "Toestandsovergang publiceren (TC-26a-b).\nGiven een volledig ingeplande DRAFT-cursus\nWhen ik ze publiceer en daarna opnieuw publiceer\nThen is de eerste 200 met status PUBLISHED, de tweede 409"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-26b Gepubliceerde cursus opnieuw publiceren",
+          "name": "TC-36 Gepubliceerde cursus opnieuw publiceren",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-26 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-36 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -2964,17 +3494,71 @@
           "response": []
         },
         {
-          "name": "TC-27a Module toevoegen (sequenceIndex 1)",
+          "name": "TC-37 Gepubliceerde cursus bijwerken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-27 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-37 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-37 Status blijft PUBLISHED\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{runId}} Temp course (gepubliceerd)\",\n  \"description\": \"Bijgewerkt na publicatie\",\n  \"price\": 80,\n  \"capacityPolicy\": \"WAITLIST\",\n  \"minAge\": 12,\n  \"locationId\": \"{{locationId}}\",\n  \"startDateTime\": \"{{startDateTime}}\",\n  \"endDateTime\": \"{{endDateTime}}\",\n  \"maxSubscribers\": 5,\n  \"instructorIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses/{{courseTmpId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses",
+                "{{courseTmpId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-38a Module toevoegen (sequenceIndex 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-38 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-27 Module hoort bij de cursus\", function () {",
+                  "pm.test(\"TC-38 Module hoort bij de cursus\", function () {",
                   "    const module = pm.response.json();",
                   "    pm.expect(module.courseId).to.eql(pm.collectionVariables.get('courseTmpId'));",
                   "    pm.expect(module.sequenceIndex).to.eql(1);",
@@ -3024,14 +3608,14 @@
           "response": []
         },
         {
-          "name": "TC-27b Tweede module met dezelfde sequenceIndex",
+          "name": "TC-38b Tweede module met dezelfde sequenceIndex",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-27 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-38 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -3080,17 +3664,17 @@
           "response": []
         },
         {
-          "name": "TC-27c Beide modules staan in de lijst",
+          "name": "TC-38c Beide modules staan in de lijst",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-27 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-38 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-27 Modules X en Y staan er allebei\", function () {",
+                  "pm.test(\"TC-38 Modules X en Y staan er allebei\", function () {",
                   "    const ids = pm.response.json().map(m => m.id);",
                   "    pm.expect(ids).to.include.members([pm.collectionVariables.get('moduleAId'), pm.collectionVariables.get('moduleBId')]);",
                   "    console.log('Volgorde bij gelijke sequenceIndex: ' + pm.response.json().map(m => m.title).join(', '));",
@@ -3119,17 +3703,17 @@
           "response": []
         },
         {
-          "name": "TC-28 Module bijwerken",
+          "name": "TC-39 Module bijwerken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-28 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-39 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-28 Nieuwe titel in de response\", function () {",
+                  "pm.test(\"TC-39 Nieuwe titel in de response\", function () {",
                   "    pm.expect(pm.response.json().title).to.eql('Module X (bijgewerkt)');",
                   "});"
                 ]
@@ -3173,14 +3757,14 @@
           "response": []
         },
         {
-          "name": "TC-29a Module verwijderen",
+          "name": "TC-40a Module verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-29 Statuscode is 204\", function () {",
+                  "pm.test(\"TC-40 Statuscode is 204\", function () {",
                   "    pm.response.to.have.status(204);",
                   "});"
                 ]
@@ -3211,20 +3795,20 @@
           "response": []
         },
         {
-          "name": "TC-29b Modulelijst na bijwerken en verwijderen",
+          "name": "TC-40b Modulelijst na bijwerken en verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-29 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-40 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-29 Verwijderde module staat niet meer in de lijst\", function () {",
+                  "pm.test(\"TC-40 Verwijderde module staat niet meer in de lijst\", function () {",
                   "    pm.expect(pm.response.json().map(m => m.id)).to.not.include(pm.collectionVariables.get('moduleBId'));",
                   "});",
-                  "pm.test(\"TC-28 Bijgewerkte titel is zichtbaar in de lijst\", function () {",
+                  "pm.test(\"TC-39 Bijgewerkte titel is zichtbaar in de lijst\", function () {",
                   "    const module = pm.response.json().find(m => m.id === pm.collectionVariables.get('moduleAId'));",
                   "    pm.expect(module, 'module X niet gevonden').to.exist;",
                   "    pm.expect(module.title).to.eql('Module X (bijgewerkt)');",
@@ -3253,14 +3837,14 @@
           "response": []
         },
         {
-          "name": "TC-29c Dezelfde module opnieuw verwijderen",
+          "name": "TC-40c Dezelfde module opnieuw verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-29 Statuscode is 404\", function () {",
+                  "pm.test(\"TC-40 Statuscode is 404\", function () {",
                   "    pm.response.to.have.status(404);",
                   "});"
                 ]
@@ -3291,14 +3875,14 @@
           "response": []
         },
         {
-          "name": "TC-30a Cursus zonder inschrijvingen verwijderen",
+          "name": "TC-41a Cursus zonder inschrijvingen verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-30 Statuscode is 204\", function () {",
+                  "pm.test(\"TC-41 Statuscode is 204\", function () {",
                   "    pm.response.to.have.status(204);",
                   "});"
                 ]
@@ -3329,14 +3913,14 @@
           "response": []
         },
         {
-          "name": "TC-30b Modules van de verwijderde cursus",
+          "name": "TC-41b Modules van de verwijderde cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-30 Statuscode is 404\", function () {",
+                  "pm.test(\"TC-41 Statuscode is 404\", function () {",
                   "    pm.response.to.have.status(404);",
                   "});"
                 ]
@@ -3363,17 +3947,17 @@
           "response": []
         },
         {
-          "name": "TC-31a Betalende cursus terug naar DRAFT",
+          "name": "TC-42a Betalende cursus terug naar DRAFT",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-31 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-42 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-31 Status is DRAFT\", function () {",
+                  "pm.test(\"TC-42 Status is DRAFT\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('DRAFT');",
                   "});"
                 ]
@@ -3400,23 +3984,22 @@
                 "{{coursePaidId}}",
                 "unpublish"
               ]
-            },
-            "description": "Toestandsovergang unpublish (TC-31a-d).\nGiven een gepubliceerde cursus met inschrijvingen en een DRAFT-cursus\nWhen ik beide unpublish\nThen gaat de gepubliceerde naar DRAFT (weg uit de catalogus, inschrijvingen blijven) en geeft de DRAFT-cursus 409"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-31b Cursus staat niet meer in de catalogus",
+          "name": "TC-42b Cursus staat niet meer in de catalogus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-31 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-42 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-31 Betalende cursus ontbreekt\", function () {",
+                  "pm.test(\"TC-42 Betalende cursus ontbreekt\", function () {",
                   "    pm.expect(pm.response.json().content.map(c => c.id)).to.not.include(pm.collectionVariables.get('coursePaidId'));",
                   "});"
                 ]
@@ -3447,28 +4030,20 @@
           "response": []
         },
         {
-          "name": "TC-31c Inschrijvingen blijven bestaan",
+          "name": "TC-42c Inschrijvingen blijven bestaan",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-31 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-42 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-31 Beide inschrijvingen zijn ongewijzigd\", function () {",
+                  "pm.test(\"TC-42 Beide inschrijvingen zijn ongewijzigd\", function () {",
                   "    const statuses = pm.response.json().map(s => s.status);",
                   "    pm.expect(statuses).to.have.members(['CONFIRMED', 'PENDING_PAYMENT']);",
-                  "});",
-                  "// De user-id's van student 1 (CONFIRMED) en student 2 (PENDING_PAYMENT) zijn nodig in folder 06.",
-                  "if (pm.response.code === 200) {",
-                  "    const roster = pm.response.json();",
-                  "    const confirmed = roster.find(s => s.status === 'CONFIRMED');",
-                  "    const pending = roster.find(s => s.status === 'PENDING_PAYMENT');",
-                  "    if (confirmed) { pm.collectionVariables.set('student1UserId', confirmed.userId); }",
-                  "    if (pending) { pm.collectionVariables.set('student2UserId', pending.userId); }",
-                  "}"
+                  "});"
                 ]
               }
             }
@@ -3492,45 +4067,6 @@
                 "courses",
                 "{{coursePaidId}}",
                 "subscribers"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "TC-31d Unpublish van de DRAFT-cursus",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"TC-31 Statuscode is 409\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/courses/{{courseDraftId}}/unpublish",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "courses",
-                "{{courseDraftId}}",
-                "unpublish"
               ]
             }
           },
@@ -3573,6 +4109,45 @@
               ]
             },
             "description": "Geen testcase: zet de toestand terug voor de volgende folders."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-43 Unpublish van de DRAFT-cursus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-43 Statuscode is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses/{{courseDraftId}}/unpublish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses",
+                "{{courseDraftId}}",
+                "unpublish"
+              ]
+            }
           },
           "response": []
         },
@@ -3625,22 +4200,22 @@
                 "subscriptions"
               ]
             },
-            "description": "Geen testcase: actieve inschrijving nodig voor TC-32."
+            "description": "Geen testcase: actieve inschrijving nodig voor TC-44."
           },
           "response": []
         },
         {
-          "name": "TC-32a Gratis cursus annuleren",
+          "name": "TC-44a Gratis cursus annuleren",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-32 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-44 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-32 Status is CANCELLED\", function () {",
+                  "pm.test(\"TC-44 Status is CANCELLED\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('CANCELLED');",
                   "});"
                 ]
@@ -3672,17 +4247,17 @@
           "response": []
         },
         {
-          "name": "TC-32b Inschrijving van student 3 is ongewijzigd",
+          "name": "TC-44b Inschrijving van student 3 is ongewijzigd",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-32 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-44 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-32 Inschrijving blijft CONFIRMED\", function () {",
+                  "pm.test(\"TC-44 Inschrijving blijft CONFIRMED\", function () {",
                   "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('subFreeS3Id'));",
                   "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                   "    pm.expect(sub.status).to.eql('CONFIRMED');",
@@ -3715,17 +4290,17 @@
           "response": []
         },
         {
-          "name": "TC-33a Admin-lijst bevat elke status",
+          "name": "TC-45a Admin-lijst bevat elke status",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-33 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-45 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-33 DRAFT- en CANCELLED-cursus staan in de lijst\", function () {",
+                  "pm.test(\"TC-45 DRAFT- en CANCELLED-cursus staan in de lijst\", function () {",
                   "    const courses = pm.response.json();",
                   "    const draft = courses.find(c => c.id === pm.collectionVariables.get('courseDraftId'));",
                   "    const cancelled = courses.find(c => c.id === pm.collectionVariables.get('courseFreeId'));",
@@ -3761,17 +4336,17 @@
           "response": []
         },
         {
-          "name": "TC-33b Admin-detail van de geannuleerde cursus",
+          "name": "TC-45b Admin-detail van de geannuleerde cursus",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-33 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-45 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-33 Status is CANCELLED\", function () {",
+                  "pm.test(\"TC-45 Status is CANCELLED\", function () {",
                   "    pm.expect(pm.response.json().status).to.eql('CANCELLED');",
                   "});"
                 ]
@@ -3835,19 +4410,19 @@
                 "{{subFreeS3Id}}"
               ]
             },
-            "description": "Geen testcase: daarna heeft de gratis cursus enkel nog geannuleerde inschrijvingen (TC-34)."
+            "description": "Geen testcase: daarna heeft de gratis cursus enkel nog geannuleerde inschrijvingen (TC-46)."
           },
           "response": []
         },
         {
-          "name": "TC-34 Cursus met enkel geannuleerde inschrijvingen verwijderen",
+          "name": "TC-46 Cursus met enkel geannuleerde inschrijvingen verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-34 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-46 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -3877,6 +4452,66 @@
             "description": "US-16: 'Blocked if the course has any subscription, in any status, ever.'\nGiven een cursus met enkel CANCELLED inschrijvingen\nWhen ik ze verwijder\nThen krijg ik 409"
           },
           "response": []
+        },
+        {
+          "name": "TC-47 Roster van de betalende cursus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"TC-47 Roster bevat 1 CONFIRMED en 1 PENDING_PAYMENT\", function () {",
+                  "    const statuses = pm.response.json().map(s => s.status);",
+                  "    pm.expect(statuses).to.have.members(['CONFIRMED', 'PENDING_PAYMENT']);",
+                  "});",
+                  "pm.test(\"TC-47 Elke inschrijver heeft contactgegevens\", function () {",
+                  "    pm.response.json().forEach(function (s) {",
+                  "        pm.expect(s.userId).to.be.a('string');",
+                  "        pm.expect(s.email).to.be.a('string').and.include('@');",
+                  "        pm.expect(s.firstName).to.be.a('string');",
+                  "        pm.expect(s.lastName).to.be.a('string');",
+                  "    });",
+                  "});",
+                  "// De user-id's van student 1 (CONFIRMED) en student 2 (PENDING_PAYMENT) zijn nodig in folder 06.",
+                  "if (pm.response.code === 200) {",
+                  "    const roster = pm.response.json();",
+                  "    const confirmed = roster.find(s => s.status === 'CONFIRMED');",
+                  "    const pending = roster.find(s => s.status === 'PENDING_PAYMENT');",
+                  "    if (confirmed) { pm.collectionVariables.set('student1UserId', confirmed.userId); }",
+                  "    if (pending) { pm.collectionVariables.set('student2UserId', pending.userId); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/courses/{{coursePaidId}}/subscribers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "courses",
+                "{{coursePaidId}}",
+                "subscribers"
+              ]
+            },
+            "description": "Given student 1 (betaald, CONFIRMED) en student 2 (PENDING_PAYMENT) op de betalende cursus\nWhen de admin de roster opvraagt\nThen ziet hij beide, met status, e-mail en naam"
+          },
+          "response": []
         }
       ],
       "description": "Levenscyclus van een cursus (DRAFT, PUBLISHED, CANCELLED), modules en roster."
@@ -3885,17 +4520,17 @@
       "name": "05 Admin - locaties (US-21 - US-25)",
       "item": [
         {
-          "name": "TC-35b Locatie staat in de lijst",
+          "name": "TC-48b Locatie staat in de lijst",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-35 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-48 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-35 Lijst bevat de nieuwe locatie\", function () {",
+                  "pm.test(\"TC-48 Lijst bevat de nieuwe locatie\", function () {",
                   "    pm.expect(pm.response.json().map(l => l.id)).to.include(pm.collectionVariables.get('locationId'));",
                   "});"
                 ]
@@ -3925,17 +4560,17 @@
           "response": []
         },
         {
-          "name": "TC-35c Locatie ophalen",
+          "name": "TC-48c Locatie ophalen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-35 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-48 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-35 Detail bevat dezelfde gegevens\", function () {",
+                  "pm.test(\"TC-48 Detail bevat dezelfde gegevens\", function () {",
                   "    const location = pm.response.json();",
                   "    pm.expect(location.name).to.eql(pm.collectionVariables.get('runId') + ' Testlokaal');",
                   "    pm.expect(location.address).to.eql('Elfde-Liniestraat 24');",
@@ -3970,17 +4605,73 @@
           "response": []
         },
         {
-          "name": "TC-36a Locatie bijwerken",
+          "name": "TC-49 Locatie zonder naam",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-36 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-49 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    // Bug: er werd toch iets aangemaakt. Onthouden zodat '99 Opruimen' het opruimt.",
+                  "    const strays = (pm.collectionVariables.get('strayLocationIds') || '').split(',').filter(Boolean);",
+                  "    strays.push(pm.response.json().id);",
+                  "    pm.collectionVariables.set('strayLocationIds', strays.join(','));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"Elfde-Liniestraat 24\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgium\",\n  \"roomCapacity\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "locations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-50a Locatie bijwerken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-50 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-36 Nieuwe capaciteit is opgeslagen\", function () {",
+                  "pm.test(\"TC-50 Nieuwe capaciteit is opgeslagen\", function () {",
                   "    pm.expect(pm.response.json().roomCapacity).to.eql(30);",
                   "});"
                 ]
@@ -4024,14 +4715,14 @@
           "response": []
         },
         {
-          "name": "TC-36b Locatie bijwerken zonder city",
+          "name": "TC-50b Locatie bijwerken zonder city",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-36 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-50 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -4075,14 +4766,14 @@
           "response": []
         },
         {
-          "name": "TC-37a Locatie verwijderen die in gebruik is",
+          "name": "TC-51a Locatie verwijderen die in gebruik is",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-37 Statuscode is 409\", function () {",
+                  "pm.test(\"TC-51 Statuscode is 409\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});"
                 ]
@@ -4167,14 +4858,14 @@
           "response": []
         },
         {
-          "name": "TC-37b Ongebruikte locatie verwijderen",
+          "name": "TC-51b Ongebruikte locatie verwijderen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-37 Statuscode is 204\", function () {",
+                  "pm.test(\"TC-51 Statuscode is 204\", function () {",
                   "    pm.response.to.have.status(204);",
                   "});"
                 ]
@@ -4205,14 +4896,14 @@
           "response": []
         },
         {
-          "name": "TC-37c Verwijderde locatie ophalen",
+          "name": "TC-51c Verwijderde locatie ophalen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-37 Statuscode is 404\", function () {",
+                  "pm.test(\"TC-51 Statuscode is 404\", function () {",
                   "    pm.response.to.have.status(404);",
                   "});"
                 ]
@@ -4249,17 +4940,17 @@
       "name": "06 Aanwezigheden en examenresultaten (US-26 - US-28, US-08)",
       "item": [
         {
-          "name": "TC-38a Admin leest aanwezigheden",
+          "name": "TC-52a Admin leest aanwezigheden",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-38 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-52 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-38 Response is een lijst\", function () {",
+                  "pm.test(\"TC-52 Response is een lijst\", function () {",
                   "    pm.expect(pm.response.json()).to.be.an('array');",
                   "});"
                 ]
@@ -4291,14 +4982,14 @@
           "response": []
         },
         {
-          "name": "TC-38b Toegewezen instructor leest aanwezigheden",
+          "name": "TC-52b Toegewezen instructor leest aanwezigheden",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-38 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-52 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ]
@@ -4330,14 +5021,14 @@
           "response": []
         },
         {
-          "name": "TC-38c Niet-toegewezen instructor leest aanwezigheden",
+          "name": "TC-52c Niet-toegewezen instructor leest aanwezigheden",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-38 Statuscode is 403\", function () {",
+                  "pm.test(\"TC-52 Statuscode is 403\", function () {",
                   "    pm.response.to.have.status(403);",
                   "});"
                 ]
@@ -4370,14 +5061,14 @@
           "response": []
         },
         {
-          "name": "TC-39a Instructor registreert PRESENT",
+          "name": "TC-53a Instructor registreert PRESENT",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-39 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-53 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ]
@@ -4422,14 +5113,14 @@
           "response": []
         },
         {
-          "name": "TC-39b Instructor registreert ABSENT voor dezelfde student",
+          "name": "TC-53b Instructor registreert ABSENT voor dezelfde student",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-39 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-53 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ]
@@ -4474,22 +5165,22 @@
           "response": []
         },
         {
-          "name": "TC-39c Eén record met de laatste status",
+          "name": "TC-53c Eén record met de laatste status",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-39 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-53 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-39 Upsert: 1 record voor student 1 met ABSENT\", function () {",
+                  "pm.test(\"TC-53 Upsert: 1 record voor student 1 met ABSENT\", function () {",
                   "    const records = pm.response.json().filter(r => r.userId === pm.collectionVariables.get('student1UserId'));",
                   "    pm.expect(records).to.have.lengthOf(1);",
                   "    pm.expect(records[0].status).to.eql('ABSENT');",
                   "});",
-                  "pm.test(\"TC-39 markedByUserId is de instructor die registreerde\", function () {",
+                  "pm.test(\"TC-53 markedByUserId is de instructor die registreerde\", function () {",
                   "    const record = pm.response.json().find(r => r.userId === pm.collectionVariables.get('student1UserId'));",
                   "    pm.expect(record, 'geen record voor student 1').to.exist;",
                   "    pm.expect(record.markedByUserId).to.eql(pm.collectionVariables.get('newInstructorId'));",
@@ -4524,14 +5215,14 @@
           "response": []
         },
         {
-          "name": "TC-40 Aanwezigheid voor een student met PENDING_PAYMENT",
+          "name": "TC-54 Aanwezigheid voor een student met PENDING_PAYMENT",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-40 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-54 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
@@ -4577,14 +5268,14 @@
           "response": []
         },
         {
-          "name": "TC-41 Niet-toegewezen instructor registreert een examenresultaat",
+          "name": "TC-55 Niet-toegewezen instructor registreert een examenresultaat",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-41 Statuscode is 403\", function () {",
+                  "pm.test(\"TC-55 Statuscode is 403\", function () {",
                   "    pm.response.to.have.status(403);",
                   "});"
                 ]
@@ -4627,17 +5318,17 @@
           "response": []
         },
         {
-          "name": "TC-42a Examenresultaat registreren (gebuisd)",
+          "name": "TC-56a Examenresultaat registreren (gebuisd)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-42 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-56 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-42 Resultaat is opgeslagen\", function () {",
+                  "pm.test(\"TC-56 Resultaat is opgeslagen\", function () {",
                   "    const result = pm.response.json();",
                   "    pm.expect(result.score).to.eql(45);",
                   "    pm.expect(result.passed).to.eql(false);",
@@ -4682,17 +5373,17 @@
           "response": []
         },
         {
-          "name": "TC-42b Examenresultaat corrigeren (geslaagd)",
+          "name": "TC-56b Examenresultaat corrigeren (geslaagd)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-42 Statuscode is 200 of 201\", function () {",
+                  "pm.test(\"TC-56 Statuscode is 200 of 201\", function () {",
                   "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
                   "});",
-                  "pm.test(\"TC-42 Gecorrigeerd resultaat in de response\", function () {",
+                  "pm.test(\"TC-56 Gecorrigeerd resultaat in de response\", function () {",
                   "    pm.expect(pm.response.json().score).to.eql(80);",
                   "});"
                 ]
@@ -4735,17 +5426,17 @@
           "response": []
         },
         {
-          "name": "TC-42c Student bekijkt zijn resultaten",
+          "name": "TC-56c Student bekijkt zijn resultaten",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-42 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-56 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-42 Upsert: 1 resultaat voor de cursus, met de correctie\", function () {",
+                  "pm.test(\"TC-56 Upsert: 1 resultaat voor de cursus, met de correctie\", function () {",
                   "    const results = pm.response.json().filter(r => r.courseId === pm.collectionVariables.get('coursePaidId'));",
                   "    pm.expect(results).to.have.lengthOf(1);",
                   "    pm.expect(results[0].score).to.eql(80);",
@@ -4785,17 +5476,17 @@
       "name": "07 Admin - accounts (US-29 - US-34)",
       "item": [
         {
-          "name": "TC-43a Student-account aanmaken",
+          "name": "TC-57a Student-account aanmaken",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-43 Statuscode is 201\", function () {",
+                  "pm.test(\"TC-57 Statuscode is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"TC-43 Account is een ingeschakelde STUDENT\", function () {",
+                  "pm.test(\"TC-57 Account is een ingeschakelde STUDENT\", function () {",
                   "    const user = pm.response.json();",
                   "    pm.expect(user.role).to.eql('STUDENT');",
                   "    pm.expect(user.accountEnabled).to.eql(true);",
@@ -4845,17 +5536,17 @@
           "response": []
         },
         {
-          "name": "TC-43b Account staat in de lijst",
+          "name": "TC-57b Account staat in de lijst",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-43 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-57 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-43 Lijst bevat het nieuwe account\", function () {",
+                  "pm.test(\"TC-57 Lijst bevat het nieuwe account\", function () {",
                   "    pm.expect(pm.response.json().map(u => u.id)).to.include(pm.collectionVariables.get('newStudentId'));",
                   "});"
                 ]
@@ -4885,17 +5576,17 @@
           "response": []
         },
         {
-          "name": "TC-43c Account ophalen",
+          "name": "TC-57c Account ophalen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-43 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-57 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-43 Detail heeft hetzelfde e-mailadres\", function () {",
+                  "pm.test(\"TC-57 Detail heeft hetzelfde e-mailadres\", function () {",
                   "    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('newStudentUsername') + '@example.com');",
                   "});"
                 ]
@@ -4926,17 +5617,17 @@
           "response": []
         },
         {
-          "name": "TC-43d Nieuw account kan inloggen",
+          "name": "TC-57d Nieuw account kan inloggen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-43 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-57 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-43 Keycloak geeft een access_token\", function () {",
+                  "pm.test(\"TC-57 Keycloak geeft een access_token\", function () {",
                   "    pm.expect(pm.response.json().access_token).to.be.a('string').and.not.be.empty;",
                   "});"
                 ]
@@ -4986,14 +5677,14 @@
           "response": []
         },
         {
-          "name": "TC-44a Account met rol ADMIN",
+          "name": "TC-58 Account met rol ADMIN",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-44 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-58 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -5037,20 +5728,19 @@
                 "admin",
                 "users"
               ]
-            },
-            "description": "Validatie bij account aanmaken (TC-44a-b).\nGiven een admin-token\nWhen ik een account met rol ADMIN of met een wachtwoord van 7 tekens aanmaak\nThen krijg ik telkens 400 (ADMIN kan niet via de API; 7 is net onder het minimum van 8 uit TC-43)"
+            }
           },
           "response": []
         },
         {
-          "name": "TC-44b Wachtwoord van 7 tekens",
+          "name": "TC-59 Wachtwoord van 7 tekens",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-44 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-59 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
                   "if (pm.response.code === 201) {",
@@ -5095,22 +5785,22 @@
                 "users"
               ]
             },
-            "description": "Grenswaarde: 7 tekens is net onder het minimum van 8 (TC-43 gebruikt exact 8)."
+            "description": "Grenswaarde: 7 tekens is net onder het minimum van 8 (TC-57 gebruikt exact 8)."
           },
           "response": []
         },
         {
-          "name": "TC-45 Account hernoemen",
+          "name": "TC-60a Account hernoemen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-45 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-60 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-45 Nieuwe achternaam is opgeslagen\", function () {",
+                  "pm.test(\"TC-60 Nieuwe achternaam is opgeslagen\", function () {",
                   "    pm.expect(pm.response.json().lastName).to.eql('Hernoemd');",
                   "});"
                 ]
@@ -5154,17 +5844,68 @@
           "response": []
         },
         {
-          "name": "TC-46a Account uitschakelen",
+          "name": "TC-60b Rol wijzigen naar ADMIN",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-46 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-60 Statuscode is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Team1\",\n  \"lastName\": \"Hernoemd\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{newStudentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{newStudentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-61a Account uitschakelen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-61 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-46 accountEnabled is false\", function () {",
+                  "pm.test(\"TC-61 accountEnabled is false\", function () {",
                   "    pm.expect(pm.response.json().accountEnabled).to.eql(false);",
                   "});"
                 ]
@@ -5196,17 +5937,17 @@
           "response": []
         },
         {
-          "name": "TC-46b Uitgeschakeld account probeert in te loggen",
+          "name": "TC-61b Uitgeschakeld account probeert in te loggen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-46 Statuscode is 400\", function () {",
+                  "pm.test(\"TC-61 Statuscode is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
-                  "pm.test(\"TC-46 Keycloak meldt invalid_grant\", function () {",
+                  "pm.test(\"TC-61 Keycloak meldt invalid_grant\", function () {",
                   "    pm.expect(pm.response.json().error).to.eql('invalid_grant');",
                   "});"
                 ]
@@ -5256,17 +5997,17 @@
           "response": []
         },
         {
-          "name": "TC-46c Account opnieuw inschakelen",
+          "name": "TC-61c Account opnieuw inschakelen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-46 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-61 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-46 accountEnabled is true\", function () {",
+                  "pm.test(\"TC-61 accountEnabled is true\", function () {",
                   "    pm.expect(pm.response.json().accountEnabled).to.eql(true);",
                   "});"
                 ]
@@ -5298,17 +6039,17 @@
           "response": []
         },
         {
-          "name": "TC-46d Ingeschakeld account kan weer inloggen",
+          "name": "TC-61d Ingeschakeld account kan weer inloggen",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-46 Statuscode is 200\", function () {",
+                  "pm.test(\"TC-61 Statuscode is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"TC-46 Keycloak geeft een access_token\", function () {",
+                  "pm.test(\"TC-61 Keycloak geeft een access_token\", function () {",
                   "    pm.expect(pm.response.json().access_token).to.be.a('string').and.not.be.empty;",
                   "});"
                 ]
@@ -5364,17 +6105,17 @@
       "name": "08 Scenario's",
       "item": [
         {
-          "name": "TC-47 Scenario 1 - Van nieuwe cursus tot examenresultaat",
+          "name": "TC-62 Scenario 1 - Van nieuwe cursus tot examenresultaat",
           "item": [
             {
-              "name": "TC-47 Stap 1 - Admin maakt de cursus aan",
+              "name": "TC-62 Stap 1 - Admin maakt de cursus aan",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -5420,14 +6161,14 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 2 - Admin plant de cursus in",
+              "name": "TC-62 Stap 2 - Admin plant de cursus in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});"
                     ]
@@ -5471,17 +6212,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 3 - Admin publiceert de cursus",
+              "name": "TC-62 Stap 3 - Admin publiceert de cursus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-47 Cursus is PUBLISHED\", function () {",
+                      "pm.test(\"TC-62 Cursus is PUBLISHED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
                       "});"
                     ]
@@ -5513,17 +6254,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 4 - Cursus verschijnt in de catalogus",
+              "name": "TC-62 Stap 4 - Cursus verschijnt in de catalogus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-47 Catalogus bevat de nieuwe cursus\", function () {",
+                      "pm.test(\"TC-62 Catalogus bevat de nieuwe cursus\", function () {",
                       "    pm.expect(pm.response.json().content.map(c => c.id)).to.include(pm.collectionVariables.get('s1CourseId'));",
                       "});"
                     ]
@@ -5554,17 +6295,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 5 - Student 3 schrijft in",
+              "name": "TC-62 Stap 5 - Student 3 schrijft in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-47 Status is PENDING_PAYMENT\", function () {",
+                      "pm.test(\"TC-62 Status is PENDING_PAYMENT\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PENDING_PAYMENT');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -5609,17 +6350,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 6 - Student 3 betaalt",
+              "name": "TC-62 Stap 6 - Student 3 betaalt",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-47 Inschrijving is CONFIRMED\", function () {",
+                      "pm.test(\"TC-62 Inschrijving is CONFIRMED\", function () {",
                       "    pm.expect(pm.response.json().subscriptionStatus).to.eql('CONFIRMED');",
                       "});"
                     ]
@@ -5663,28 +6404,20 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 7 - Admin bekijkt de roster",
+              "name": "TC-62 Stap 7 - Admin bekijkt de roster",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-47 Roster bevat 1 CONFIRMED inschrijver\", function () {",
+                      "pm.test(\"TC-62 Roster bevat 1 CONFIRMED inschrijver\", function () {",
                       "    const roster = pm.response.json();",
                       "    pm.expect(roster).to.have.lengthOf(1);",
                       "    pm.expect(roster[0].status).to.eql('CONFIRMED');",
-                      "});",
-                      "pm.test(\"TC-47 Inschrijver heeft contactgegevens (US-20)\", function () {",
-                      "    pm.response.json().forEach(function (s) {",
-                      "        pm.expect(s.userId).to.be.a('string');",
-                      "        pm.expect(s.email).to.be.a('string').and.include('@');",
-                      "        pm.expect(s.firstName).to.be.a('string');",
-                      "        pm.expect(s.lastName).to.be.a('string');",
-                      "    });",
                       "});",
                       "if (pm.response.code === 200 && pm.response.json().length > 0) {",
                       "    pm.collectionVariables.set('student3UserId', pm.response.json()[0].userId);",
@@ -5718,14 +6451,14 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 8 - Instructor registreert aanwezigheid",
+              "name": "TC-62 Stap 8 - Instructor registreert aanwezigheid",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});"
                     ]
@@ -5770,14 +6503,14 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 9 - Instructor registreert het examenresultaat",
+              "name": "TC-62 Stap 9 - Instructor registreert het examenresultaat",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});"
                     ]
@@ -5820,17 +6553,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 10 - Student ziet zijn resultaat",
+              "name": "TC-62 Stap 10 - Student ziet zijn resultaat",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-47 Resultaat 90, geslaagd\", function () {",
+                      "pm.test(\"TC-62 Resultaat 90, geslaagd\", function () {",
                       "    const result = pm.response.json().find(r => r.courseId === pm.collectionVariables.get('s1CourseId'));",
                       "    pm.expect(result, 'geen resultaat voor de scenariocursus').to.exist;",
                       "    pm.expect(result.score).to.eql(90);",
@@ -5863,17 +6596,17 @@
               "response": []
             },
             {
-              "name": "TC-47 Stap 11 - Student ziet een CONFIRMED inschrijving",
+              "name": "TC-62 Stap 11 - Student ziet een CONFIRMED inschrijving",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-47 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-62 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-47 Inschrijving is CONFIRMED\", function () {",
+                      "pm.test(\"TC-62 Inschrijving is CONFIRMED\", function () {",
                       "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('s1SubId'));",
                       "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                       "    pm.expect(sub.status).to.eql('CONFIRMED');",
@@ -5908,17 +6641,17 @@
           "description": "Admin maakt, plant en publiceert een betalende cursus met de eigen instructor. Student 3 vindt ze in de catalogus, schrijft in en betaalt. De admin ziet hem in de roster, de instructor registreert aanwezigheid en een examenresultaat, en de student ziet dat resultaat. (Het voorbeeld 'enroll -> pay -> attend -> certificate' uit hoofdstuk 1.)"
         },
         {
-          "name": "TC-48 Scenario 2 - HARD_CAP telt enkel CONFIRMED",
+          "name": "TC-63 Scenario 2 - HARD_CAP telt enkel CONFIRMED",
           "item": [
             {
-              "name": "TC-48 Stap 1 - Admin maakt de cursus aan",
+              "name": "TC-63 Stap 1 - Admin maakt de cursus aan",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -5964,14 +6697,14 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 2 - Admin plant de cursus in",
+              "name": "TC-63 Stap 2 - Admin plant de cursus in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});"
                     ]
@@ -6015,17 +6748,17 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 3 - Admin publiceert de cursus",
+              "name": "TC-63 Stap 3 - Admin publiceert de cursus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-48 Cursus is PUBLISHED\", function () {",
+                      "pm.test(\"TC-63 Cursus is PUBLISHED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
                       "});"
                     ]
@@ -6057,17 +6790,17 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 4 - Student 1 schrijft in",
+              "name": "TC-63 Stap 4 - Student 1 schrijft in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-48 Status is PENDING_PAYMENT\", function () {",
+                      "pm.test(\"TC-63 Status is PENDING_PAYMENT\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PENDING_PAYMENT');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6112,17 +6845,17 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 5 - Student 2 schrijft in terwijl student 1 nog niet betaalde",
+              "name": "TC-63 Stap 5 - Student 2 schrijft in terwijl student 1 nog niet betaalde",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-48 Status is PENDING_PAYMENT\", function () {",
+                      "pm.test(\"TC-63 Status is PENDING_PAYMENT\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PENDING_PAYMENT');",
                       "});"
                     ]
@@ -6164,17 +6897,17 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 6 - Student 1 betaalt",
+              "name": "TC-63 Stap 6 - Student 1 betaalt",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-48 Inschrijving is CONFIRMED\", function () {",
+                      "pm.test(\"TC-63 Inschrijving is CONFIRMED\", function () {",
                       "    pm.expect(pm.response.json().subscriptionStatus).to.eql('CONFIRMED');",
                       "});"
                     ]
@@ -6218,14 +6951,14 @@
               "response": []
             },
             {
-              "name": "TC-48 Stap 7 - Student 3 schrijft in op de volle cursus",
+              "name": "TC-63 Stap 7 - Student 3 schrijft in op de volle cursus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-48 Statuscode is 409\", function () {",
+                      "pm.test(\"TC-63 Statuscode is 409\", function () {",
                       "    pm.response.to.have.status(409);",
                       "});"
                     ]
@@ -6270,17 +7003,17 @@
           "description": "US-04: 'Capacity is counted by CONFIRMED subscriptions only ... Worth designing a boundary test around this distinction.' Cursus met maxSubscribers 1: twee onbetaalde inschrijvingen mogen, na één betaling is de cursus vol."
         },
         {
-          "name": "TC-49 Scenario 3 - Wachtlijst bij een betalende cursus",
+          "name": "TC-64 Scenario 3 - Wachtlijst bij een betalende cursus",
           "item": [
             {
-              "name": "TC-49 Stap 1 - Admin maakt de cursus aan",
+              "name": "TC-64 Stap 1 - Admin maakt de cursus aan",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6326,14 +7059,14 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 2 - Admin plant de cursus in",
+              "name": "TC-64 Stap 2 - Admin plant de cursus in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});"
                     ]
@@ -6377,17 +7110,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 3 - Admin publiceert de cursus",
+              "name": "TC-64 Stap 3 - Admin publiceert de cursus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-49 Cursus is PUBLISHED\", function () {",
+                      "pm.test(\"TC-64 Cursus is PUBLISHED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
                       "});"
                     ]
@@ -6419,17 +7152,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 4 - Student 1 schrijft in",
+              "name": "TC-64 Stap 4 - Student 1 schrijft in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-49 Status is PENDING_PAYMENT\", function () {",
+                      "pm.test(\"TC-64 Status is PENDING_PAYMENT\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PENDING_PAYMENT');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6474,14 +7207,14 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 5 - Student 1 betaalt",
+              "name": "TC-64 Stap 5 - Student 1 betaalt",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});"
                     ]
@@ -6525,17 +7258,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 6 - Student 2 komt op de wachtlijst",
+              "name": "TC-64 Stap 6 - Student 2 komt op de wachtlijst",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-49 Status is WAITLISTED\", function () {",
+                      "pm.test(\"TC-64 Status is WAITLISTED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('WAITLISTED');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6580,17 +7313,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 7 - Student 3 komt op de wachtlijst",
+              "name": "TC-64 Stap 7 - Student 3 komt op de wachtlijst",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-49 Status is WAITLISTED\", function () {",
+                      "pm.test(\"TC-64 Status is WAITLISTED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('WAITLISTED');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6635,14 +7368,14 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 8 - Student 1 annuleert",
+              "name": "TC-64 Stap 8 - Student 1 annuleert",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 204\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 204\", function () {",
                       "    pm.response.to.have.status(204);",
                       "});"
                     ]
@@ -6672,17 +7405,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 9 - Student 2 (oudste) schuift door",
+              "name": "TC-64 Stap 9 - Student 2 (oudste) schuift door",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-49 Student 2 is PENDING_PAYMENT (betalende cursus)\", function () {",
+                      "pm.test(\"TC-64 Student 2 is PENDING_PAYMENT (betalende cursus)\", function () {",
                       "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('s3SubS2Id'));",
                       "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                       "    pm.expect(sub.status).to.eql('PENDING_PAYMENT');",
@@ -6714,17 +7447,17 @@
               "response": []
             },
             {
-              "name": "TC-49 Stap 10 - Student 3 blijft wachten",
+              "name": "TC-64 Stap 10 - Student 3 blijft wachten",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-49 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-64 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-49 Student 3 blijft WAITLISTED\", function () {",
+                      "pm.test(\"TC-64 Student 3 blijft WAITLISTED\", function () {",
                       "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('s3SubS3Id'));",
                       "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                       "    pm.expect(sub.status).to.eql('WAITLISTED');",
@@ -6759,17 +7492,17 @@
           "description": "US-06: bij annulering van een CONFIRMED plaats schuift de oudste WAITLISTED-inschrijving door, naar PENDING_PAYMENT omdat de cursus betalend is. De tweede wachtende blijft wachten."
         },
         {
-          "name": "TC-50 Scenario 4 - Wachtlijst bij een gratis cursus",
+          "name": "TC-65 Scenario 4 - Wachtlijst bij een gratis cursus",
           "item": [
             {
-              "name": "TC-50 Stap 1 - Admin maakt de cursus aan",
+              "name": "TC-65 Stap 1 - Admin maakt de cursus aan",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6815,14 +7548,14 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 2 - Admin plant de cursus in",
+              "name": "TC-65 Stap 2 - Admin plant de cursus in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});"
                     ]
@@ -6866,17 +7599,17 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 3 - Admin publiceert de cursus",
+              "name": "TC-65 Stap 3 - Admin publiceert de cursus",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-50 Cursus is PUBLISHED\", function () {",
+                      "pm.test(\"TC-65 Cursus is PUBLISHED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('PUBLISHED');",
                       "});"
                     ]
@@ -6908,17 +7641,17 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 4 - Student 1 schrijft in",
+              "name": "TC-65 Stap 4 - Student 1 schrijft in",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-50 Status is CONFIRMED\", function () {",
+                      "pm.test(\"TC-65 Status is CONFIRMED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('CONFIRMED');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -6963,17 +7696,17 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 5 - Student 2 komt op de wachtlijst",
+              "name": "TC-65 Stap 5 - Student 2 komt op de wachtlijst",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 201\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 201\", function () {",
                       "    pm.response.to.have.status(201);",
                       "});",
-                      "pm.test(\"TC-50 Status is WAITLISTED\", function () {",
+                      "pm.test(\"TC-65 Status is WAITLISTED\", function () {",
                       "    pm.expect(pm.response.json().status).to.eql('WAITLISTED');",
                       "});",
                       "if (pm.response.code === 201) {",
@@ -7018,14 +7751,14 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 6 - Student 1 annuleert",
+              "name": "TC-65 Stap 6 - Student 1 annuleert",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 204\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 204\", function () {",
                       "    pm.response.to.have.status(204);",
                       "});"
                     ]
@@ -7055,17 +7788,17 @@
               "response": []
             },
             {
-              "name": "TC-50 Stap 7 - Student 2 is meteen ingeschreven",
+              "name": "TC-65 Stap 7 - Student 2 is meteen ingeschreven",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"TC-50 Statuscode is 200\", function () {",
+                      "pm.test(\"TC-65 Statuscode is 200\", function () {",
                       "    pm.response.to.have.status(200);",
                       "});",
-                      "pm.test(\"TC-50 Student 2 is CONFIRMED (gratis cursus)\", function () {",
+                      "pm.test(\"TC-65 Student 2 is CONFIRMED (gratis cursus)\", function () {",
                       "    const sub = pm.response.json().find(s => s.id === pm.collectionVariables.get('s4SubS2Id'));",
                       "    pm.expect(sub, 'inschrijving niet gevonden in /subscriptions/me').to.exist;",
                       "    pm.expect(sub.status).to.eql('CONFIRMED');",
@@ -7424,7 +8157,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Bestaat enkel als TC-02b, TC-20b, TC-21 of TC-44 toch iets aanmaakten (= bug).",
+                  "// Bestaat enkel als TC-03, TC-29, TC-30, TC-49, TC-58 of TC-59 toch iets aanmaakten (= bug).",
                   "const base = pm.environment.get('baseUrl');",
                   "const auth = { 'Authorization': 'Bearer ' + pm.collectionVariables.get('adminToken') };",
                   "const list = name => (pm.collectionVariables.get(name) || '').split(',').filter(Boolean);",
@@ -7653,10 +8386,10 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// TC-51 (niet-functioneel): elke response moet binnen maxResponseTimeMs komen.",
+          "// TC-66 (niet-functioneel): elke response moet binnen maxResponseTimeMs komen.",
           "// Een overschrijding is een performance-bevinding, geen fout in de testcode.",
           "const maxMs = Number(pm.environment.get('maxResponseTimeMs') || 2000);",
-          "pm.test('TC-51 Responstijd is lager dan ' + maxMs + ' ms', function () {",
+          "pm.test('TC-66 Responstijd is lager dan ' + maxMs + ' ms', function () {",
           "    pm.expect(pm.response.responseTime).to.be.below(maxMs);",
           "});"
         ]

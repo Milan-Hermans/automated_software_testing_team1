@@ -3,11 +3,10 @@
 | | |
 |---|---|
 | User story | US-26 |
-| Testcase | TC-38 (request: `TC-38c Niet-toegewezen instructor leest aanwezigheden`) |
+| Testcase | TC-52 (request: `TC-52c Niet-toegewezen instructor leest aanwezigheden`) |
 | Ernst | Kritiek |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
 | Gevonden op | 2026-10-18, run `t1-mvdjnrav` (lokaal, Newman) |
-| Hertest | 2026-10-19, run `t1-mvff6b4x` (lokaal, Newman, testplan v1.1 met de nieuwe TC-nummers): de bug is er nog. De screenshots komen uit deze run |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
 ## Stappen om te reproduceren
@@ -40,5 +39,5 @@ Elke instructor kan de aanwezigheden (namen en status van studenten) lezen van c
 
 ## Bijlagen
 
-- Newman-request met response en gefaalde assertion: ![TC-38c](images/BUG-001-tc38c-attendance-200.png)
+- Newman-request met response en gefaalde assertion: ![TC-52c](images/BUG-001-tc52c-attendance-200.png)
 - Volledig rapport (lokaal): `reports/newman-report.html`
