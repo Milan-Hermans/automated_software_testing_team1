@@ -10,13 +10,14 @@ We testen de REST API van QAcademy (server van team 1: https://qacademya.duckdns
 |---|---|
 | Opdrachtbeschrijving | [`assignment.md`](assignment.md) |
 | Rubric en user stories van de SUT | [`rubrics/rubric-api-testing.md`](rubrics/rubric-api-testing.md), [`rubrics/user-stories-sut.md`](rubrics/user-stories-sut.md) |
-| Testplan (66 testcases, waarvan 4 scenario's) | [`docs/test-plan/testplan.md`](docs/test-plan/testplan.md) |
+| Testplan (54 testcases, waarvan 4 scenario's en 1 performance-test) | [`docs/test-plan/testplan.md`](docs/test-plan/testplan.md) |
 | Logboek | [`docs/logboek.md`](docs/logboek.md) |
 | Postman-collectie | [`postman/collections/qacademy-api.postman_collection.json`](postman/collections/qacademy-api.postman_collection.json) |
 | Postman-environment team 1 | [`postman/environments/qacademy-team1.postman_environment.json`](postman/environments/qacademy-team1.postman_environment.json) |
 | Bug reports | [`bug-reports/`](bug-reports/), screenshots in [`bug-reports/images/`](bug-reports/images/) |
 | Template voor bug reports | [`bug-reports/BUG-template.md`](bug-reports/BUG-template.md) |
 | Newman-rapporten (lokaal, niet in git) | `reports/` |
+| Samenvatting voor GitHub Actions (gefaalde tests, responstijden) | [`../../tools/newman-summary.mjs`](../../tools/newman-summary.mjs) |
 | GitHub Actions-workflow | [`../../.github/workflows/assignment-1-api-tests.yml`](../../.github/workflows/assignment-1-api-tests.yml) |
 
 ```text
@@ -47,7 +48,7 @@ npm ci            # eenmalig: Newman en de htmlextra-reporter installeren
 npm run test:a1   # hele collectie tegen de server van team 1
 ```
 
-Het wachtwoord van de testaccounts staat al in de environment, je hoeft niets mee te geven. Het HTML-rapport komt in `reports/newman-report.html`, samen met een JUnit- en een JSON-rapport.
+Het wachtwoord van de testaccounts staat al in de environment, je hoeft niets mee te geven. Het HTML-rapport komt in `reports/newman-report.html`, samen met een JUnit- en een JSON-rapport. Dezelfde samenvatting als in GitHub Actions (gefaalde tests en responstijden per endpoint) krijg je met `node tools/newman-summary.mjs assignments/assignment-1/reports/newman-report.json`.
 
 ### In Postman
 
@@ -57,7 +58,7 @@ Het wachtwoord van de testaccounts staat al in de environment, je hoeft niets me
 
 ### In GitHub Actions
 
-Actions > **Assignment 1 - API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
+Actions > **Assignment 1 - API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests en de responstijden per endpoint staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
 
 De pipeline haalt het wachtwoord enkel uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions), niet uit de environment-file. Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding. De environment-file met het wachtwoord staat in git voor wie lokaal of in Postman test.
 
@@ -73,25 +74,52 @@ De pipeline haalt het wachtwoord enkel uit de repository secret `QACADEMY_PASSWO
 | 05 Admin - locaties (US-21 - US-25) | Locaties lezen, bijwerken, valideren en verwijderen (aanmaken gebeurt in de setup) |
 | 06 Aanwezigheden en examenresultaten (US-26 - US-28, US-08) | Admin, toegewezen en niet-toegewezen instructor |
 | 07 Admin - accounts (US-29 - US-34) | Accounts aanmaken, bijwerken, in- en uitschakelen |
-| 08 Scenario's | Vier langere flows over meerdere user stories (TC-62 tot TC-65) |
+| 08 Scenario's | Vier langere flows over meerdere user stories (TC-50 tot TC-53) |
 | 99 Opruimen | Eigen data verwijderen of uitschakelen |
 
-Elke testnaam begint met zijn testcasenummer (TC-xx), zodat je vanuit het rapport meteen in het testplan terechtkomt. Elke run krijgt een eigen `runId` (bv. `t1-mvdjnrav`) in titels, slugs en gebruikersnamen, zodat runs elkaar niet storen. Het token per rol haalt het pre-request-script van de collectie automatisch op.
+Elke testnaam begint met zijn testcasenummer (TC-xx), zodat je vanuit het rapport meteen in het testplan terechtkomt. Heeft een testcase meerdere requests, dan krijgen die een letter (TC-08a, TC-08b, ...). De responstijd-test TC-54 hangt niet aan een folder maar aan de collectie zelf, zie [Performance testen](#performance-testen). Elke run krijgt een eigen `runId` (bv. `t1-mvdjnrav`) in titels, slugs en gebruikersnamen, zodat runs elkaar niet storen. Het token per rol haalt het pre-request-script van de collectie automatisch op.
+
+## Performance testen
+
+De opdracht (opmerking 3) meldt dat één endpoint opvallend trage en wisselende responstijden kan hebben. Daarom meten we naast de functionele tests ook de responstijd van **elke** request. De volledige aanpak staat in [het testplan, 4.5](docs/test-plan/testplan.md#45-performance-niet-functioneel).
+
+| Wat | Hoe |
+|---|---|
+| Testcase | **TC-54** - elke response komt binnen `maxResponseTimeMs` |
+| Waar | Test-script op collectieniveau (collectie > *Scripts* > *Post-response*), dus automatisch op alle 178 requests. Geen aparte requests nodig |
+| Grens | `maxResponseTimeMs` in de environment, standaard **2000 ms**. Per server aan te passen zonder de collectie te wijzigen, bv. `--env-var "maxResponseTimeMs=1000"` met Newman |
+| Meting | Newman bewaart de responstijd per request in `reports/newman-report.json` (`response.responseTime`) en toont ze in het HTML-rapport |
+| Rapport in GitHub Actions | De *Summary* van elke run heeft een tabel **Responstijden**: per endpoint het aantal calls, min, mediaan, gemiddelde en max, en welke requests boven de grens gingen ([`tools/newman-summary.mjs`](../../tools/newman-summary.mjs)) |
+| Bevinding | [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md): `POST /api/payments/{id}/checkout` met EXTERNAL duurt 76-2122 ms, de andere endpoints 30-100 ms |
+
+Zo lees je een rode TC-54:
+
+- TC-54 staat los van de functionele assertions. Een trage response maakt een functionele test niet rood, en omgekeerd.
+- Een wisselend endpoint is de ene run groen en de andere rood. Een traag endpoint rapporteren we daarom pas na metingen over meerdere runs (lokaal en in GitHub Actions), en de tabel in de Summary toont ook trage requests die net onder de grens bleven.
+- Zit enkel de checkout boven de grens, dan is dat BUG-006. Zijn plots alle requests traag, dan is de server of het netwerk het probleem: run opnieuw.
+
+Bewust **buiten scope**: load- en stresstests (veel gelijktijdige gebruikers, bv. met k6 of JMeter). De server en Keycloak zijn gedeeld met team 2, en de opdracht vraagt een observatie van één traag endpoint, geen belastingtest.
+
+## Testcases herbekeken (testplan v1.1)
+
+Versie 1.0 van het testplan had 66 testcases. Op aanraden van de lector hebben we ze op 20/10/2026 herbekeken op dubbels, met een evenwicht tussen dekking en onderhoudbaarheid. Testcases die dezelfde regel controleren zijn samengevoegd (bv. de drie 403-tests per rol, publiceren en opnieuw publiceren), en één request die een andere letterlijk herhaalde (de roster) is geschrapt. Alle requests voor aparte validatieregels uit de user stories en alle testcases die een bug vinden zijn behouden. Resultaat: **54 testcases**, 178 requests. Elke user story blijft gedekt. Elke beslissing en de omzetting van de oude naar de nieuwe nummers staan in [het testplan, 4.2](docs/test-plan/testplan.md#42-selectie-van-testcases-v11).
 
 ## Bug reports
 
-Laatste runs (18/10/2026): 179 requests, 425 assertions, 14 of 15 gefaald. Alle fails komen door een bug in de SUT. Of het er 14 of 15 zijn, hangt af van TC-66 op de checkout (BUG-006): dat endpoint gaat soms over de 2000 ms en soms niet.
+Laatste run (20/10/2026, run `t1-mvgscamx`, testplan v1.1): 178 requests, 422 assertions, 14 gefaald. Dat zijn dezelfde bugs als in de runs van 18/10 (toen nog 179 requests en 425 assertions, nummering v1.0). Alle fails komen door een bug in de SUT. Soms zijn het er 15: dat hangt af van TC-54 op de checkout (BUG-006), want dat endpoint gaat soms over de 2000 ms en soms niet.
 
 | Bug | Testcase | User story | Ernst | Samenvatting |
 |---|---|---|---|---|
-| [BUG-001](bug-reports/BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-52 | US-26 | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
-| [BUG-002](bug-reports/BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-55 | US-28 | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
-| [BUG-003](bug-reports/BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-63 | US-04 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
-| [BUG-004](bug-reports/BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-64, TC-65 | US-04, US-06 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
-| [BUG-005](bug-reports/BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-13 | US-02 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
-| [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
+| [BUG-001](bug-reports/BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-41 | US-26 | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
+| [BUG-002](bug-reports/BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-44 | US-28 | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
+| [BUG-003](bug-reports/BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-51 | US-04 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
+| [BUG-004](bug-reports/BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-52, TC-53 | US-04, US-06 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
+| [BUG-005](bug-reports/BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-10 | US-02 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
+| [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-54 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
 
-Vervolgfouten (een test die faalt omdat een eerdere stap al faalde) krijgen geen eigen report, maar staan vermeld in het report van de oorzaak. BUG-006 is een niet-functionele bevinding: TC-66 is voor de checkout afwisselend groen en rood, en de metingen over meerdere runs tonen dat dit endpoint duidelijk afwijkt.
+Vervolgfouten (een test die faalt omdat een eerdere stap al faalde) krijgen geen eigen report, maar staan vermeld in het report van de oorzaak. BUG-006 is een niet-functionele bevinding: TC-54 is voor de checkout afwisselend groen en rood, en de metingen over meerdere runs tonen dat dit endpoint duidelijk afwijkt (zie [Performance testen](#performance-testen)).
+
+De screenshots in de bug reports komen uit de run van 18/10 en tonen nog de testnamen van testplan v1.0. Elk report vermeldt het oude en het nieuwe nummer.
 
 Nieuwe bug reports volgen [`bug-reports/BUG-template.md`](bug-reports/BUG-template.md) en heten `BUG-xxx-korte-omschrijving.md`. Screenshots komen in `bug-reports/images/` als `BUG-xxx-*.png` en worden gelinkt in het report.
 
