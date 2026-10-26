@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | User story | US-26 |
-| Testcase | TC-41 (request: `TC-41c Niet-toegewezen instructor leest aanwezigheden`); in testplan v1.0 was dit TC-52 |
+| Testcase | TC-14 (request: `TC-14b Niet-toegewezen instructor leest aanwezigheden`); eerder TC-41c en daarvoor TC-52c |
 | Ernst | Kritiek |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
 | Gevonden op | 2026-10-18, run `t1-mvdjnrav` (lokaal, Newman) |
@@ -40,5 +40,5 @@ Elke instructor kan de aanwezigheden (namen en status van studenten) lezen van c
 
 ## Bijlagen
 
-- Newman-request met response en gefaalde assertion (run van 18/10, nog met de nummering van testplan v1.0: TC-52c is nu TC-41c): ![TC-41c](images/BUG-001-tc52c-attendance-200.png)
+- Newman-request met response en gefaalde assertion (run van 18/10, nog met de oude nummering: TC-52c is nu TC-14b): ![TC-14b](images/BUG-001-tc52c-attendance-200.png)
 - Volledig rapport (lokaal): `reports/newman-report.html`
