@@ -42,7 +42,7 @@ if (failed.length) {
   out.push('Alle tests geslaagd.');
 }
 
-// Responstijden (TC-54, performance): per endpoint min/mediaan/gemiddelde/max, zodat een traag
+// Responstijden (TC-20, performance): per endpoint min/mediaan/gemiddelde/max, zodat een traag
 // endpoint opvalt ook als het in deze run net onder de grens bleef.
 const limitVar = (report.environment?.values || []).find((v) => v.key === 'maxResponseTimeMs');
 const limit = Number(limitVar?.value || 2000);
