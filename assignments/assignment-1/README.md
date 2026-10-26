@@ -110,7 +110,7 @@ De criteria, wat er verdween en waarom, en de omzetting van de vorige nummers st
 
 ## Bug reports
 
-Laatste run (20/10/2026, run `t1-mvgscamx`, testplan v1.1): 178 requests, 422 assertions, 14 gefaald. Dat zijn dezelfde bugs als in de runs van 18/10 (toen nog 179 requests en 425 assertions, nummering v1.0). Alle fails komen door een bug in de SUT. Soms zijn het er 15: dat hangt af van TC-54 op de checkout (BUG-006), want dat endpoint gaat soms over de 2000 ms en soms niet.
+Laatste run (26/10/2026, GitHub Actions-run [#12](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/40353737954), tegen team 1): 104 requests (de 98 requests van de collectie en 6 token-aanvragen), 223 assertions, 11 gefaald. Alle fails komen door een bug in de SUT: TC-05 (BUG-005), TC-14b (BUG-001), TC-14c (BUG-002), TC-18 stap 7 (BUG-003) en TC-19 stap 6 en 7, met de vervolgfouten in stap 9 en 10 (BUG-004). Setup, fixtures en opruimen zijn groen. TC-20 bleef in deze run groen: de traagste checkout duurde 1997 ms, net onder de grens. Soms is er dus één fail meer: dat hangt af van TC-20 op de checkout (BUG-006), want dat endpoint gaat soms over de 2000 ms en soms niet.
 
 | Bug | Testcase | User story | Ernst | Samenvatting |
 |---|---|---|---|---|
