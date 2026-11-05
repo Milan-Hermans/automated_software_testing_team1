@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>be.pxl.qacademy</groupId>
+	<artifactId>web-tests</artifactId>
+	<version>1.0-SNAPSHOT</version>
+
+	<properties>
+		<maven.compiler.release>21</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Overschrijven met bv. mvn test -Dheadless=false -Dbrowser.type=firefox -->
+		<base.url>https://qacademya.duckdns.org</base.url>
+		<keycloak.url>https://qacademy-auth.duckdns.org/realms/qacademy</keycloak.url>
+		<browser.type>chromium</browser.type>
+		<headless>true</headless>
+		<!-- on | off | retain-on-failure -->
+		<trace>retain-on-failure</trace>
+		<!-- Tests met @Tag("known-bug") falen door een bekende bug in de SUT. mvn test -DexcludedGroups=known-bug sluit ze uit. -->
+		<groups></groups>
+		<excludedGroups></excludedGroups>
+		<surefire.rerunFailingTestsCount>0</surefire.rerunFailingTestsCount>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>6.1.3</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.microsoft.playwright</groupId>
+			<artifactId>playwright</artifactId>
+			<version>1.63.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- JSON voor de API-setup; zelfde versie als de transitieve dependency van Playwright -->
+		<dependency>
+			<groupId>com.google.code.gson</groupId>
+			<artifactId>gson</artifactId>
+			<version>2.14.0</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Enkel om het certificaat (PDF) te inspecteren: tekst per pagina -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.5</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.5.6</version>
+				<configuration>
+					<groups>${groups}</groups>
+					<excludedGroups>${excludedGroups}</excludedGroups>
+					<rerunFailingTestsCount>${surefire.rerunFailingTestsCount}</rerunFailingTestsCount>
+					<systemPropertyVariables>
+						<base.url>${base.url}</base.url>
+						<keycloak.url>${keycloak.url}</keycloak.url>
+						<browser.type>${browser.type}</browser.type>
+						<headless>${headless}</headless>
+						<trace>${trace}</trace>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<!-- mvn surefire-report:report-only  ->  target/site/surefire-report.html -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-report-plugin</artifactId>
+				<version>3.5.6</version>
+				<configuration>
+					<linkXRef>false</linkXRef>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<profiles>
+		<!-- mvn test -Pci : wat de pipeline gebruikt. Een falende test wordt 1x herhaald; slaagt hij dan, dan meldt Surefire hem als flaky. -->
+		<profile>
+			<id>ci</id>
+			<properties>
+				<headless>true</headless>
+				<surefire.rerunFailingTestsCount>1</surefire.rerunFailingTestsCount>
+			</properties>
+		</profile>
+	</profiles>
+
+</project>
