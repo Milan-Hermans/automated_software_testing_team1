@@ -1,0 +1,135 @@
+name: Assignment 2 - Web tests (Playwright)
+
+# Manueel starten via Actions > "Assignment 2 - Web tests (Playwright)" > Run workflow.
+# Draait ook bij een pull request of push naar main die de web-tests raakt, en elke nacht.
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Welke browser?'
+        required: true
+        default: 'chromium'
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+  pull_request:
+    paths:
+      - 'assignments/assignment-2/web-tests/**'
+      - '.github/workflows/assignment-2-web-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'assignments/assignment-2/web-tests/**'
+      - '.github/workflows/assignment-2-web-tests.yml'
+  schedule:
+    - cron: '0 3 * * *'
+
+env:
+  BROWSER: ${{ inputs.browser || 'chromium' }}
+
+defaults:
+  run:
+    working-directory: assignments/assignment-2/web-tests
+
+jobs:
+  # Alle tests behalve de bekende SUT-bugs: deze job moet groen zijn.
+  stable-tests:
+    name: Stabiele tests (${{ inputs.browser || 'chromium' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Java 21 installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Het wachtwoord van de testaccounts komt enkel uit de repository secret QACADEMY_PASSWORD.
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Playwright-browser installeren
+        run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
+
+      # Een falende test wordt 1x herhaald (profiel ci); slaagt hij dan, dan staat hij als flaky in de samenvatting.
+      - name: Tests uitvoeren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: mvn -B -Pci test -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER
+
+      - name: HTML-rapport maken
+        if: always()
+        run: mvn -B -q surefire-report:report-only
+
+      - name: Samenvatting
+        if: always()
+        run: python3 scripts/test-summary.py "Stabiele tests ($BROWSER)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapporten, traces en screenshots bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stable-tests-${{ inputs.browser || 'chromium' }}
+          path: |
+            assignments/assignment-2/web-tests/target/surefire-reports/
+            assignments/assignment-2/web-tests/target/site/
+            assignments/assignment-2/web-tests/target/playwright/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Tests die een bekende bug in de SUT aantonen (@Tag("known-bug")): rood is hier de verwachting en blokkeert niets.
+  known-bug-tests:
+    name: Bekende bugs (${{ inputs.browser || 'chromium' }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Java 21 installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Playwright-browser installeren
+        run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
+
+      - name: Tests met bekende bugs uitvoeren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: mvn -B test -Dgroups=known-bug -Dbrowser.type=$BROWSER
+
+      - name: HTML-rapport maken
+        if: always()
+        run: mvn -B -q surefire-report:report-only
+
+      - name: Samenvatting
+        if: always()
+        run: python3 scripts/test-summary.py "Bekende bugs ($BROWSER): rood = bug nog aanwezig" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapporten, traces en screenshots bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: known-bug-tests-${{ inputs.browser || 'chromium' }}
+          path: |
+            assignments/assignment-2/web-tests/target/surefire-reports/
+            assignments/assignment-2/web-tests/target/site/
+            assignments/assignment-2/web-tests/target/playwright/
+          if-no-files-found: warn
+          retention-days: 30
