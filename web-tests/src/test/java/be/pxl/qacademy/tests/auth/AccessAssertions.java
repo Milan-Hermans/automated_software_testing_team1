@@ -1,6 +1,7 @@
 package be.pxl.qacademy.tests.auth;
 
 import be.pxl.qacademy.config.TestConfig;
+import be.pxl.qacademy.pages.BasePage;
 import be.pxl.qacademy.pages.CatalogPage;
 import com.microsoft.playwright.Page;
 
@@ -19,7 +20,7 @@ final class AccessAssertions {
 		page.navigate(TestConfig.baseUrl() + path);
 		new CatalogPage(page).waitForApp();
 
-		assertThat(page).hasURL(Pattern.compile("^" + Pattern.quote(TestConfig.baseUrl()) + "/?$"));
+		assertThat(page).hasURL(Pattern.compile("^" + BasePage.regexLiteral(TestConfig.baseUrl()) + "/?$"));
 		assertThat(page.getByTestId("course-list-page")).isVisible();
 	}
 

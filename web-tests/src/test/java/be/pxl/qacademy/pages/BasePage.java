@@ -21,6 +21,14 @@ public abstract class BasePage {
 		return page;
 	}
 
+	/**
+	 * Escapet tekst voor gebruik in een regex. Niet Pattern.quote(): dat geeft \Q...\E, en Playwright stuurt
+	 * de regex door naar JavaScript, dat die syntax niet kent. De regex matcht dan nooit.
+	 */
+	public static String regexLiteral(String text) {
+		return text.replaceAll("[\\\\^$.|?*+()\\[\\]{}/-]", "\\\\$0");
+	}
+
 	/** Volledige navigatie naar een pad van de app (herlaadt de app, Keycloak herkent de sessie via cookies). */
 	protected void goTo(String path) {
 		page.navigate(TestConfig.baseUrl() + path);

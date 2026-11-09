@@ -7,6 +7,7 @@ import be.pxl.qacademy.factories.RunId;
 import be.pxl.qacademy.fixtures.Author;
 import be.pxl.qacademy.fixtures.TestData;
 import be.pxl.qacademy.fixtures.WebTest;
+import be.pxl.qacademy.pages.BasePage;
 import be.pxl.qacademy.pages.CatalogPage;
 import be.pxl.qacademy.pages.LoginPage;
 import com.microsoft.playwright.Page;
@@ -66,7 +67,7 @@ class LoginLogoutTest {
 		page.navigate(TestConfig.baseUrl() + "/my-subscriptions");
 		login.waitForApp();
 
-		assertThat(page).hasURL(Pattern.compile(Pattern.quote(TestConfig.baseUrl()) + "/?"));
+		assertThat(page).hasURL(Pattern.compile(BasePage.regexLiteral(TestConfig.baseUrl()) + "/?"));
 		assertThat(login.loginButton()).isVisible();
 	}
 

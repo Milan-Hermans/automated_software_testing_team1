@@ -79,8 +79,8 @@ public class AdminCourseEditPage extends BasePage {
 
 	/** Vinkvakje van een instructor op naam (bv. "Instructor Test"). */
 	public Locator instructorCheckbox(String name) {
-		return page.locator("label", new Page.LocatorOptions().setHasText(Pattern.compile("^\\s*" + Pattern.quote(name) + "\\s*$")))
-				.getByTestId(Pattern.compile("^instructor-checkbox-"));
+		// De checkbox staat naast de label (label for=...), niet erin.
+		return page.getByLabel(name, new Page.GetByLabelOptions().setExact(true));
 	}
 
 	public Locator saveButton() {
@@ -89,7 +89,10 @@ public class AdminCourseEditPage extends BasePage {
 
 	/** Plant de cursus in (locatie op naam, datums als "yyyy-MM-ddTHH:mm") en bewaart. */
 	public AdminCourseEditPage schedule(String locationName, String start, String end, int maxSubscribers) {
-		locationSelect().selectOption(new SelectOption().setLabel(locationName));
+		// De optie toont "naam (stad)", bv. "Antwerp Training Center (Antwerp)": zoek de volledige label op naam.
+		String label = locationSelect().locator("option")
+				.filter(new Locator.FilterOptions().setHasText(locationName)).first().textContent().trim();
+		locationSelect().selectOption(new SelectOption().setLabel(label));
 		startInput().fill(start);
 		endInput().fill(end);
 		maxSubscribersInput().fill(Integer.toString(maxSubscribers));
