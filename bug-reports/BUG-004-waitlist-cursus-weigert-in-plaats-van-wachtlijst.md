@@ -25,11 +25,11 @@ Gratis cursus (TC-65), dezelfde fout:
 
 ## Verwacht resultaat
 
-`201 Created` met `"status": "WAITLISTED"`. Wanneer student 1 annuleert, schuift de oudste wachtende door: naar `PENDING_PAYMENT` bij een betalende cursus, naar `CONFIRMED` bij een gratis cursus. Volgens [US-04](../rubrics/user-stories-sut.md#us-04-post-apisubscriptions):
+`201 Created` met `"status": "WAITLISTED"`. Wanneer student 1 annuleert, schuift de oudste wachtende door: naar `PENDING_PAYMENT` bij een betalende cursus, naar `CONFIRMED` bij een gratis cursus. Volgens [US-04](../docs/opdracht-1/rubrics/user-stories-sut.md#us-04-post-apisubscriptions):
 
 > If CONFIRMED count has reached maxSubscribers: HARD_CAP courses reject; WAITLIST courses set status WAITLISTED instead.
 
-en [US-06](../rubrics/user-stories-sut.md#us-06-delete-apisubscriptionsid):
+en [US-06](../docs/opdracht-1/rubrics/user-stories-sut.md#us-06-delete-apisubscriptionsid):
 
 > Cancelling a CONFIRMED seat on a course with a waitlist promotes the single oldest WAITLISTED subscriber (by subscribedAt) - that subscriber moves to PENDING_PAYMENT if the course is paid, CONFIRMED if free.
 

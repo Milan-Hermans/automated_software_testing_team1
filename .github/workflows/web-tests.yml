@@ -1,6 +1,6 @@
-name: Assignment 2 - Web tests (Playwright)
+name: Web tests (Playwright)
 
-# Manueel starten via Actions > "Assignment 2 - Web tests (Playwright)" > Run workflow.
+# Manueel starten via Actions > "Web tests (Playwright)" > Run workflow.
 # Draait ook bij een pull request of push naar main die de web-tests raakt, en elke nacht.
 on:
   workflow_dispatch:
@@ -16,13 +16,13 @@ on:
           - webkit
   pull_request:
     paths:
-      - 'assignments/assignment-2/web-tests/**'
-      - '.github/workflows/assignment-2-web-tests.yml'
+      - 'web-tests/**'
+      - '.github/workflows/web-tests.yml'
   push:
     branches: [main]
     paths:
-      - 'assignments/assignment-2/web-tests/**'
-      - '.github/workflows/assignment-2-web-tests.yml'
+      - 'web-tests/**'
+      - '.github/workflows/web-tests.yml'
   schedule:
     - cron: '0 3 * * *'
 
@@ -31,7 +31,7 @@ env:
 
 defaults:
   run:
-    working-directory: assignments/assignment-2/web-tests
+    working-directory: web-tests
 
 jobs:
   # Alle tests behalve de bekende SUT-bugs: deze job moet groen zijn.
@@ -49,6 +49,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+          cache-dependency-path: web-tests/pom.xml
 
       # Het wachtwoord van de testaccounts komt enkel uit de repository secret QACADEMY_PASSWORD.
       - name: Secret controleren
@@ -83,9 +84,9 @@ jobs:
         with:
           name: stable-tests-${{ inputs.browser || 'chromium' }}
           path: |
-            assignments/assignment-2/web-tests/target/surefire-reports/
-            assignments/assignment-2/web-tests/target/site/
-            assignments/assignment-2/web-tests/target/playwright/
+            web-tests/target/surefire-reports/
+            web-tests/target/site/
+            web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30
 
@@ -105,6 +106,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+          cache-dependency-path: web-tests/pom.xml
 
       - name: Playwright-browser installeren
         run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
@@ -128,8 +130,8 @@ jobs:
         with:
           name: known-bug-tests-${{ inputs.browser || 'chromium' }}
           path: |
-            assignments/assignment-2/web-tests/target/surefire-reports/
-            assignments/assignment-2/web-tests/target/site/
-            assignments/assignment-2/web-tests/target/playwright/
+            web-tests/target/surefire-reports/
+            web-tests/target/site/
+            web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30

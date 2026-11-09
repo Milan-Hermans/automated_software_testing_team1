@@ -27,7 +27,7 @@
 
 ## Verwacht resultaat
 
-`403 Forbidden`, en er wordt geen resultaat opgeslagen. Volgens [US-28](../rubrics/user-stories-sut.md#us-28-post-apiadminexam-results):
+`403 Forbidden`, en er wordt geen resultaat opgeslagen. Volgens [US-28](../docs/opdracht-1/rubrics/user-stories-sut.md#us-28-post-apiadminexam-results):
 
 > **Access:** ADMIN (any course) or INSTRUCTOR (only if assigned to that course)
 >

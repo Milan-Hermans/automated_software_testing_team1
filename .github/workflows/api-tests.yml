@@ -1,6 +1,6 @@
-name: Assignment 1 - API tests (Newman)
+name: API tests (Newman)
 
-# Manueel starten via Actions > "Assignment 1 - API tests (Newman)" > Run workflow.
+# Manueel starten via Actions > "API tests (Newman)" > Run workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +12,10 @@ on:
         options:
           - team1
           - team2
+
+defaults:
+  run:
+    working-directory: api-tests
 
 jobs:
   api-tests:
@@ -26,6 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: api-tests/package-lock.json
 
       - name: Newman installeren
         run: npm ci
@@ -46,20 +51,20 @@ jobs:
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
         run: >
-          npx newman run assignments/assignment-1/postman/collections/qacademy-api.postman_collection.json
-          -e assignments/assignment-1/postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json
+          npx newman run postman/collections/qacademy-api.postman_collection.json
+          -e postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json
           --env-var "password=$QACADEMY_PASSWORD"
           -r cli,htmlextra,junit,json
-          --reporter-htmlextra-export assignments/assignment-1/reports/newman-report.html
+          --reporter-htmlextra-export reports/newman-report.html
           --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }})"
-          --reporter-junit-export assignments/assignment-1/reports/newman-report.xml
-          --reporter-json-export assignments/assignment-1/reports/newman-report.json
+          --reporter-junit-export reports/newman-report.xml
+          --reporter-json-export reports/newman-report.json
 
       # if: always() = ook uitvoeren als de vorige stap rood is. Een rode build betekent dat een
       # test een bug vond; het rapport moet er dan net wel zijn.
       - name: Samenvatting in de Actions-tab
         if: always()
-        run: node tools/newman-summary.mjs assignments/assignment-1/reports/newman-report.json "QAcademy API - PE 1 (${{ inputs.environment }})" >> "$GITHUB_STEP_SUMMARY"
+        run: node tools/newman-summary.mjs reports/newman-report.json "QAcademy API - PE 1 (${{ inputs.environment }})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testrapport publiceren als artifact
         id: upload-report
@@ -67,7 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: newman-report-${{ inputs.environment }}
-          path: assignments/assignment-1/reports/
+          path: api-tests/reports/
 
       # Rechtstreekse downloadlink naar het artifact bovenaan de samenvatting van de run.
       - name: Link naar testrapport in de samenvatting

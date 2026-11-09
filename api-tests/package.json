@@ -4,8 +4,8 @@
   "private": true,
   "description": "PXL 43SWM3230 Automated Software Testing - team 1: API-tests voor QAcademy met Postman en Newman",
   "scripts": {
-    "test:a1": "newman run assignments/assignment-1/postman/collections/qacademy-api.postman_collection.json -e assignments/assignment-1/postman/environments/qacademy-team1.postman_environment.json -r cli,htmlextra,junit,json --reporter-htmlextra-export assignments/assignment-1/reports/newman-report.html --reporter-junit-export assignments/assignment-1/reports/newman-report.xml --reporter-json-export assignments/assignment-1/reports/newman-report.json",
-    "test:a1:team2": "newman run assignments/assignment-1/postman/collections/qacademy-api.postman_collection.json -e assignments/assignment-1/postman/environments/qacademy-team2.postman_environment.json -r cli,htmlextra,junit,json --reporter-htmlextra-export assignments/assignment-1/reports/newman-report-team2.html --reporter-junit-export assignments/assignment-1/reports/newman-report-team2.xml --reporter-json-export assignments/assignment-1/reports/newman-report-team2.json"
+    "test": "node tools/run-newman.mjs team1",
+    "test:team2": "node tools/run-newman.mjs team2"
   },
   "devDependencies": {
     "newman": "^6.2.2",

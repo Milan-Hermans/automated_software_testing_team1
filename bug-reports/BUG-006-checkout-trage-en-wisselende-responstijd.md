@@ -9,7 +9,7 @@
 | Gevonden op | 2026-10-18, 4 lokale Newman-runs (08:09, 08:18, 08:18 en 08:19 UTC); TC-66 rood in GitHub Actions-run [39112168690](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/39112168690) |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
-Dit is een niet-functionele bevinding (zie opmerking 3 in de [opdracht](../assignment.md)). In de 4 lokale runs bleef elke meting net onder de grens van 2000 ms. In GitHub Actions ging dezelfde request er wel over (2122 ms) en werd TC-66 rood. Afhankelijk van de run faalt TC-66 dus wel of niet, en daarom zijn het in de pipeline soms 15 rode assertions in plaats van 14.
+Dit is een niet-functionele bevinding (zie opmerking 3 in de [opdracht](../docs/opdracht-1/assignment.md)). In de 4 lokale runs bleef elke meting net onder de grens van 2000 ms. In GitHub Actions ging dezelfde request er wel over (2122 ms) en werd TC-66 rood. Afhankelijk van de run faalt TC-66 dus wel of niet, en daarom zijn het in de pipeline soms 15 rode assertions in plaats van 14.
 
 ## Stappen om te reproduceren
 

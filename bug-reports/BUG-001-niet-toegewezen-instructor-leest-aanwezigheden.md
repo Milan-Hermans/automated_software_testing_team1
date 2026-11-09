@@ -17,7 +17,7 @@
 
 ## Verwacht resultaat
 
-`403 Forbidden`. Volgens [US-26](../rubrics/user-stories-sut.md#us-26-get-apiadmincoursesidattendance):
+`403 Forbidden`. Volgens [US-26](../docs/opdracht-1/rubrics/user-stories-sut.md#us-26-get-apiadmincoursesidattendance):
 
 > **Access:** ADMIN (any course) or INSTRUCTOR (only if assigned to that course)
 >

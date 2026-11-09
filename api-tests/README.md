@@ -8,31 +8,28 @@ We testen de REST API van QAcademy (server van team 1: https://qacademya.duckdns
 
 | Wat | Waar |
 |---|---|
-| Opdrachtbeschrijving | [`assignment.md`](assignment.md) |
-| Rubric en user stories van de SUT | [`rubrics/rubric-api-testing.md`](rubrics/rubric-api-testing.md), [`rubrics/user-stories-sut.md`](rubrics/user-stories-sut.md) |
-| Testplan (66 testcases, waarvan 4 scenario's) | [`docs/test-plan/testplan.md`](docs/test-plan/testplan.md) |
-| Logboek | [`docs/logboek.md`](docs/logboek.md) |
+| Opdrachtbeschrijving | [`../docs/opdracht-1/assignment.md`](../docs/opdracht-1/assignment.md) |
+| Rubric en user stories van de SUT | [`../docs/opdracht-1/rubrics/`](../docs/opdracht-1/rubrics/) |
+| Testplan | [`../docs/opdracht-1/testplan.md`](../docs/opdracht-1/testplan.md) |
+| Logboek | [`../docs/opdracht-1/logboek.md`](../docs/opdracht-1/logboek.md) |
 | Postman-collectie | [`postman/collections/qacademy-api.postman_collection.json`](postman/collections/qacademy-api.postman_collection.json) |
-| Postman-environment team 1 | [`postman/environments/qacademy-team1.postman_environment.json`](postman/environments/qacademy-team1.postman_environment.json) |
-| Bug reports | [`bug-reports/`](bug-reports/), screenshots in [`bug-reports/images/`](bug-reports/images/) |
-| Template voor bug reports | [`bug-reports/BUG-template.md`](bug-reports/BUG-template.md) |
+| Postman-environments | [`postman/environments/`](postman/environments/) |
+| Bug reports (API en web) | [`../bug-reports/`](../bug-reports/) |
 | Newman-rapporten (lokaal, niet in git) | `reports/` |
-| GitHub Actions-workflow | [`../../.github/workflows/assignment-1-api-tests.yml`](../../.github/workflows/assignment-1-api-tests.yml) |
+| GitHub Actions-workflow | [`../.github/workflows/api-tests.yml`](../.github/workflows/api-tests.yml) |
 
 ```text
-assignment-1/
+api-tests/
 ├── README.md                  # Dit bestand
-├── assignment.md              # Opdrachtbeschrijving
-├── rubrics/                   # Rubric en user stories van de SUT
-├── docs/
-│   ├── logboek.md             # Wie deed wat en wanneer
-│   └── test-plan/testplan.md  # Testplan met alle testcases
+├── package.json               # Newman + htmlextra, npm-scripts
+├── package-lock.json
 ├── postman/
 │   ├── collections/           # Postman-collectie
-│   ├── environments/          # Postman-environments
+│   ├── environments/          # Postman-environments (zonder wachtwoord)
 │   └── data/                  # Voorzien voor data-driven runs (nu leeg)
-├── bug-reports/               # Eén bestand per bug + template
-│   └── images/                # Screenshots bij de bug reports
+├── tools/
+│   ├── run-newman.mjs         # Draait de collectie met het wachtwoord uit QACADEMY_PASSWORD
+│   └── newman-summary.mjs     # JSON-rapport naar een samenvatting voor GitHub Actions
 └── reports/                   # Newman-rapporten (HTML, JUnit, JSON), genegeerd door git
 ```
 
@@ -40,26 +37,27 @@ assignment-1/
 
 ### Lokaal met Newman
 
-Vanuit de root van de repository:
+Vanuit `api-tests/`, met het wachtwoord van de testaccounts in de omgevingsvariabele `QACADEMY_PASSWORD`:
 
 ```bash
-npm ci            # eenmalig: Newman en de htmlextra-reporter installeren
-npm run test:a1   # hele collectie tegen de server van team 1
+npm ci               # eenmalig: Newman en de htmlextra-reporter installeren
+npm test             # hele collectie tegen de server van team 1
+npm run test:team2   # tegen de server van team 2
 ```
 
-Het wachtwoord van de testaccounts staat al in de environment, je hoeft niets mee te geven. Het HTML-rapport komt in `reports/newman-report.html`, samen met een JUnit- en een JSON-rapport.
+Het HTML-rapport komt in `reports/newman-report.html`, samen met een JUnit- en een JSON-rapport.
 
 ### In Postman
 
 1. Importeer de collectie en `qacademy-team1.postman_environment.json`.
-2. Kies de environment "QAcademy - team 1".
+2. Kies de environment "QAcademy - team 1" en vul bij `password` het wachtwoord in (current value, wordt niet geëxporteerd).
 3. Run de hele collectie. Latere folders gebruiken data uit eerdere folders, dus losse folders runnen werkt niet.
 
 ### In GitHub Actions
 
-Actions > **Assignment 1 - API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
+Actions > **API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
 
-De pipeline haalt het wachtwoord enkel uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions), niet uit de environment-file. Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding. De environment-file met het wachtwoord staat in git voor wie lokaal of in Postman test.
+De pipeline haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding.
 
 ## Opbouw van de collectie
 
@@ -84,21 +82,21 @@ Laatste runs (18/10/2026): 179 requests, 425 assertions, 14 of 15 gefaald. Alle 
 
 | Bug | Testcase | User story | Ernst | Samenvatting |
 |---|---|---|---|---|
-| [BUG-001](bug-reports/BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-52 | US-26 | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
-| [BUG-002](bug-reports/BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-55 | US-28 | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
-| [BUG-003](bug-reports/BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-63 | US-04 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
-| [BUG-004](bug-reports/BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-64, TC-65 | US-04, US-06 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
-| [BUG-005](bug-reports/BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-13 | US-02 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
-| [BUG-006](bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
+| [BUG-001](../bug-reports/BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-52 | US-26 | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
+| [BUG-002](../bug-reports/BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-55 | US-28 | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
+| [BUG-003](../bug-reports/BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-63 | US-04 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
+| [BUG-004](../bug-reports/BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-64, TC-65 | US-04, US-06 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
+| [BUG-005](../bug-reports/BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-13 | US-02 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
+| [BUG-006](../bug-reports/BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | US-07 | Midden | Performance: checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
 
 Vervolgfouten (een test die faalt omdat een eerdere stap al faalde) krijgen geen eigen report, maar staan vermeld in het report van de oorzaak. BUG-006 is een niet-functionele bevinding: TC-66 is voor de checkout afwisselend groen en rood, en de metingen over meerdere runs tonen dat dit endpoint duidelijk afwijkt.
 
-Nieuwe bug reports volgen [`bug-reports/BUG-template.md`](bug-reports/BUG-template.md) en heten `BUG-xxx-korte-omschrijving.md`. Screenshots komen in `bug-reports/images/` als `BUG-xxx-*.png` en worden gelinkt in het report.
+Nieuwe bug reports volgen [`bug-reports/BUG-template.md`](../bug-reports/BUG-template.md) en heten `BUG-xxx-korte-omschrijving.md`. Screenshots komen in `bug-reports/images/` als `BUG-xxx-*.png` en worden gelinkt in het report.
 
 ## Collectie of environment opnieuw exporteren uit Postman
 
 Controleer daarna altijd:
 
-- `password` in de environment heeft type *default* en de waarde staat bij *initial value*. Een variabele van type *secret* exporteert Postman nooit, dan is het wachtwoord leeg na het exporteren.
+- `password` in de environment is leeg (type *secret*). Het wachtwoord hoort nooit in een geëxporteerd bestand.
 - Er staan geen tokens in de environment (bv. `adminToken`). De tokens horen in de collection-variabelen. Een environment-variabele met dezelfde naam wint en geeft dan overal 401.
-- `npm run test:a1` geeft nog steeds enkel de rode tests waarvoor een bug report bestaat.
+- `npm test` geeft nog steeds enkel de rode tests waarvoor een bug report bestaat.

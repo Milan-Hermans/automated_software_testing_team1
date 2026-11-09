@@ -37,7 +37,7 @@ Dit plan beschrijft hoe we de REST API van QAcademy geautomatiseerd testen met P
 | Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat in de environment van team 1 voor lokaal gebruik; GitHub Actions gebruikt enkel de secret `QACADEMY_PASSWORD` |
 | Postman | collectie `postman/collections/qacademy-api.postman_collection.json`, environments `postman/environments/qacademy-team1/-team2` |
 | Newman | 6.x met reporters cli, htmlextra (HTML-rapport), junit en json |
-| CI | GitHub Actions, `.github/workflows/assignment-1-api-tests.yml`, manueel te starten |
+| CI | GitHub Actions, `.github/workflows/api-tests.yml`, manueel te starten |
 
 De collectie is herbruikbaar tegen een andere server: alles wat per server verschilt (baseUrl, tokenUrl, gebruikersnamen, wachtwoord, maximale responstijd) staat in de environment, niet in de collectie. De environment voor team 2 verschilt enkel in `baseUrl`.
 
@@ -91,7 +91,7 @@ De gedeelde server en de gedeelde Keycloak bepalen hoe we met testdata omgaan:
 | Waar | Hoe |
 |---|---|
 | Postman | Environment 'QAcademy - team 1' kiezen en de hele collectie runnen |
-| Lokaal met Newman | `npm ci`, daarna `npm run test:a1`; rapport in `assignments/assignment-1/reports/` |
+| Lokaal met Newman | in `api-tests/`: `npm ci`, daarna `npm test`; rapport in `api-tests/reports/` |
 | GitHub Actions | Actions > 'Assignment 1 - API tests (Newman)' > Run workflow, server kiezen. Het rapport (HTML, JUnit, JSON) wordt ook bij een rode build als artifact gepubliceerd |
 
 De folders draaien in volgorde, omdat latere folders de data van eerdere gebruiken (bv. de inschrijvingen uit folder 03 in de roster van folder 04). Run daarom altijd de hele collectie.

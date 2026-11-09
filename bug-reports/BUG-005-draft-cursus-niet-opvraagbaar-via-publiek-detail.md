@@ -16,7 +16,7 @@
 
 ## Verwacht resultaat
 
-`200 OK` met het cursusdetail en `"status": "DRAFT"`. Volgens [US-02](../rubrics/user-stories-sut.md#us-02-get-apipubliccoursesid):
+`200 OK` met het cursusdetail en `"status": "DRAFT"`. Volgens [US-02](../docs/opdracht-1/rubrics/user-stories-sut.md#us-02-get-apipubliccoursesid):
 
 > Returns the course regardless of status if you know its id - unlike the list endpoint, this one is not filtered to PUBLISHED only.
 >

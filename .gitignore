@@ -1,9 +1,19 @@
 # Dependencies
 node_modules/
 
-# Lokale Newman-rapporten (in GitHub Actions worden ze als artifact bewaard)
-assignments/*/reports/*
-!assignments/*/reports/.gitkeep
+# Newman-rapporten (in GitHub Actions bewaard als artifact)
+api-tests/reports/*
+!api-tests/reports/.gitkeep
+
+# Maven-build, Playwright-traces en rapporten
+target/
+traces/
+screenshots/
+storage-state/
+
+# Geheimen en lokaal lesmateriaal
+.env
+course_material/
 
 # Editor- en OS-bestanden
 .vscode/

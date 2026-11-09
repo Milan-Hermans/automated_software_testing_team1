@@ -19,7 +19,7 @@
 
 ## Verwacht resultaat
 
-`409 Conflict`, de inschrijving wordt geweigerd. Volgens [US-04](../rubrics/user-stories-sut.md#us-04-post-apisubscriptions):
+`409 Conflict`, de inschrijving wordt geweigerd. Volgens [US-04](../docs/opdracht-1/rubrics/user-stories-sut.md#us-04-post-apisubscriptions):
 
 > If CONFIRMED count has reached maxSubscribers: HARD_CAP courses reject; WAITLIST courses set status WAITLISTED instead.
 >
