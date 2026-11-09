@@ -42,6 +42,11 @@ public class CourseDetailPage extends BasePage {
 		return page.getByTestId(Pattern.compile("^module-item-"));
 	}
 
+	/** Foutmelding van de pagina zelf, bv. "Course not found." voor een geannuleerde of onbestaande cursus. */
+	public Locator errorAlert() {
+		return page.getByTestId("error-alert");
+	}
+
 	public Locator subscribeButton() {
 		return page.getByTestId("subscribe-button");
 	}

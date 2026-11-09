@@ -1,6 +1,7 @@
 package be.pxl.qacademy.tests.student;
 
 import be.pxl.qacademy.api.QAcademyApi.Course;
+import be.pxl.qacademy.api.QAcademyApi.Response;
 import be.pxl.qacademy.config.Role;
 import be.pxl.qacademy.factories.CourseFactory;
 import be.pxl.qacademy.fixtures.Author;
@@ -10,6 +11,7 @@ import be.pxl.qacademy.fixtures.WebTest;
 import be.pxl.qacademy.pages.CourseDetailPage;
 import be.pxl.qacademy.pages.MySubscriptionsPage;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.microsoft.playwright.Page;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -93,16 +95,20 @@ class StudentEnrollmentTest {
 	}
 
 	@Test
-	@DisplayName("Inschrijven voor een geannuleerde cursus is niet mogelijk")
+	@DisplayName("Een geannuleerde cursus is niet meer te openen: geen Subscribe-knop, en ook via de API geen inschrijving")
 	void cannotEnrollInCancelledCourse(Page page, TestData data) {
 		Course course = data.course(CourseFactory.free().label("geannuleerd"));
 		data.api().asAdmin("POST", "/api/admin/courses/" + course.id() + "/cancel", null);
+
 		CourseDetailPage detail = new CourseDetailPage(page).open(course.id());
 
-		detail.subscribeButton().click();
-
-		assertThat(detail.subscribeErrorAlert()).isVisible();
-		assertThat(detail.subscribeSuccessAlert()).hasCount(0);
+		assertThat(detail.errorAlert()).hasText("Course not found.");
+		assertThat(detail.subscribeButton()).hasCount(0);
+		JsonObject body = new JsonObject();
+		body.addProperty("courseId", course.id());
+		Response response = data.api().asUser(Role.STUDENT_FRESH, "POST", "/api/subscriptions", body);
+		Assertions.assertTrue(response.status() >= 400 && response.status() < 500,
+				"Inschrijven via de API op een geannuleerde cursus moet een 4xx geven, kreeg " + response.status());
 		MySubscriptionsPage subscriptions = new MySubscriptionsPage(page).open();
 		assertThat(subscriptions.item(course.title())).hasCount(0);
 	}

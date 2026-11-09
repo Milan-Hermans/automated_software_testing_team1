@@ -43,15 +43,31 @@ class CancelSubscriptionTest {
 	}
 
 	@Test
-	@DisplayName("Een onbetaalde inschrijving annuleren kan ook")
+	@Tag("known-bug")
+	@DisplayName("WEB-BUG-006: een onbetaalde inschrijving (PENDING_PAYMENT) heeft geen Cancel-knop")
 	void cancelPendingPaymentSubscription(Page page, TestData data) {
 		Course course = data.course(CourseFactory.paid().label("annuleren onbetaald"));
 		data.api().subscribe(Role.STUDENT_FRESH, course.id(), false);
 		page.onDialog(Dialog::accept);
 		MySubscriptionsPage subscriptions = new MySubscriptionsPage(page).open();
+		assertThat(subscriptions.status(course.title())).hasText("PENDING_PAYMENT");
 
+		// US-06: elke status behalve CANCELLED kan geannuleerd worden. De UI toont de knop enkel bij CONFIRMED.
 		subscriptions.cancelButton(course.title()).click();
 
+		assertThat(subscriptions.status(course.title())).hasText("CANCELLED");
+	}
+
+	@Test
+	@DisplayName("WEB-BUG-006 is een UI-fout: dezelfde PENDING_PAYMENT-inschrijving annuleren via de API lukt wel")
+	void pendingPaymentCanBeCancelledThroughApi(Page page, TestData data) {
+		Course course = data.course(CourseFactory.paid().label("onbetaald via api"));
+		String subscriptionId = data.api().subscribe(Role.STUDENT_FRESH, course.id(), false);
+
+		Response response = data.api().asUser(Role.STUDENT_FRESH, "DELETE", "/api/subscriptions/" + subscriptionId, null);
+
+		Assertions.assertTrue(response.status() >= 200 && response.status() < 300, "Annuleren via de API gaf " + response.status());
+		MySubscriptionsPage subscriptions = new MySubscriptionsPage(page).open();
 		assertThat(subscriptions.status(course.title())).hasText("CANCELLED");
 	}
 
