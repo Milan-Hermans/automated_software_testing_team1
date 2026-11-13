@@ -1,62 +1,99 @@
-# QAcademy API testing
+# QAcademy test automation (team 1)
 
-Testoplossingen van team 1 (Milan Hermans, Niek Herrebout) voor de permanente evaluatie van het vak Automated Software Testing (PXL, 43SWM3230). We testen QAcademy, een opleidingsplatform met een Spring Boot-API achter Keycloak.
+[![API tests](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/api-tests.yml/badge.svg)](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/api-tests.yml)
+[![Web tests](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/web-tests.yml/badge.svg)](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/web-tests.yml)
 
-Elke opdracht heeft een eigen map onder `assignments/` met een eigen README. Daar staat de uitleg over hoe je de tests draait, waar het testplan en de bug reports staan, enzovoort.
+Test automation suite (TAS) van team 1 (Milan Hermans, Niek Herrebout) voor het vak Automated Software Testing (PXL, 43SWM3230). We testen QAcademy, een opleidingsplatform: Angular-frontend, Spring Boot REST API, PostgreSQL en Keycloak.
 
-## Opdrachten
-
-| Opdracht | Onderwerp | Uitleg | Logboek |
-|---|---|---|---|
-| Opdracht 1 | API-tests met Postman en Newman | [`assignments/assignment-1/README.md`](assignments/assignment-1/README.md) | [`logboek.md`](assignments/assignment-1/docs/logboek.md) |
-| Opdracht 2 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-2/docs/logboek.md) |
-| Opdracht 3 | Nog niet bekend | - | [`logboek.md`](assignments/assignment-3/docs/logboek.md) |
-
-## Snel starten
-
-Vereist: Node.js 22 (dezelfde versie als in GitHub Actions).
-
-```bash
-npm ci            # Newman en de htmlextra-reporter installeren (versies vast in package-lock.json)
-npm run test:a1   # opdracht 1: Postman-collectie tegen de server van team 1
-```
-
-Meer uitleg in de README van de opdracht.
+| Onderdeel | Team 1 |
+|---|---|
+| Frontend | https://qacademya.duckdns.org |
+| API | https://qacademya.duckdns.org/api |
+| Swagger | https://qacademya.duckdns.org/swagger-ui.html |
+| Keycloak | https://qacademy-auth.duckdns.org |
 
 ## Mappenstructuur
 
 ```text
 .
-├── .github/
-│   └── workflows/
-│       └── assignment-1-api-tests.yml  # Opdracht 1: Newman manueel starten in GitHub Actions
-├── package.json                        # Newman + reporters, npm-scripts per opdracht
-├── package-lock.json
-├── tools/
-│   └── newman-summary.mjs              # Zet een Newman JSON-rapport om naar een samenvatting voor GitHub Actions
-└── assignments/
-    ├── assignment-1/                   # API testing (zie de README in die map)
-    │   ├── README.md
-    │   ├── assignment.md               # Opdrachtbeschrijving
-    │   ├── rubrics/                    # Rubric en user stories van de SUT
-    │   ├── docs/                       # Logboek en testplan
-    │   ├── postman/                    # Collectie en environments
-    │   ├── bug-reports/                # Bug reports + template, screenshots in images/
-    │   └── reports/                    # Newman-rapporten (niet in git)
-    ├── assignment-2/
-    │   ├── docs/logboek.md
-    │   └── rubrics/                    # Volgt zodra de opdracht bekend is
-    └── assignment-3/
-        ├── docs/logboek.md
-        └── rubrics/                    # Volgt zodra de opdracht bekend is
+├── README.md                     # dit bestand
+├── .github/workflows/
+│   ├── api-tests.yml             # PE 1: Postman-collectie via Newman
+│   └── web-tests.yml             # PE 2: Playwright-tests (stabiel + bekende bugs)
+├── api-tests/                    # PE 1: Node-project (package.json), eigen README
+│   ├── postman/                  # collectie en environments (zonder wachtwoord)
+│   ├── tools/                    # run-newman.mjs, newman-summary.mjs
+│   └── reports/                  # Newman-rapporten (niet in git)
+├── web-tests/                    # PE 2: Maven-project (pom.xml), eigen README
+│   └── src/test/java/be/pxl/qacademy/
+│       ├── config/ api/ factories/ fixtures/ pages/ pdf/
+│       └── tests/                # catalog/ auth/ admin/ student/ instructor/ e2e/
+├── bug-reports/                  # alle bugrapporten: BUG-xxx (API) en WEB-BUG-xxx (web)
+└── docs/
+    ├── opdracht-1/               # opdracht, rubric, user stories, testplan, logboek
+    ├── opdracht-2/               # opdracht, rubric, stappenplan, logboek
+    └── opdracht-3/               # logboek
 ```
+
+`api-tests/` en `web-tests/` zijn twee onafhankelijke projecten, elk met hun eigen build-bestand, dependencies en pipeline. Een trage browsertest blokkeert de API-tests dus niet.
+
+## Lokaal draaien
+
+Het wachtwoord van de testaccounts staat **nooit** in de repository. Beide projecten lezen het uit de omgevingsvariabele `QACADEMY_PASSWORD`:
+
+```bash
+export QACADEMY_PASSWORD='...'      # bash
+$env:QACADEMY_PASSWORD = '...'      # PowerShell
+```
+
+### API-tests (Node.js 22)
+
+```bash
+cd api-tests
+npm ci
+npm test              # tegen team 1, rapport in api-tests/reports/
+```
+
+### Web-tests (Java 21, Maven 3.9)
+
+```bash
+cd web-tests
+mvn org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install chromium"
+mvn test                                # alle tests, headless
+mvn test -DexcludedGroups=known-bug     # enkel de stabiele tests
+```
+
+Meer opties (browser, headed, traces): [`web-tests/README.md`](web-tests/README.md).
+
+## Continuous Integration
+
+| Workflow | Starten | Wat |
+|---|---|---|
+| [`api-tests.yml`](.github/workflows/api-tests.yml) | Actions > **API tests (Newman)** > Run workflow | Newman tegen team 1 of team 2, HTML/JUnit/JSON-rapport als artifact, samenvatting in de Summary |
+| [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting) en job *Bekende bugs* (niet-blokkerend). HTML-rapport, JUnit-XML, traces en screenshots als artifact |
+
+Het wachtwoord komt in beide pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
+
+## Bugrapporten
+
+Alle bugs (API en web) staan in [`bug-reports/`](bug-reports/), met een overzichtstabel in [`bug-reports/README.md`](bug-reports/README.md).
+
+## Documentatie per opdracht
+
+| Opdracht | Onderwerp | Code | Documenten |
+|---|---|---|---|
+| PE 1 | API-tests met Postman en Newman | [`api-tests/`](api-tests/) | [`docs/opdracht-1/`](docs/opdracht-1/): [testplan](docs/opdracht-1/testplan.md), [logboek](docs/opdracht-1/logboek.md) |
+| PE 2 | Web testing met Playwright for Java | [`web-tests/`](web-tests/) | [`docs/opdracht-2/`](docs/opdracht-2/): [stappenplan](docs/opdracht-2/stappenplan.md), [logboek](docs/opdracht-2/logboek.md) |
+| PE 3 | Nog niet bekend | - | [`docs/opdracht-3/logboek.md`](docs/opdracht-3/logboek.md) |
+
+## Wie schreef wat
+
+Elke web-testklasse heeft een `@Author`-annotatie. Het overzicht per user story staat in [`web-tests/README.md`](web-tests/README.md#wie-schreef-wat). `git log --follow <bestand>` toont wie welke commit deed.
 
 ## Afspraken
 
-- Elke opdracht heeft haar eigen map met een README, `rubrics/`, `docs/` (logboek en testplan) en, waar nodig, `bug-reports/` en `reports/`.
+- We werken op branches en mergen via pull requests.
+- Geen wachtwoorden, tokens of server-IP's in git. `.gitignore` sluit `target/`, rapporten, traces, screenshots en `.env` uit.
+- Elke test maakt zijn eigen data aan met een unieke run-id en ruimt die op. Demo-cursussen gebruiken we enkel om de catalogus te lezen.
+- Tests die een bekende SUT-bug aantonen, hebben `@Tag("known-bug")` en draaien in een aparte, niet-blokkerende job.
 - Het logboek van een opdracht vullen we aan na elke werksessie: datum, wie, wat.
-- Bug reports volgen het template van de opdracht. Screenshots horen in `bug-reports/images/` en worden gelinkt in het report.
-- Gegenereerde rapporten komen in de `reports/`-map van de opdracht en gaan niet in git. In GitHub Actions worden ze als artifact bewaard.
-- Workflows staan onder `.github/workflows/` en hebben het opdrachtnummer in hun naam.
-- Geen tokens of persoonlijke secrets in git. Uitzondering: het wachtwoord van de gedeelde testaccounts van de schoolomgeving staat in de environment van team 1, zodat de tests lokaal en in Postman na een clone meteen werken. GitHub Actions gebruikt die waarde niet, maar haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD`.
-- Dependencies krijgen een vaste versie in `package-lock.json`. Installeer altijd met `npm ci`.

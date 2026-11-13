@@ -1,0 +1,29 @@
+# Bugrapporten
+
+Eén bestand per bug. API-bugs (PE 1) heten `BUG-xxx` en volgen [`BUG-template.md`](BUG-template.md); web-bugs (PE 2) heten `WEB-BUG-xxx` en volgen [`WEB-BUG-template.md`](WEB-BUG-template.md).
+
+## API (PE 1, Postman/Newman)
+
+| Bug | Testcase | Ernst | Samenvatting |
+|---|---|---|---|
+| [BUG-001](BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-14b | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
+| [BUG-002](BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-14c | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
+| [BUG-003](BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-18 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
+| [BUG-004](BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-19 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
+| [BUG-005](BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-05 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
+| [BUG-006](BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-20 | Midden | Checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
+
+## Web (PE 2, Playwright)
+
+Screenshots staan in [`images/`](images/). Tests die een bekende bug aantonen, hebben `@Tag("known-bug")` en draaien in de aparte, niet-blokkerende job "Bekende bugs" van de pipeline. Zolang de bug bestaat, zijn die tests rood.
+
+| Bug | Titel | Ernst | Web-test | API-bug opdracht 1 |
+|---|---|---|---|---|
+| [WEB-BUG-001](WEB-BUG-001-hardcap-vol-student-op-wachtlijst.md) | Volle HARD_CAP-cursus zet student op wachtlijst | Hoog | `CapacityPolicyTest.fullHardCapCourseRejectsThirdStudent` | BUG-003 |
+| [WEB-BUG-002](WEB-BUG-002-waitlist-vol-weigert-in-plaats-van-wachtlijst.md) | Volle WAITLIST-cursus weigert in plaats van wachtlijst | Hoog | `CapacityPolicyTest.fullWaitlistCourseQueuesNextStudent`, `CancelSubscriptionTest.cancellingConfirmedSeatPromotesOldestWaitlisted` | BUG-004 |
+| [WEB-BUG-003](WEB-BUG-003-ongeldige-filter-geeft-backend-melding.md) | Ongeldige filter meldt dat de backend niet draait | Laag | `CatalogFilterTest.invalidFilterMessageDoesNotBlameBackend` | - |
+| [WEB-BUG-004](WEB-BUG-004-detailpagina-ruwe-datums-en-prijs.md) | Detailpagina toont ruwe ISO-datums en andere prijsnotatie | Laag | - (esthetisch) | - |
+| [WEB-BUG-005](WEB-BUG-005-instructor-ziet-en-wijzigt-vreemde-cursus.md) | Instructor ziet en wijzigt een vreemde cursus | Kritiek | `InstructorAttendanceAndResultsTest.cannotReadAttendanceOfForeignCourse`, `attendancePageOfForeignCourseShowsNoStudents`, `cannotRecordExamResultForForeignCourse` | BUG-001, BUG-002 |
+| [WEB-BUG-006](WEB-BUG-006-geen-cancel-knop-bij-onbetaalde-inschrijving.md) | Onbetaalde inschrijving heeft geen Cancel-knop | Midden | `CancelSubscriptionTest.cancelPendingPaymentSubscription` | - |
+
+De bugs zijn handmatig bevestigd met Playwright op 5 november 2026 en zijn vastgelegd als tests. Komt er een nieuwe versie van de SUT, draai dan de job "Bekende bugs" opnieuw: wordt een test groen, dan is de bug opgelost en verwijderen we de tag.

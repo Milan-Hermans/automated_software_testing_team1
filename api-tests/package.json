@@ -1,0 +1,14 @@
+{
+  "name": "automated-software-testing-team1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PXL 43SWM3230 Automated Software Testing - team 1: API-tests voor QAcademy met Postman en Newman",
+  "scripts": {
+    "test": "node tools/run-newman.mjs team1",
+    "test:team2": "node tools/run-newman.mjs team2"
+  },
+  "devDependencies": {
+    "newman": "^6.2.2",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

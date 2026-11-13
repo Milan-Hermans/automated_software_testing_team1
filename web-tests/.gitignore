@@ -1,0 +1,8 @@
+target/
+traces/
+screenshots/
+storage-state/
+.env
+*.log
+.idea/
+.vscode/
