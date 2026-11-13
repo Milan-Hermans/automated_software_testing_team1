@@ -8,7 +8,8 @@ if (!file || !fs.existsSync(file)) {
   process.exit(0);
 }
 
-const { run } = JSON.parse(fs.readFileSync(file, 'utf8'));
+const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+const { run } = report;
 const { requests, assertions } = run.stats;
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
@@ -40,6 +41,42 @@ if (failed.length) {
 } else {
   out.push('Alle tests geslaagd.');
 }
+
+// Responstijden (TC-20, performance): per endpoint min/mediaan/gemiddelde/max, zodat een traag
+// endpoint opvalt ook als het in deze run net onder de grens bleef.
+const limitVar = (report.environment?.values || []).find((v) => v.key === 'maxResponseTimeMs');
+const limit = Number(limitVar?.value || 2000);
+const timed = new Map();
+for (const ex of run.executions) {
+  if (!ex.response || timed.has(ex.item.id)) continue;
+  const req = ex.item.request;
+  // Het pad zoals in de collectie, met {{variabelen}} als {id}: zo vallen alle calls naar
+  // hetzelfde endpoint samen. Requests naar Keycloak (tokenUrl) hebben geen pad.
+  const segments = typeof req.url === 'string' ? req.url.split('?')[0].split('/').slice(1) : req.url.path || [];
+  const path = segments.length ? '/' + segments.join('/').replace(/\{\{\w+\}\}/g, '{id}') : '(Keycloak token)';
+  timed.set(ex.item.id, { endpoint: `${req.method} ${path}`, request: ex.item.name, ms: ex.response.responseTime });
+}
+const byEndpoint = new Map();
+for (const t of timed.values()) {
+  if (!byEndpoint.has(t.endpoint)) byEndpoint.set(t.endpoint, []);
+  byEndpoint.get(t.endpoint).push(t.ms);
+}
+const stats = [...byEndpoint].map(([endpoint, ms]) => {
+  ms.sort((a, b) => a - b);
+  const mid = Math.floor(ms.length / 2);
+  const median = ms.length % 2 ? ms[mid] : Math.round((ms[mid - 1] + ms[mid]) / 2);
+  const avg = Math.round(ms.reduce((s, x) => s + x, 0) / ms.length);
+  return { endpoint, n: ms.length, min: ms[0], median, avg, max: ms[ms.length - 1] };
+}).sort((a, b) => b.max - a.max);
+const over = [...timed.values()].filter((t) => t.ms >= limit);
+
+out.push('', `### Responstijden (grens ${limit} ms)`, '');
+out.push(over.length
+  ? `${over.length} request(s) boven de grens: ${over.map((t) => `${esc(t.request)} (${t.ms} ms)`).join(', ')}.`
+  : 'Alle requests bleven onder de grens.');
+out.push('', '| Endpoint | Aantal | Min | Mediaan | Gemiddelde | Max |', '|---|---|---|---|---|---|');
+stats.slice(0, 10).forEach((s) => out.push(`| \`${esc(s.endpoint)}\` | ${s.n} | ${s.min} ms | ${s.median} ms | ${s.avg} ms | ${s.max} ms |`));
+out.push('', '_De 10 endpoints met de hoogste maximale responstijd in deze run._');
 
 out.push('', '<details><summary>Alle tests</summary>', '', '| Request | Test | Resultaat |', '|---|---|---|');
 rows.forEach((r) => out.push(`| ${esc(r.request)} | ${esc(r.test)} | ${r.error ? 'FAIL' : 'ok'} |`));

@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | User story | US-28 |
-| Testcase | TC-55 (request: `TC-55 Niet-toegewezen instructor registreert een examenresultaat`) |
+| Testcase | TC-14 (request: `TC-14c Niet-toegewezen instructor registreert een examenresultaat`); eerder TC-44 en daarvoor TC-55 |
 | Ernst | Kritiek |
 | Omgeving | Team 1, https://qacademya.duckdns.org |
 | Gevonden op | 2026-10-18, run `t1-mvdjnrav` (lokaal, Newman) |
+| Hertest | 2026-10-20, run `t1-mvgscamx` (lokaal, Newman, testplan v1.1): nog steeds `201` in plaats van `403` |
 | Gemeld door | Milan Hermans, Niek Herrebout |
 
 ## Stappen om te reproduceren
@@ -49,7 +50,7 @@
 }
 ```
 
-Dat het echt opgeslagen is, zie je in TC-56a: de toegewezen instructor registreert daarna een resultaat voor dezelfde student en krijgt hetzelfde `id` (`bf987f17-...`) terug. Er werd dus een bestaand record bijgewerkt (upsert).
+Dat het echt opgeslagen is, zagen we in de run van 18/10: in een latere request (toen TC-45a, een testcase die intussen geschrapt is) registreerde de toegewezen instructor een resultaat voor dezelfde student en kreeg hij hetzelfde `id` (`bf987f17-...`) terug. Er werd dus een bestaand record bijgewerkt (upsert).
 
 ## Impact
 
@@ -57,5 +58,5 @@ Elke instructor kan examenresultaten van elke student in elke cursus aanmaken of
 
 ## Bijlagen
 
-- Newman-request met body, response en gefaalde assertion: ![TC-55](images/BUG-002-tc55-examresult-201.png)
+- Newman-request met body, response en gefaalde assertion (run van 18/10, nog met de oude nummering: TC-55 is nu TC-14c): ![TC-14c](images/BUG-002-tc55-examresult-201.png)
 - Volledig rapport (lokaal): `reports/newman-report.html`

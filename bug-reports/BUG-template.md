@@ -16,7 +16,7 @@
 
 ## Verwacht resultaat
 
-Wat de user story zegt, met een citaat uit [user-stories-sut.md](../rubrics/user-stories-sut.md).
+Wat de user story zegt, met een citaat uit [user-stories-sut.md](../docs/opdracht-1/rubrics/user-stories-sut.md).
 
 ## Werkelijk resultaat
 

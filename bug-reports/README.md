@@ -6,12 +6,12 @@ Eén bestand per bug. API-bugs (PE 1) heten `BUG-xxx` en volgen [`BUG-template.m
 
 | Bug | Testcase | Ernst | Samenvatting |
 |---|---|---|---|
-| [BUG-001](BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-52 | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
-| [BUG-002](BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-55 | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
-| [BUG-003](BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-63 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
-| [BUG-004](BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-64, TC-65 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
-| [BUG-005](BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-13 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
-| [BUG-006](BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-66 | Midden | Checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
+| [BUG-001](BUG-001-niet-toegewezen-instructor-leest-aanwezigheden.md) | TC-14b | Kritiek | Niet-toegewezen instructor kan aanwezigheden lezen (200 in plaats van 403) |
+| [BUG-002](BUG-002-niet-toegewezen-instructor-registreert-examenresultaat.md) | TC-14c | Kritiek | Niet-toegewezen instructor kan een examenresultaat registreren (201 in plaats van 403) |
+| [BUG-003](BUG-003-hard-cap-cursus-zet-student-op-wachtlijst.md) | TC-18 | Hoog | Volle HARD_CAP-cursus zet een student op de wachtlijst in plaats van 409 |
+| [BUG-004](BUG-004-waitlist-cursus-weigert-in-plaats-van-wachtlijst.md) | TC-19 | Hoog | Volle WAITLIST-cursus geeft 409 in plaats van WAITLISTED |
+| [BUG-005](BUG-005-draft-cursus-niet-opvraagbaar-via-publiek-detail.md) | TC-05 | Midden | Publiek detail geeft 404 voor een bestaande DRAFT-cursus |
+| [BUG-006](BUG-006-checkout-trage-en-wisselende-responstijd.md) | TC-20 | Midden | Checkout met EXTERNAL is traag en wisselend (tot 2122 ms) |
 
 ## Web (PE 2, Playwright)
 
