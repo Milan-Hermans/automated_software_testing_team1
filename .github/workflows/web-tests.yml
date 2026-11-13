@@ -122,7 +122,8 @@ jobs:
 
       - name: Samenvatting
         if: always()
-        run: python3 scripts/test-summary.py "Bekende bugs ($BROWSER): rood = bug nog aanwezig" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          python3 scripts/test-summary.py "Bekende bugs ($BROWSER) - rood = bug nog aanwezig" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, traces en screenshots bewaren
         if: always()
