@@ -5,12 +5,12 @@
 
 ## Status
 
-Taken 1 tot 11, 13 en 14 (voorbereiding, scaffold, fixtures, factories, page objects, tests voor 17 stories, E2E, CI, bugrapporten, README's, logboek) zijn geschreven en compileren (`mvn test-compile`). **De suite is nog niet uitgevoerd** tegen de live omgeving: dat vraagt het wachtwoord in `QACADEMY_PASSWORD`. Taak 12 (herstructureren naar de opdracht-layout) staat bewust open tot de docent toestemming geeft. Volgende stappen: de suite draaien, elke rode test onderzoeken, tests bewust laten falen, pushen en de pipeline starten.
+Taken 1 tot 11, 13 en 14 (voorbereiding, scaffold, fixtures, factories, page objects, tests voor 17 stories, E2E, CI, bugrapporten, README's, logboek) zijn geschreven en compileren (`mvn test-compile`). **De suite is nog niet uitgevoerd** tegen de live omgeving: dat vraagt het wachtwoord in `QACADEMY_PASSWORD`. Taak 12 (herstructureren naar de opdracht-layout) is uitgevoerd: `web-tests/`, `bug-reports/` en de workflows staan in de root; de mappenstructuur hieronder is de oude opzet. Volgende stappen: de suite draaien, elke rode test onderzoeken, tests bewust laten falen, pushen en de pipeline starten.
 
 ## Afspraken voor de uitvoering
 
 - Ik voer het volledige project uit, ook de stories van Niek, en lever een werkende pipeline die je op GitHub met de knop "Run workflow" start (zoals opdracht 1).
-- **Alles komt in `assignments/assignment-2/`.** Twee uitzonderingen: de hoofd-`README.md` (aanpassing aan opdracht 2) en het workflowbestand. GitHub leest workflows enkel uit `.github/workflows/` in de root, dus `assignment-2-web-tests.yml` kan nergens anders staan.
+- **Alles komt in `assignments/assignment-2/`.** Twee uitzonderingen: de hoofd-`README.md` (aanpassing aan opdracht 2) en het workflowbestand. GitHub leest workflows enkel uit `.github/workflows/` in de root, dus `web-tests.yml` kan nergens anders staan.
 - `git push` doe jij (CLAUDE.md-regel). Ik werk op feature-branches met commits per taak; jij pusht, opent de PR en merget. De knop "Run workflow" verschijnt pas nadat de workflow op `main` staat, en voor de eerste keer moet dus de PR gemerged zijn.
 - Het wachtwoord staat enkel in het GitHub-secret `QACADEMY_PASSWORD`. Lokaal geef ik het mee via een omgevingsvariabele in de shell, niet in bestanden. De testaccounts en het wachtwoord staan in de opdracht.
 - Elke taak eindigt met een uitgevoerde verificatie (`mvn test`, workflow-syntaxis); ik meld eerlijk wat rood is.
@@ -55,7 +55,7 @@ assignments/assignment-2/
         ├── pages/             # BasePage + 1 page object per scherm
         ├── pdf/               # CertificatePdf (PDFBox, naar voorbeeld PdfTicket.java)
         └── tests/             # catalog/, auth/, student/, instructor/, admin/, e2e/
-.github/workflows/assignment-2-web-tests.yml
+.github/workflows/web-tests.yml
 ```
 
 ---
@@ -151,9 +151,9 @@ Eén klasse per scherm, geven `Locator`s/acties terug, assertions staan in de te
 - [ ] `@AfterAll`: cursus opruimen via API.
 - [ ] 10× achter elkaar draaien met hetzelfde resultaat.
 
-## Taak 9: CI – `assignment-2-web-tests.yml`
+## Taak 9: CI – `web-tests.yml`
 
-- [ ] Bestand `.github/workflows/assignment-2-web-tests.yml` (enige bestand buiten `assignment-2/`, verplicht door GitHub).
+- [ ] Bestand `.github/workflows/web-tests.yml` (enige bestand buiten `assignment-2/`, verplicht door GitHub).
 - [ ] Triggers: `workflow_dispatch` (de knop op GitHub), `pull_request` en `push` met `paths: assignments/assignment-2/web-tests/**`, nachtelijke `schedule`.
 - [ ] Stappen: checkout → Java 21 (`setup-java`, Maven-cache) → Playwright-browsers installeren → `mvn -B test` in `assignments/assignment-2/web-tests` met `-Dqacademy.password` uit `secrets.QACADEMY_PASSWORD`; URL's via `vars.*`.
 - [ ] Surefire `rerunFailingTestsCount=1`; flaky tests (slagen na retry) in `GITHUB_STEP_SUMMARY` tonen en onderzoeken.
