@@ -26,6 +26,14 @@ on:
   schedule:
     - cron: '0 3 * * *'
 
+# Nooit twee runs tegelijk tegen dezelfde omgeving (nachtelijke run, push en manuele run).
+concurrency:
+  group: qacademy-web-tests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 env:
   BROWSER: ${{ inputs.browser || 'chromium' }}
 
@@ -34,11 +42,21 @@ defaults:
     working-directory: web-tests
 
 jobs:
-  # Alle tests behalve de bekende SUT-bugs: deze job moet groen zijn.
+  # Alle tests behalve de bekende SUT-bugs: deze job moeten groen zijn.
+  # Opgesplitst in shards die tegelijk draaien: elke shard is een aparte JVM met eigen run-id, cursussen en sessies,
+  # dus ze storen elkaar niet. Verdeling op basis van de gemeten duur (de auth-tests zijn het zwaarst).
   stable-tests:
-    name: Stabiele tests (${{ inputs.browser || 'chromium' }})
+    name: Stabiele tests (${{ inputs.browser || 'chromium' }}) / ${{ matrix.shard.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - { name: auth-visitor, tests: '**/auth/VisitorAuthorizationTest,**/auth/LoginLogoutTest' }
+          - { name: auth-rollen, tests: '**/auth/StudentAuthorizationTest,**/auth/InstructorAuthorizationTest' }
+          - { name: catalog-admin, tests: '**/catalog/*Test,**/admin/*Test' }
+          - { name: student-instructor-e2e, tests: '**/student/*Test,**/instructor/*Test,**/e2e/*Test' }
     steps:
       - name: Code ophalen
         uses: actions/checkout@v4
@@ -61,6 +79,12 @@ jobs:
             exit 1
           fi
 
+      - name: Playwright-browsers cachen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.BROWSER }}-${{ hashFiles('web-tests/pom.xml') }}
+
       - name: Playwright-browser installeren
         run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
 
@@ -68,7 +92,7 @@ jobs:
       - name: Tests uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
-        run: mvn -B -Pci test -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER
+        run: mvn -B -Pci test -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER "-Dtest=${{ matrix.shard.tests }}"
 
       - name: HTML-rapport maken
         if: always()
@@ -76,13 +100,13 @@ jobs:
 
       - name: Samenvatting
         if: always()
-        run: python3 scripts/test-summary.py "Stabiele tests ($BROWSER)" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test-summary.py "Stabiele tests ($BROWSER) / ${{ matrix.shard.name }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, traces en screenshots bewaren
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stable-tests-${{ inputs.browser || 'chromium' }}
+          name: stable-tests-${{ inputs.browser || 'chromium' }}-${{ matrix.shard.name }}
           path: |
             web-tests/target/surefire-reports/
             web-tests/target/site/
@@ -107,6 +131,12 @@ jobs:
           java-version: 21
           cache: maven
           cache-dependency-path: web-tests/pom.xml
+
+      - name: Playwright-browsers cachen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.BROWSER }}-${{ hashFiles('web-tests/pom.xml') }}
 
       - name: Playwright-browser installeren
         run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
