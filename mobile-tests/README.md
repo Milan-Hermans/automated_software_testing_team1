@@ -41,9 +41,11 @@ mobile-tests/
     ├── java/be/pxl/qacademy/mobile/
     │   ├── RunCucumberTest.java   # JUnit Platform-suite die de features start
     │   ├── config/                # TestConfig (properties, wachtwoord uit env), Role
-    │   ├── support/               # DriverFactory, Hooks, Waits, Network
-    │   ├── screens/               # page objects per scherm
-    │   └── steps/                 # step definitions
+    │   ├── api/                   # QAcademyApi: setup en opruimen via de REST API (uit web-tests)
+    │   ├── factories/             # CourseBuilder, CourseFactory, CourseSpec, RunId
+    │   ├── support/               # DriverFactory, Hooks, TestData, Waits, Gestures, Network
+    │   ├── screens/               # page objects per scherm (LoginScreen, BottomNav, ...)
+    │   └── steps/                 # CommonSteps (gedeeld) + step-klassen per domein
     └── resources/
         ├── junit-platform.properties
         └── features/              # .feature-bestanden per domein
@@ -53,6 +55,21 @@ mobile-tests/
 - **Na elk scenario** staat het netwerk weer aan, ook als het scenario faalde.
 - **Test-id's** zoeken we met `AppiumBy.id("login-submit")`. De app is gemaakt met Jetpack Compose, daarom staat `appium:disableIdLocatorAutocompletion` aan.
 - **Geen `Thread.sleep`:** enkel expliciete waits via `Waits`.
+- **Testdata per scenario:** `TestData` maakt cursussen en gebruikers aan via de API (titel met unieke run-id, `M ...`) en ruimt ze na het scenario op, ook als het faalt. PicoContainer geeft per scenario dezelfde `TestData` aan `Hooks` en aan elke step-klasse die ze in haar constructor vraagt.
+- **Gebaren (`Gestures`):** `scrollDownTo(container, target)` scrolt tot een element zichtbaar is, `pullToRefresh(container)` sleept de lijst vanaf bovenaan naar beneden. Ze gebruiken `mobile: scrollGesture` en `mobile: dragGesture`, die werken met Compose-lijsten.
+- **Systeemdialogen:** op een trage emulator kan Android "... isn't responding" tonen. De `Before`-hook klikt dan op "Wait", en de pipeline zet `hide_error_dialogs` aan.
+
+### Gedeelde stappen (`CommonSteps`)
+
+| Stap | Wat |
+|---|---|
+| `Given I am logged in as student` | Inloggen via de UI. Rollen: `student`, `second student`, `third student`, `instructor`, `admin`. Wacht op het startscherm van die rol. |
+| `Given I browse the catalog as a guest` | Via "Browse catalog as guest" naar de catalogus. |
+| `Given a published free course exists` | Cursus via de API, opgeruimd na het scenario. Types: `free`, `paid`, `hard-cap` (1 plaats), `waitlist` (1 plaats). |
+| `When I open the My courses tab` | Tabs: `Catalog`, `My courses`, `Progress`, `Profile`. |
+| `When the device loses its connection` / `When the connection is restored` | Wifi en data uit / aan (vliegtuigmodus uit). |
+
+Een eigen step-klasse die testdata nodig heeft, vraagt `TestData` in de constructor; `testData.lastCourse()` geeft de cursus van de stap hierboven.
 
 ## Afspraken
 

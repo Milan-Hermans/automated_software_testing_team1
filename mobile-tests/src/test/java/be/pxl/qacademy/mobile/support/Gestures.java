@@ -1,0 +1,69 @@
+package be.pxl.qacademy.mobile.support;
+
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.Rectangle;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.remote.RemoteWebElement;
+
+import java.util.Map;
+
+/**
+ * Gebaren via de UiAutomator2-driver ("mobile: scrollGesture", "mobile: dragGesture").
+ * Werkt met Jetpack Compose-lijsten (LazyColumn), waar UiScrollable niet altijd een scrollbare node vindt.
+ */
+public final class Gestures {
+
+	/** Genoeg voor een lijst van enkele pagina's; daarna is het element er echt niet. */
+	private static final int MAX_SCROLLS = 10;
+
+	private Gestures() {
+	}
+
+	/**
+	 * Scrolt de container naar beneden tot het element met deze test-id zichtbaar is.
+	 * Stopt als de lijst niet verder kan (de driver meldt dan "false").
+	 */
+	public static WebElement scrollDownTo(String containerTestId, String targetTestId) {
+		for (int i = 0; i <= MAX_SCROLLS; i++) {
+			if (Waits.isPresent(targetTestId)) {
+				return DriverFactory.driver().findElement(Waits.testId(targetTestId));
+			}
+			if (!scroll(containerTestId, "down")) {
+				break;
+			}
+		}
+		if (Waits.isPresent(targetTestId)) {
+			return DriverFactory.driver().findElement(Waits.testId(targetTestId));
+		}
+		throw new NoSuchElementException("Element '" + targetTestId + "' niet gevonden na scrollen in '" + containerTestId + "'");
+	}
+
+	/** Scrolt de container helemaal naar boven. */
+	public static void scrollToTop(String containerTestId) {
+		for (int i = 0; i < MAX_SCROLLS && scroll(containerTestId, "up"); i++) {
+			// scroll() doet het werk; stoppen zodra de lijst bovenaan staat
+		}
+	}
+
+	/**
+	 * Pull-to-refresh: lijst eerst bovenaan, dan van net onder de bovenrand tot ver naar beneden slepen.
+	 * Een gewone scroll naar boven triggert geen refresh als de lijst al bovenaan staat; een trage drag wel.
+	 */
+	public static void pullToRefresh(String containerTestId) {
+		scrollToTop(containerTestId);
+		Rectangle box = Waits.visible(containerTestId).getRect();
+		int x = box.getX() + box.getWidth() / 2;
+		int startY = box.getY() + box.getHeight() / 10;
+		int endY = box.getY() + box.getHeight() * 7 / 10;
+		DriverFactory.driver().executeScript("mobile: dragGesture",
+				Map.of("startX", x, "startY", startY, "endX", x, "endY", endY, "speed", 1500));
+	}
+
+	/** @return true als de container nog verder kon scrollen in die richting */
+	private static boolean scroll(String containerTestId, String direction) {
+		RemoteWebElement container = (RemoteWebElement) Waits.visible(containerTestId);
+		Object canScrollMore = DriverFactory.driver().executeScript("mobile: scrollGesture",
+				Map.of("elementId", container.getId(), "direction", direction, "percent", 0.75));
+		return Boolean.TRUE.equals(canScrollMore);
+	}
+}

@@ -17,4 +17,9 @@ public enum Role {
 	public String username() {
 		return username;
 	}
+
+	/** E-mailadres zoals in Admin > Users. */
+	public String email() {
+		return username + "@qacademy.local";
+	}
 }

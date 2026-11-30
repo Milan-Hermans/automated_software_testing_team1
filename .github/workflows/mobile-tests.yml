@@ -134,7 +134,10 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: mobile-tests
-          script: mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ env.CUCUMBER_TAGS }}"
+          # Een trage CI-emulator toont soms "Pixel Launcher isn't responding" over de app: systeemfoutdialogen uit.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ env.CUCUMBER_TAGS }}"
 
       - name: Samenvatting
         if: always()

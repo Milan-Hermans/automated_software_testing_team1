@@ -1,6 +1,7 @@
 package be.pxl.qacademy.mobile.steps;
 
 import be.pxl.qacademy.mobile.screens.LoginScreen;
+import be.pxl.qacademy.mobile.support.Gestures;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 
@@ -20,6 +21,11 @@ public class AppSteps {
 	@Then("the login screen shows the title {string}")
 	public void theLoginScreenShowsTheTitle(String title) {
 		assertEquals(title, loginScreen.title());
+	}
+
+	@Then("I can scroll the catalog down to the Load more button")
+	public void iCanScrollTheCatalogDownToTheLoadMoreButton() {
+		assertTrue(Gestures.scrollDownTo("catalog-list", "catalog-load-more").isDisplayed());
 	}
 
 	@Then("the app version is shown")
