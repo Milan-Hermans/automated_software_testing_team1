@@ -1,0 +1,10 @@
+# Logboek opdracht 3
+
+Hier houden we bij wat we wanneer gedaan hebben voor de derde opdracht: de QAcademy Android-app end-to-end testen met Appium en Cucumber. Deadline: maandag 14 december 2026, 16:00.
+
+| Datum | Wie | Wat we gedaan hebben |
+|---|---|---|
+| 30/11/2026 | Niek | Opdracht, rubric (tab Mobile Testing) en de 29 user stories (M1-M29) van Blackboard en de rubric-sheet gehaald en in `docs/opdracht-3/` gezet. De APK van team 1 verkend: package `be.qacademy.mobile`, Jetpack Compose, backend van team 1 vast ingebouwd. De test-id's per scherm uit de APK gehaald. Voorbereiding geschreven: eisen per rubriccategorie, hergebruik uit `web-tests/` en de Appium-labs, voorstel voor de structuur van `mobile-tests/` en voor de verdeling van de stories. |
+| 30/11/2026 | Niek | Toolchain geïnstalleerd: Maven 3.9.16, Android SDK met emulator `qacademy-api34` (Pixel 6, Android 14), Appium 3.9.1 met UiAutomator2 8.7.3 en Appium Inspector. De APK start via een Appium-sessie en de login-id's zijn vindbaar. Gezien: de emulator start in vliegtuigmodus, dus de hooks moeten het netwerk altijd aanzetten. |
+| 30/11/2026 | Niek | Skelet van `mobile-tests/` opgezet: Maven-project (Appium java-client 10.1.1, Cucumber 7.20.1, JUnit Platform), `DriverFactory` met één sessie per run, `Hooks` (netwerk aan, app-data wissen en herstarten, screenshot en page source bij falen), `Waits`, `Network` (wifi en data via `mobile: setConnectivity`), `LoginScreen` en een rooktest `@smoke`. `mvn test` is groen op de emulator. |
+| 30/11/2026 | Niek | Pipeline `mobile-tests.yml` geschreven: Android 14-emulator met KVM en AVD-cache, Appium in de achtergrond, `mvn test` met een optionele tag-filter en een samenvatting in de run. Rapporten, screenshots en de Appium-log worden altijd als artifact bewaard. Triggers: manueel, PR/push op `mobile-tests/` en 's nachts. Screenshots van falende scenario's komen nu ook als bestand in `target/screenshots/`. Lokaal nagegaan dat een falend scenario de build rood maakt en een screenshot + page source bewaart. |

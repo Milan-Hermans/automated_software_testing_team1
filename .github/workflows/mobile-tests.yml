@@ -1,0 +1,154 @@
+name: Mobile tests (Appium)
+
+# Triggers:
+# - Manueel via Actions > "Mobile tests (Appium)" > Run workflow, met een keuze welke scenario's (Cucumber-tags).
+# - Bij een pull request of push naar main die de mobile-tests raakt: zo zie je vóór het mergen of de suite nog werkt.
+# - Elke nacht, na de web-tests (03:00): de backend van de school verandert ook zonder commits van ons.
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Cucumber-tags (leeg = alle scenario''s), bv. @smoke of "@M13 or @M19"'
+        required: false
+        default: ''
+        type: string
+  pull_request:
+    paths:
+      - 'mobile-tests/**'
+      - '.github/workflows/mobile-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile-tests/**'
+      - '.github/workflows/mobile-tests.yml'
+  schedule:
+    - cron: '0 4 * * *'
+
+# Nooit twee runs tegelijk tegen dezelfde omgeving en dezelfde testaccounts.
+concurrency:
+  group: qacademy-mobile-tests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_LEVEL: 34
+  CUCUMBER_TAGS: ${{ inputs.tags || '' }}
+
+defaults:
+  run:
+    working-directory: mobile-tests
+
+jobs:
+  mobile-tests:
+    name: Mobile tests (Android 14, API 34)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      # Het wachtwoord van de testaccounts komt enkel uit de repository secret QACADEMY_PASSWORD.
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Java 21 installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: mobile-tests/pom.xml
+
+      - name: Node.js 22 installeren
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Zelfde versies als lokaal (zie mobile-tests/README.md).
+      - name: Appium en UiAutomator2-driver installeren
+        run: |
+          npm install -g appium@3.9.1
+          appium driver install uiautomator2@8.7.3
+
+      # Hardwareversnelling voor de emulator; zonder KVM is hij te traag om betrouwbaar te testen.
+      - name: KVM inschakelen
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Maven-dependencies vooraf ophalen
+        run: mvn -B -q test-compile
+
+      # De emulator-image en een opgestarte snapshot bewaren: scheelt enkele minuten per run.
+      - name: AVD cachen
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64-pixel_6
+
+      - name: AVD-snapshot maken (enkel zonder cache)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD-snapshot gemaakt"
+
+      # Appium vóór de emulator starten (draait door in de achtergrond); log als artifact.
+      - name: Appium starten
+        run: |
+          mkdir -p target
+          nohup appium --log-level info --log target/appium.log > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status > /dev/null && exit 0; sleep 1; done
+          echo "::error::Appium start niet"; exit 1
+
+      # De emulator-runner voert elke regel van 'script' apart uit, vanuit mobile-tests/.
+      # Faalt een test, dan faalt mvn en dus deze stap en de hele job.
+      - name: Tests uitvoeren op de emulator
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: mobile-tests
+          script: mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ env.CUCUMBER_TAGS }}"
+
+      - name: Samenvatting
+        if: always()
+        run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34)${CUCUMBER_TAGS:+ / $CUCUMBER_TAGS}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapporten, screenshots en Appium-log bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-tests-report
+          path: |
+            mobile-tests/target/cucumber-reports/
+            mobile-tests/target/surefire-reports/
+            mobile-tests/target/screenshots/
+            mobile-tests/target/appium.log
+          if-no-files-found: warn
+          retention-days: 30
