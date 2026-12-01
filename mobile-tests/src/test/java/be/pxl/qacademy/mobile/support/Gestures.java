@@ -1,5 +1,6 @@
 package be.pxl.qacademy.mobile.support;
 
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
@@ -59,8 +60,24 @@ public final class Gestures {
 				Map.of("startX", x, "startY", startY, "endX", x, "endY", endY, "speed", 1500));
 	}
 
+	/**
+	 * Scrolt het scherm (middelste deel, tussen topbalk en tabbalk) naar beneden tot het element zichtbaar is.
+	 * Voor schermen zonder lijst-test-id, zoals het cursusdetail.
+	 */
+	public static WebElement scrollScreenDownTo(String targetTestId) {
+		Dimension size = DriverFactory.driver().manage().window().getSize();
+		Map<String, Object> area = Map.of("left", size.getWidth() / 10, "top", size.getHeight() / 5,
+				"width", size.getWidth() * 8 / 10, "height", size.getHeight() * 3 / 5, "direction", "down", "percent", 0.75);
+		for (int i = 0; i <= MAX_SCROLLS && !Waits.isPresent(targetTestId); i++) {
+			if (!Boolean.TRUE.equals(DriverFactory.driver().executeScript("mobile: scrollGesture", area))) {
+				break;
+			}
+		}
+		return Waits.visible(targetTestId);
+	}
+
 	/** @return true als de container nog verder kon scrollen in die richting */
-	private static boolean scroll(String containerTestId, String direction) {
+	public static boolean scroll(String containerTestId, String direction) {
 		RemoteWebElement container = (RemoteWebElement) Waits.visible(containerTestId);
 		Object canScrollMore = DriverFactory.driver().executeScript("mobile: scrollGesture",
 				Map.of("elementId", container.getId(), "direction", direction, "percent", 0.75));
