@@ -11,7 +11,7 @@ Taken 1 tot 11, 13 en 14 (voorbereiding, scaffold, fixtures, factories, page obj
 
 - Ik voer het volledige project uit, ook de stories van Niek, en lever een werkende pipeline die je op GitHub met de knop "Run workflow" start (zoals opdracht 1).
 - **Alles komt in `assignments/assignment-2/`.** Twee uitzonderingen: de hoofd-`README.md` (aanpassing aan opdracht 2) en het workflowbestand. GitHub leest workflows enkel uit `.github/workflows/` in de root, dus `web-tests.yml` kan nergens anders staan.
-- `git push` doe jij (CLAUDE.md-regel). Ik werk op feature-branches met commits per taak; jij pusht, opent de PR en merget. De knop "Run workflow" verschijnt pas nadat de workflow op `main` staat, en voor de eerste keer moet dus de PR gemerged zijn.
+- We werken op feature-branches met commits per taak. Milan pusht, opent de PR en merget. De knop "Run workflow" verschijnt pas nadat de workflow op `main` staat, en voor de eerste keer moet dus de PR gemerged zijn.
 - Het wachtwoord staat enkel in het GitHub-secret `QACADEMY_PASSWORD`. Lokaal geef ik het mee via een omgevingsvariabele in de shell, niet in bestanden. De testaccounts en het wachtwoord staan in de opdracht.
 - Elke taak eindigt met een uitgevoerde verificatie (`mvn test`, workflow-syntaxis); ik meld eerlijk wat rood is.
 - Werkwijze: alles op één branch `web-testing`, met commits per taak. Jij pusht en opent één PR naar `main`. Elke checkbox is één controleerbare actie.
