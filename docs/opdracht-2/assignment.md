@@ -227,7 +227,7 @@ Het end-to-end scenario schrijf je samen.
 
 Gebruik van AI
 
-Gebruik van AI-assistenten (Copilot, ChatGPT, Claude, ...) is toegestaan. Daarom gelden deze regels:
+Gebruik van AI-assistenten (Copilot, ChatGPT, ...) is toegestaan. Daarom gelden deze regels:
 
 Jij bent verantwoordelijk voor elke test die je schrijft. Je moet hem kunnen uitleggen en live kunnen aanpassen.
 Een test die slaagt omdat hij niets controleert (geen of triviale asserties) is een slechte test, ook als hij van een AI komt. Laat tests altijd eens bewust falen (bv. door een verwachte waarde aan te passen) om te zien dat ze iets aantonen.
