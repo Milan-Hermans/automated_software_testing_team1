@@ -22,14 +22,14 @@ public final class Gestures {
 
 	/**
 	 * Scrolt de container naar beneden tot het element met deze test-id zichtbaar is.
-	 * Stopt als de lijst niet verder kan (de driver meldt dan "false").
+	 * Stopt als het scherm na een veeg niet meer verandert: dan staat de lijst onderaan.
 	 */
 	public static WebElement scrollDownTo(String containerTestId, String targetTestId) {
 		for (int i = 0; i <= MAX_SCROLLS; i++) {
 			if (Waits.isPresent(targetTestId)) {
 				return DriverFactory.driver().findElement(Waits.testId(targetTestId));
 			}
-			if (!scroll(containerTestId, "down")) {
+			if (!scrollMoved(containerTestId, "down")) {
 				break;
 			}
 		}
@@ -39,11 +39,21 @@ public final class Gestures {
 		throw new NoSuchElementException("Element '" + targetTestId + "' niet gevonden na scrollen in '" + containerTestId + "'");
 	}
 
-	/** Scrolt de container helemaal naar boven. */
+	/** Scrolt de container helemaal naar boven: blijft vegen tot het scherm niet meer verandert. */
 	public static void scrollToTop(String containerTestId) {
-		for (int i = 0; i < MAX_SCROLLS && scroll(containerTestId, "up"); i++) {
-			// scroll() doet het werk; stoppen zodra de lijst bovenaan staat
+		for (int i = 0; i < MAX_SCROLLS && scrollMoved(containerTestId, "up"); i++) {
+			// scrollMoved() doet het werk
 		}
+	}
+
+	/**
+	 * Eén veeg; true als het scherm daarna anders is. De returnwaarde van "mobile: scrollGesture" ("kan nog verder")
+	 * is bij Compose-lijsten onbetrouwbaar: hij is soms false terwijl er nog inhoud is. Daarom vergelijken we de UI zelf.
+	 */
+	private static boolean scrollMoved(String containerTestId, String direction) {
+		String before = DriverFactory.driver().getPageSource();
+		scroll(containerTestId, direction);
+		return !before.equals(DriverFactory.driver().getPageSource());
 	}
 
 	/**
@@ -69,14 +79,16 @@ public final class Gestures {
 		Map<String, Object> area = Map.of("left", size.getWidth() / 10, "top", size.getHeight() / 5,
 				"width", size.getWidth() * 8 / 10, "height", size.getHeight() * 3 / 5, "direction", "down", "percent", 0.75);
 		for (int i = 0; i <= MAX_SCROLLS && !Waits.isPresent(targetTestId); i++) {
-			if (!Boolean.TRUE.equals(DriverFactory.driver().executeScript("mobile: scrollGesture", area))) {
+			String before = DriverFactory.driver().getPageSource();
+			DriverFactory.driver().executeScript("mobile: scrollGesture", area);
+			if (before.equals(DriverFactory.driver().getPageSource())) {
 				break;
 			}
 		}
 		return Waits.visible(targetTestId);
 	}
 
-	/** @return true als de container nog verder kon scrollen in die richting */
+	/** Eén veeg in de container. De returnwaarde van de driver ("kan nog verder") is bij Compose niet betrouwbaar; zie scrollMoved. */
 	public static boolean scroll(String containerTestId, String direction) {
 		RemoteWebElement container = (RemoteWebElement) Waits.visible(containerTestId);
 		Object canScrollMore = DriverFactory.driver().executeScript("mobile: scrollGesture",

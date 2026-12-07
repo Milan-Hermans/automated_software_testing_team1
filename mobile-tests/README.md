@@ -75,3 +75,18 @@ Een eigen step-klasse die testdata nodig heeft, vraagt `TestData` in de construc
 
 - Elke `.feature` krijgt een auteurstag (`@author-milan` of `@author-niek`) en een tag per user story (bv. `@M15`).
 - Elk scenario maakt zijn eigen testdata aan (via de API) en ruimt die op.
+
+## Wie schreef wat
+
+Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-niek"` draait de scenario's van één persoon. Instructies om een story toe te voegen: [`docs/opdracht-3/instructies-milan.md`](../docs/opdracht-3/instructies-milan.md).
+
+| Story | Feature | Auteur |
+|---|---|---|
+| M5 catalogus als gast | `features/catalog/guest.feature` | Niek |
+| M8 bladeren | `features/catalog/browse.feature` | Niek |
+| M9 zoeken | `features/catalog/search.feature` | Niek |
+| M11 cursusdetail, scrollen tot een module (gebaar) | `features/catalog/course-detail.feature` | Niek |
+| M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
+| M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
+| End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |
+| (minstens 5 stories) | | Milan |

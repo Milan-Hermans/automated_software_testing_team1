@@ -1,10 +1,13 @@
 package be.pxl.qacademy.mobile.steps;
 
+import be.pxl.qacademy.mobile.factories.CourseFactory;
+import be.pxl.qacademy.mobile.factories.RunId;
 import be.pxl.qacademy.mobile.screens.CatalogScreen;
 import be.pxl.qacademy.mobile.screens.CatalogScreen.Paging;
 import be.pxl.qacademy.mobile.screens.CourseDetailScreen;
 import be.pxl.qacademy.mobile.screens.TopBar;
 import be.pxl.qacademy.mobile.support.TestData;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
@@ -26,6 +29,8 @@ public class CatalogSteps {
 	private final TopBar topBar = new TopBar();
 	private int totalBeforePaging;
 	private Paging paging;
+	private String series;
+	private int seriesSize;
 
 	public CatalogSteps(TestData testData) {
 		this.testData = testData;
@@ -87,6 +92,24 @@ public class CatalogSteps {
 
 	// ---- bladeren (M8) ----
 
+	/**
+	 * Eigen cursussen met een gemeenschappelijk, uniek label. Zoeken op dat label geeft een lijst die enkel deze cursussen
+	 * bevat, zodat cursussen van andere tests of pipelines de paginering niet kunnen verschuiven.
+	 */
+	@Given("{int} published courses of one series exist")
+	public void publishedCoursesOfOneSeriesExist(int count) {
+		series = "reeks " + RunId.next().replace("-", "");
+		seriesSize = count;
+		for (int i = 0; i < count; i++) {
+			testData.course(CourseFactory.free().label(series));
+		}
+	}
+
+	@When("I search the catalog for this series")
+	public void iSearchTheCatalogForThisSeries() {
+		catalog.waitUntilShown().search(series);
+	}
+
 	@Then("the first page shows {int} courses")
 	public void theFirstPageShowsCourses(int expected) {
 		totalBeforePaging = catalog.totalCount();
@@ -103,8 +126,11 @@ public class CatalogSteps {
 	@Then("I have seen every course exactly once")
 	public void iHaveSeenEveryCourseExactlyOnce() {
 		assertFalse(paging.duplicateOnScreen(), "Dezelfde cursus stond twee keer in de lijst");
+		if (series != null) {
+			assertEquals(seriesSize, totalBeforePaging, "Teller bovenaan na zoeken op de reeks");
+		}
 		assertEquals(totalBeforePaging, paging.titles().size(), "Aantal verschillende cursussen vs. teller bovenaan; gezien: " + paging.titles());
-		assertTrue(totalBeforePaging > PAGE_SIZE, "De test vraagt meer dan 1 pagina; de catalogus heeft er " + totalBeforePaging);
+		assertTrue(totalBeforePaging > PAGE_SIZE, "De test vraagt meer dan 1 pagina; de lijst heeft er " + totalBeforePaging);
 	}
 
 	@Then("the list ends with {string}")

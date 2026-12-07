@@ -52,6 +52,20 @@ public class CourseDetailScreen {
 		return Waits.isPresent("detail-subscribe");
 	}
 
+	public void subscribe() {
+		Gestures.scrollScreenDownTo("detail-subscribe").click();
+	}
+
+	/** Melding na Subscribe, bv. "You are subscribed." */
+	public String subscribeResult() {
+		return Waits.visible("subscribe-result").getText();
+	}
+
+	/** Bv. "Your subscription: Confirmed". */
+	public String subscriptionStatus() {
+		return Waits.visible("detail-subscription-status").getText();
+	}
+
 	public void back() {
 		Waits.clickable("topbar-back").click();
 	}

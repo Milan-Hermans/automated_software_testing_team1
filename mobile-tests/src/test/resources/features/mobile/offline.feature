@@ -18,7 +18,7 @@ Feature: M13 - Begrijpen dat ik offline ben
     When I search the catalog for this course
     Then the catalog shows only this course
 
-  # MOB-BUG-001: Retry onderaan de lijst herhaalt de zoekopdracht niet.
+  # MOB-BUG-001 (bug-reports/): Retry onderaan de lijst herhaalt de zoekopdracht niet.
   @known-bug
   Scenario: Zoeken zonder verbinding in een geladen lijst, Retry na herstel toont het zoekresultaat
     Given a published free course exists

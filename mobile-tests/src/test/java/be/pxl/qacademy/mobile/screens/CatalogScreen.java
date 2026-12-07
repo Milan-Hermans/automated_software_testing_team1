@@ -40,9 +40,16 @@ public class CatalogScreen {
 		Waits.clickable(SEARCH_BUTTON).click();
 	}
 
-	/** Zoeken met de zoektoets van het toetsenbord in plaats van de knop (M9). */
+	/**
+	 * Zoeken met de zoektoets van het toetsenbord in plaats van de knop (M9). De editor-actie gaat naar het veld met focus;
+	 * daarom eerst wachten tot het zoekveld focus heeft en de tekst erin staat, anders gaat de actie soms verloren.
+	 */
 	public void searchWithKeyboard(String text) {
 		typeSearch(text);
+		new WebDriverWait(DriverFactory.driver(), Waits.DEFAULT).until(driver -> {
+			WebElement field = driver.findElement(Waits.testId(SEARCH));
+			return "true".equals(field.getAttribute("focused")) && field.getText().contains(text);
+		});
 		DriverFactory.driver().executeScript("mobile: performEditorAction", java.util.Map.of("action", "search"));
 	}
 
