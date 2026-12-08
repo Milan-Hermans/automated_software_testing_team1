@@ -14,8 +14,11 @@ import java.util.Map;
  */
 public final class Gestures {
 
-	/** Genoeg voor een lijst van enkele pagina's; daarna is het element er echt niet. */
-	private static final int MAX_SCROLLS = 10;
+	/**
+	 * Bovengrens voor het aantal vegen. Normaal stopt scrollen eerder, zodra het scherm niet meer verandert (einde van de
+	 * lijst). Ruim gekozen: de vaste testaccounts hebben tientallen oude inschrijvingen van eerdere runs.
+	 */
+	private static final int MAX_SCROLLS = 60;
 
 	private Gestures() {
 	}
