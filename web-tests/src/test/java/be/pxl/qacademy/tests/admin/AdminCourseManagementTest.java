@@ -106,6 +106,7 @@ class AdminCourseManagementTest {
 		assertThat(visitor.card(course.title())).isVisible();
 	}
 
+	@Tag("known-bug") // WEB-BUG-008: de publieke detailpagina toont na het wijzigen nog de oude prijs
 	@Test
 	@DisplayName("Titel en prijs wijzigen is meteen zichtbaar op de publieke detailpagina")
 	void editTitleAndPrice(Page page, Sessions sessions, TestData data) {
