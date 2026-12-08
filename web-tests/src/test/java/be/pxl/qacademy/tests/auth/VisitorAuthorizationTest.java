@@ -22,18 +22,18 @@ class VisitorAuthorizationTest {
 	@ParameterizedTest(name = "{0}")
 	@ValueSource(strings = {"/my-subscriptions", "/my-exam-results", "/my-attendance", "/my-certificates", "/my-courses",
 			"/admin", "/admin/users", "/admin/courses", "/admin/locations"})
-	@DisplayName("Een bezoeker wordt van elke privé-pagina naar de catalogus gestuurd")
+	@DisplayName("Een bezoeker krijgt geen enkele privé-pagina te zien (catalogus of loginformulier)")
 	void privatePagesRedirectToCatalog(String path, Page page) {
-		AccessAssertions.assertRedirectedToCatalog(page, path);
+		AccessAssertions.assertVisitorHasNoAccess(page, path);
 	}
 
 	@ParameterizedTest(name = "{0}")
 	@ValueSource(strings = {"subscribers", "attendance", "exam-results"})
-	@DisplayName("Een bezoeker wordt van de beheerpagina's van een cursus naar de catalogus gestuurd")
+	@DisplayName("Een bezoeker krijgt de beheerpagina's van een cursus niet te zien (catalogus of loginformulier)")
 	void coursePagesRedirectToCatalog(String section, Page page, TestData data) {
 		Course course = data.course(CourseFactory.paid().label("bezoeker " + section));
 
-		AccessAssertions.assertRedirectedToCatalog(page, "/courses/" + course.id() + "/" + section);
+		AccessAssertions.assertVisitorHasNoAccess(page, "/courses/" + course.id() + "/" + section);
 	}
 
 	@Test
