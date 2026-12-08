@@ -75,3 +75,13 @@ Een eigen step-klasse die testdata nodig heeft, vraagt `TestData` in de construc
 
 - Elke `.feature` krijgt een auteurstag (`@author-milan` of `@author-niek`) en een tag per user story (bv. `@M15`).
 - Elk scenario maakt zijn eigen testdata aan (via de API) en ruimt die op.
+
+## Wie schreef wat
+
+| Story | Auteur | Feature |
+|---|---|---|
+| M1 inloggen | Milan | `features/auth/login.feature` |
+| M2 foutmeldingen bij inloggen | Milan | `features/auth/login-errors.feature` |
+| M3 wachtwoord tonen | Milan | `features/auth/login-show-hide.feature` |
+| M4 uitloggen | Milan | `features/auth/logout.feature` |
+| M6 melding voor admin | Milan | `features/auth/admin.feature` |

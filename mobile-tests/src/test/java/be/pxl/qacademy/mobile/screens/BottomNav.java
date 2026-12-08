@@ -41,6 +41,11 @@ public class BottomNav {
 		return Arrays.stream(Tab.values()).filter(tab -> Waits.isPresent(tab.testId())).toList();
 	}
 
+	/** De titel in de bovenbalk van het geopende scherm. */
+	public String screenTitle() {
+		return Waits.visible("topbar-title").getText();
+	}
+
 	public void waitUntilShown(Tab tab) {
 		Waits.visible(tab.testId());
 	}
