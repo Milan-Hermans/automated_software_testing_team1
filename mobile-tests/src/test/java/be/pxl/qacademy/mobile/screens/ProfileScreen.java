@@ -2,10 +2,17 @@ package be.pxl.qacademy.mobile.screens;
 
 import be.pxl.qacademy.mobile.support.Waits;
 
-/** Profiel van de ingelogde gebruiker, met Log out. */
+/** Profile-tab. */
 public class ProfileScreen {
 
+	private static final String USERNAME = "profile-username";
+	private static final String LOGOUT = "profile-logout";
+
+	public String username() {
+		return Waits.visible(USERNAME).getText();
+	}
+
 	public void logOut() {
-		Waits.clickable("profile-logout").click();
+		Waits.clickable(LOGOUT).click();
 	}
 }

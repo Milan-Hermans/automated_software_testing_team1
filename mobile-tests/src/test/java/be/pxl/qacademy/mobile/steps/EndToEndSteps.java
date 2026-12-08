@@ -8,7 +8,6 @@ import be.pxl.qacademy.mobile.screens.BottomNav.Tab;
 import be.pxl.qacademy.mobile.screens.CourseDetailScreen;
 import be.pxl.qacademy.mobile.screens.InstructorScreens;
 import be.pxl.qacademy.mobile.screens.LoginScreen;
-import be.pxl.qacademy.mobile.screens.ProfileScreen;
 import be.pxl.qacademy.mobile.screens.ProgressScreen;
 import be.pxl.qacademy.mobile.support.TestData;
 import be.pxl.qacademy.mobile.support.Waits;
@@ -47,8 +46,9 @@ public class EndToEndSteps {
 		testData.course(CourseFactory.free().label("e2e").withoutInstructor().instructor(instructor));
 	}
 
-	@When("I log in as the new student")
-	public void iLogInAsTheNewStudent() {
+	/** Eigen tekst: "I log in as the new student" (AuthSteps) gebruikt de student van "a new student account exists". */
+	@When("I log in as the new student of this course")
+	public void iLogInAsTheNewStudentOfThisCourse() {
 		loginScreen.waitUntilShown().enterCredentials(student.username(), TestConfig.password()).submit();
 		bottomNav.waitUntilShown(Tab.CATALOG);
 	}
@@ -70,15 +70,13 @@ public class EndToEndSteps {
 		assertEquals("Your subscription: " + status, detail.subscriptionStatus());
 	}
 
-	/** Vanuit een detailscherm eerst terug naar een scherm met tabbalk, dan Profile > Log out. */
-	@When("I log out")
-	public void iLogOut() {
+	/** Vanuit het cursusdetail terug naar een scherm met tabbalk. Uitloggen zelf: "I log out" (AuthSteps). */
+	@When("I go back to the main screen")
+	public void iGoBackToTheMainScreen() {
 		while (!Waits.isPresent(Tab.PROFILE.testId()) && Waits.isPresent("topbar-back")) {
 			Waits.clickable("topbar-back").click();
 		}
-		bottomNav.open(Tab.PROFILE);
-		new ProfileScreen().logOut();
-		loginScreen.waitUntilShown();
+		bottomNav.waitUntilShown(Tab.PROFILE);
 	}
 
 	@When("I mark the new student as {word} in the attendance of this course")
