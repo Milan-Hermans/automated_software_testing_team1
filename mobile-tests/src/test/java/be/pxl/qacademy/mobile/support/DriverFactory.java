@@ -50,7 +50,11 @@ public final class DriverFactory {
 				.setApp(apk.toString())
 				.setAppPackage(TestConfig.APP_PACKAGE)
 				.setAppActivity(TestConfig.APP_ACTIVITY)
-				.setNewCommandTimeout(Duration.ofMinutes(2));
+				.setNewCommandTimeout(Duration.ofMinutes(2))
+				// Een vers opgestarte emulator (lokaal en in CI) heeft meer dan de standaard 30 s nodig voor de UiAutomator2-server.
+				.setUiautomator2ServerLaunchTimeout(Duration.ofMinutes(2))
+				.setUiautomator2ServerInstallTimeout(Duration.ofMinutes(2))
+				.setAdbExecTimeout(Duration.ofMinutes(1));
 		// Jetpack Compose: de test-id is gewoon "login-submit", zonder "be.qacademy.mobile:id/" ervoor.
 		options.amend("appium:disableIdLocatorAutocompletion", true);
 
