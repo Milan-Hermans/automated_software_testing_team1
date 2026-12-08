@@ -2,10 +2,12 @@ package be.pxl.qacademy.mobile.support;
 
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebElement;
 
+import java.time.Duration;
 import java.util.Map;
 
 /**
@@ -20,6 +22,9 @@ public final class Gestures {
 	 */
 	private static final int MAX_SCROLLS = 60;
 
+	/** Hoe lang {@link #scrollDownTo} wacht op een element dat al in beeld staat, voor het begint te scrollen. */
+	private static final Duration INITIAL_WAIT = Duration.ofSeconds(5);
+
 	private Gestures() {
 	}
 
@@ -28,16 +33,30 @@ public final class Gestures {
 	 * Stopt als het scherm na een veeg niet meer verandert: dan staat de lijst onderaan.
 	 */
 	public static WebElement scrollDownTo(String containerTestId, String targetTestId) {
-		for (int i = 0; i <= MAX_SCROLLS; i++) {
+		// Eerst even wachten: een lijst die nog laadt, toont het element misschien zo meteen bovenaan.
+		// Wie dan al scrolt, schuift er voorbij (vooral op een trage CI-emulator).
+		try {
+			return Waits.visible(Waits.testId(targetTestId), INITIAL_WAIT);
+		} catch (TimeoutException notYetVisible) {
+			// niet bovenaan: verder zoeken door te scrollen
+		}
+		// Twee doorgangen: verandert de lijst tijdens de eerste (gegevens komen binnen, volgorde wijzigt), dan zoeken we
+		// na terugkeren naar boven nog één keer.
+		for (int pass = 1; pass <= 2; pass++) {
+			for (int i = 0; i <= MAX_SCROLLS; i++) {
+				if (Waits.isPresent(targetTestId)) {
+					return DriverFactory.driver().findElement(Waits.testId(targetTestId));
+				}
+				if (!scrollMoved(containerTestId, "down")) {
+					break;
+				}
+			}
 			if (Waits.isPresent(targetTestId)) {
 				return DriverFactory.driver().findElement(Waits.testId(targetTestId));
 			}
-			if (!scrollMoved(containerTestId, "down")) {
-				break;
+			if (pass == 1) {
+				scrollToTop(containerTestId);
 			}
-		}
-		if (Waits.isPresent(targetTestId)) {
-			return DriverFactory.driver().findElement(Waits.testId(targetTestId));
 		}
 		throw new NoSuchElementException("Element '" + targetTestId + "' niet gevonden na scrollen in '" + containerTestId + "'");
 	}
