@@ -7,7 +7,6 @@ import be.pxl.qacademy.factories.RunId;
 import be.pxl.qacademy.fixtures.Author;
 import be.pxl.qacademy.fixtures.TestData;
 import be.pxl.qacademy.fixtures.WebTest;
-import be.pxl.qacademy.pages.BasePage;
 import be.pxl.qacademy.pages.CatalogPage;
 import be.pxl.qacademy.pages.LoginPage;
 import com.microsoft.playwright.Page;
@@ -65,10 +64,11 @@ class LoginLogoutTest {
 		login.logout();
 
 		page.navigate(TestConfig.baseUrl() + "/my-subscriptions");
-		login.waitForApp();
 
-		assertThat(page).hasURL(Pattern.compile(BasePage.regexLiteral(TestConfig.baseUrl()) + "/?"));
-		assertThat(login.loginButton()).isVisible();
+		// Geen toegang meer: ofwel terug naar de catalogus met "Log in", ofwel (sinds half november 2026) meteen
+		// het loginformulier van Keycloak. In beide gevallen is de gebruiker uitgelogd.
+		assertThat(login.loginButton().or(login.usernameInput())).isVisible();
+		assertThat(login.logoutButton()).hasCount(0);
 	}
 
 	@Test

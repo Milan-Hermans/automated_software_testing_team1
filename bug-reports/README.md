@@ -25,5 +25,7 @@ Screenshots staan in [`images/`](images/). Tests die een bekende bug aantonen, h
 | [WEB-BUG-004](WEB-BUG-004-detailpagina-ruwe-datums-en-prijs.md) | Detailpagina toont ruwe ISO-datums en andere prijsnotatie | Laag | - (esthetisch) | - |
 | [WEB-BUG-005](WEB-BUG-005-instructor-ziet-en-wijzigt-vreemde-cursus.md) | Instructor ziet en wijzigt een vreemde cursus | Kritiek | `InstructorAttendanceAndResultsTest.cannotReadAttendanceOfForeignCourse`, `attendancePageOfForeignCourseShowsNoStudents`, `cannotRecordExamResultForForeignCourse` | BUG-001, BUG-002 |
 | [WEB-BUG-006](WEB-BUG-006-geen-cancel-knop-bij-onbetaalde-inschrijving.md) | Onbetaalde inschrijving heeft geen Cancel-knop | Midden | `CancelSubscriptionTest.cancelPendingPaymentSubscription` | - |
+| [WEB-BUG-007](WEB-BUG-007-lege-pagina-na-redirect.md) | Na een geweigerde pagina blijft het scherm leeg i.p.v. de catalogus | Midden | `StudentAuthorizationTest` en `InstructorAuthorizationTest`: alle `...RedirectToCatalog`-tests | - |
+| [WEB-BUG-008](WEB-BUG-008-publieke-detailpagina-toont-oude-prijs.md) | Publieke detailpagina toont na het wijzigen nog de oude prijs | Hoog | `AdminCourseManagementTest.editTitleAndPrice` | - |
 
 De bugs zijn handmatig bevestigd met Playwright op 5 november 2026 en zijn vastgelegd als tests. Komt er een nieuwe versie van de SUT, draai dan de job "Bekende bugs" opnieuw: wordt een test groen, dan is de bug opgelost en verwijderen we de tag.

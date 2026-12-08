@@ -35,6 +35,7 @@ class StudentAuthorizationTest {
 		assertThat(catalog.navMyCourses()).hasCount(0);
 	}
 
+	@Tag("known-bug") // WEB-BUG-007: na de redirect blijft de pagina leeg i.p.v. de catalogus te tonen
 	@ParameterizedTest(name = "{0}")
 	@ValueSource(strings = {"/admin", "/admin/users", "/admin/courses", "/admin/locations", "/my-courses"})
 	@DisplayName("Admin- en instructor-pagina's zijn voor een student niet bereikbaar via de URL")
@@ -42,6 +43,7 @@ class StudentAuthorizationTest {
 		AccessAssertions.assertRedirectedToCatalog(page, path);
 	}
 
+	@Tag("known-bug") // WEB-BUG-007: na de redirect blijft de pagina leeg i.p.v. de catalogus te tonen
 	@ParameterizedTest(name = "{0}")
 	@ValueSource(strings = {"subscribers", "attendance", "exam-results"})
 	@DisplayName("Beheerpagina's van een cursus zijn voor een student niet bereikbaar via de URL")
@@ -51,6 +53,7 @@ class StudentAuthorizationTest {
 		AccessAssertions.assertRedirectedToCatalog(page, "/courses/" + course.id() + "/" + section);
 	}
 
+	@Tag("known-bug") // WEB-BUG-007: na de redirect blijft de pagina leeg i.p.v. de catalogus te tonen
 	@Test
 	@DisplayName("Het bewerkscherm van een cursus is voor een student niet bereikbaar via de URL")
 	void courseEditorRedirectsToCatalog(Page page, TestData data) {
