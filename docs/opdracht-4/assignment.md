@@ -41,3 +41,4 @@ Runs van de voorbije dagen tonen, niet live uitvoeren. Elk teamlid komt aan het 
 | Bugrapporten voor falende testen | [`bug-reports/`](../../bug-reports/) |
 | Geen wachtwoorden of tokens | Secret `QACADEMY_PASSWORD`; `.env` in `.gitignore` |
 | README met uitvoeren en locatie van runs en rapporten | [root-README](../../README.md) |
+| Releaseadvies en spreekpunten | [`releaseadvies.md`](releaseadvies.md) |

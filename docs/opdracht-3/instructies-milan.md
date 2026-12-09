@@ -6,7 +6,7 @@ Alles wat je nodig hebt om je eigen user stories voor PE 3 (mobile testing) te s
 
 ## Wat moet jij doen (checklist)
 
-- [ ] Toolchain installeren (stap 1) en de rooktest lokaal groen krijgen (stap 3)
+- [ ] Toolchain installeren (stap 1) en de smoketest lokaal groen krijgen (stap 3)
 - [ ] Minstens **5 eigen user stories** kiezen die nog vrij zijn (stap 4)
 - [ ] Per story een `.feature` met `@author-milan` en de story-tag, plus je eigen step-klasse(n) en page objects (stap 5)
 - [ ] Je scenario's lokaal groen, of `@known-bug` met een bugrapport als de app fout is (stap 6 en 7)
@@ -54,7 +54,7 @@ Zolang PR #6 (`mobile-testing`) niet in `main` zit, maak je je PR naar `mobile-t
 emulator -avd qacademy-api34 -no-snapshot-save -no-boot-anim   # terminal 1, wacht tot het toestel opgestart is
 appium                                                          # terminal 2
 cd mobile-tests
-mvn test "-Dcucumber.filter.tags=@smoke"                        # rooktest: moet groen zijn
+mvn test "-Dcucumber.filter.tags=@smoke"                        # smoketest: moet groen zijn
 mvn test "-Dcucumber.filter.tags=@author-milan"                 # enkel jouw scenario's
 ```
 

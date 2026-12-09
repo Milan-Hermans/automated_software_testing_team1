@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: 'full = alle tests, smoke = enkel de rooktests per niveau'
+        description: 'full = alle tests, smoke = enkel de smoketests per niveau'
         required: true
         default: 'full'
         type: choice

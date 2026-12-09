@@ -16,7 +16,7 @@ emulator -avd qacademy-api34 -no-snapshot-save -no-boot-anim   # terminal 1
 appium                                                          # terminal 2
 cd mobile-tests
 mvn test                                    # alle scenario's
-mvn test "-Dcucumber.filter.tags=@smoke"    # enkel de rooktest
+mvn test "-Dcucumber.filter.tags=@smoke"    # enkel de smoketest
 ```
 
 Opties (system properties): `-Dappium.url=...` (standaard `http://127.0.0.1:4723`), `-Ddevice.udid=...` (standaard `emulator-5554`), `-Dapp.path=...` (standaard `apk/qacademy-team1.apk`).
@@ -97,4 +97,4 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
 | M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
 | End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |
-| Rooktest: app start, scrollen als gast | `features/smoke/app-start.feature` | Niek |
+| Smoketest: app start, scrollen als gast | `features/smoke/app-start.feature` | Niek |
