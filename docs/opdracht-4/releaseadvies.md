@@ -43,6 +43,21 @@ Elke falende test hoort bij een bug in de applicatie met een bugrapport in [`bug
 
 BUG-006 (traag checkout-antwoord) is in deze run niet gezien: de traagste checkout was 1969 ms, net onder de grens van 2000 ms. Het blijft een risico.
 
+## Metrics uit de runs
+
+Cijfers uit Full suite #1 en #2 (zelfde uitkomst). Eenheden verschillen per niveau (assertions, tests, scenario's), dus we tellen ze niet op.
+
+| Niveau | Geslaagd | Percentage | Onverwacht rood |
+|---|---|---|---|
+| API (assertions) | 212 van 223 | 95,1 % | 0 (de 11 falende zijn bekende bugs) |
+| Web (tests) | 120 van 147 | 81,6 % (stabiele tests: 100 %) | 0 (de 27 falende zijn bekende bugs) |
+| Mobiel (scenario's) | 21 van 22 | 95,5 % | 0 (het falende scenario is MOB-BUG-001) |
+
+- **Looptijd:** 36m 59s (#1) en 34m 40s (#2) voor de volledige suite, 6m 57s voor de smoketest (ongeveer een vijfde).
+- **Flaky ratio:** 1 flaky controle (BUG-006, responstijd van de checkout rond de grens van 2000 ms).
+- **Falende controles per defect:** 39 falende controles (11 API-assertions, 27 webtests, 1 mobiel scenario) komen uit 13 bugrapporten, dus ongeveer 3 per defect. BUG-006 (flaky) en WEB-BUG-004 (esthetisch, geen test) hebben geen rode test.
+- **Let op:** een hoog slagingspercentage zegt niets over de ernst van wat faalt, en een groene suite bewijst niet dat er geen bugs zijn: de tests controleren enkel wat we gespecificeerd hebben. Daarom benoemen we wat niet getest is.
+
 ## Kwaliteit en releaseadvies
 
 **Advies: niet releasen zoals het nu is.**

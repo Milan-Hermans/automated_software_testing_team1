@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-      matrix: ${{ fromJSON(inputs.tags && format('{{"include":[{{"name":"gekozen","tags":"{0}","expected_red":false}}]}}', inputs.tags) || '{"include":[{"name":"stabiel","tags":"not @known-bug","expected_red":false},{"name":"bekende-bugs","tags":"@known-bug","expected_red":true}]}') }}
+      matrix: ${{ fromJSON(inputs.tags && format('{{"include":[{{"name":"{1}","tags":"{0}","expected_red":false}}]}}', inputs.tags, (inputs.tags == '@smoke' && 'smoke' || 'handmatig')) || '{"include":[{"name":"stabiel","tags":"not @known-bug","expected_red":false},{"name":"bekende-bugs","tags":"@known-bug","expected_red":true}]}') }}
     steps:
       - name: Code ophalen
         uses: actions/checkout@v4
