@@ -170,6 +170,11 @@ public final class QAcademyApi {
 		return asAdmin("GET", "/api/admin/locations", null).array().get(0).getAsJsonObject().get("id").getAsString();
 	}
 
+	/** Naam van de locatie die {@link #createCourse} gebruikt. */
+	public String defaultLocationName() {
+		return asAdmin("GET", "/api/admin/locations", null).array().get(0).getAsJsonObject().get("name").getAsString();
+	}
+
 	/** Maakt een cursus aan met modules, planning en instructor; publiceert ze indien gevraagd. */
 	public Course createCourse(CourseSpec spec) {
 		JsonObject create = new JsonObject();

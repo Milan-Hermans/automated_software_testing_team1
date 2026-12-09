@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tags:
-        description: 'Cucumber-tags (leeg = alle scenario''s), bv. @smoke of "@M13 or @M19"'
+        description: 'Cucumber-tags, bv. @smoke, "@M13 or @M19" of @known-bug (leeg = alles behalve @known-bug)'
         required: false
         default: ''
         type: string
@@ -34,7 +34,9 @@ permissions:
 
 env:
   API_LEVEL: 34
-  CUCUMBER_TAGS: ${{ inputs.tags || '' }}
+  # Scenario's met @known-bug tonen een gemelde bug in de app (zie bug-reports/) en falen dus. Ze blokkeren de pipeline
+  # niet; manueel draaien kan met de tag @known-bug.
+  CUCUMBER_TAGS: ${{ inputs.tags || 'not @known-bug' }}
 
 defaults:
   run:

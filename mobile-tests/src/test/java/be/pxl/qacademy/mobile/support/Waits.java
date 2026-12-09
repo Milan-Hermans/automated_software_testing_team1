@@ -39,6 +39,25 @@ public final class Waits {
 				.until(ExpectedConditions.invisibilityOfElementLocated(testId(id)));
 	}
 
+	/** Wacht tot een van deze test-id's zichtbaar is en geeft dat element terug. */
+	public static WebElement anyVisible(String... ids) {
+		return new WebDriverWait(DriverFactory.driver(), DEFAULT).until(driver -> {
+			for (String id : ids) {
+				for (WebElement element : driver.findElements(testId(id))) {
+					if (element.isDisplayed()) {
+						return element;
+					}
+				}
+			}
+			return null;
+		});
+	}
+
+	/** Wacht tot dit element niet meer in de UI-boom zit (bv. na het laden van een volgende pagina). */
+	public static void stale(WebElement element) {
+		new WebDriverWait(DriverFactory.driver(), DEFAULT).until(ExpectedConditions.stalenessOf(element));
+	}
+
 	/** Kijkt zonder te wachten of een element er nu staat. */
 	public static boolean isPresent(String id) {
 		return !DriverFactory.driver().findElements(testId(id)).isEmpty();

@@ -78,10 +78,19 @@ Een eigen step-klasse die testdata nodig heeft, vraagt `TestData` in de construc
 
 ## Wie schreef wat
 
-| Story | Auteur | Feature |
+Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-niek"` draait de scenario's van één persoon. Instructies om een story toe te voegen: [`docs/opdracht-3/instructies-milan.md`](../docs/opdracht-3/instructies-milan.md).
+
+| Story | Feature | Auteur |
 |---|---|---|
-| M1 inloggen | Milan | `features/auth/login.feature` |
-| M2 foutmeldingen bij inloggen | Milan | `features/auth/login-errors.feature` |
-| M3 wachtwoord tonen | Milan | `features/auth/login-show-hide.feature` |
-| M4 uitloggen | Milan | `features/auth/logout.feature` |
-| M6 melding voor admin | Milan | `features/auth/admin.feature` |
+| M1 inloggen | `features/auth/login.feature` | Milan |
+| M2 foutmeldingen bij inloggen | `features/auth/login-errors.feature` | Milan |
+| M3 wachtwoord tonen | `features/auth/login-show-hide.feature` | Milan |
+| M4 uitloggen | `features/auth/logout.feature` | Milan |
+| M6 melding voor admin | `features/auth/admin.feature` | Milan |
+| M5 catalogus als gast | `features/catalog/guest.feature` | Niek |
+| M8 bladeren | `features/catalog/browse.feature` | Niek |
+| M9 zoeken | `features/catalog/search.feature` | Niek |
+| M11 cursusdetail, scrollen tot een module (gebaar) | `features/catalog/course-detail.feature` | Niek |
+| M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
+| M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
+| End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |

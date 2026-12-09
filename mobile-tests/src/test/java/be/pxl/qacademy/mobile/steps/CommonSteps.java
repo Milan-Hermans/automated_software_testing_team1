@@ -73,13 +73,20 @@ public class CommonSteps {
 	@Given("I browse the catalog as a guest")
 	public void iBrowseTheCatalogAsAGuest() {
 		loginScreen.waitUntilShown().browseAsGuest();
-		Waits.visible("catalog-list");
+		// Lijst óf foutmelding: offline toont de catalogus enkel een foutmelding (M13).
+		Waits.anyVisible("catalog-list", "catalog-error");
 	}
 
 	/** Maakt via de API een gepubliceerde cursus aan; die wordt na het scenario opgeruimd. */
 	@Given("a published {courseKind} course exists")
 	public void aPublishedCourseExists(CourseBuilder builder) {
 		testData.course(builder);
+	}
+
+	/** Inschrijving via de API (een betaalde cursus wordt meteen betaald), dus zonder de UI van de app. */
+	@Given("the {role} is subscribed to this course")
+	public void isSubscribedToThisCourse(Role role) {
+		testData.api().subscribe(role, testData.lastCourse().id(), true);
 	}
 
 	// ---- navigatie en toestel ----

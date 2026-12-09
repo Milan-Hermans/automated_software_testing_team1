@@ -4,6 +4,7 @@ import be.pxl.qacademy.mobile.api.QAcademyApi;
 import be.pxl.qacademy.mobile.api.QAcademyApi.Course;
 import be.pxl.qacademy.mobile.api.QAcademyApi.User;
 import be.pxl.qacademy.mobile.factories.CourseBuilder;
+import be.pxl.qacademy.mobile.factories.CourseSpec;
 import be.pxl.qacademy.mobile.factories.RunId;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public final class TestData {
 
 	private final QAcademyApi api;
 	private final List<Course> courses = new ArrayList<>();
+	private final List<CourseSpec> specs = new ArrayList<>();
 	private final List<User> users = new ArrayList<>();
 	private final List<String> courseSlugs = new ArrayList<>();
 	private final List<String> userEmails = new ArrayList<>();
@@ -31,9 +33,17 @@ public final class TestData {
 	}
 
 	public Course course(CourseBuilder builder) {
-		Course course = api.createCourse(builder.build());
+		CourseSpec spec = builder.build();
+		Course course = api.createCourse(spec);
 		courses.add(course);
+		specs.add(spec);
 		return course;
+	}
+
+	/** De specificatie (prijs, datums, omschrijving, ...) van de laatst aangemaakte cursus. */
+	public CourseSpec lastCourseSpec() {
+		lastCourse();
+		return specs.get(specs.size() - 1);
 	}
 
 	/** De laatst aangemaakte cursus van dit scenario. */
