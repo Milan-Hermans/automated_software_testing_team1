@@ -41,10 +41,13 @@ Test automation suite (TAS) van team 1 (Milan Hermans, Niek Herrebout) voor het 
     ├── opdracht-1/               # opdracht, rubric, user stories, testplan, logboek
     ├── opdracht-2/               # opdracht, rubric, stappenplan, logboek
     ├── opdracht-3/               # opdracht, rubric, user stories, voorbereiding, logboek
-    └── opdracht-4/               # eindopdracht: opdracht en checklist
+    ├── opdracht-4/               # eindopdracht: opdracht, checklist en releaseadvies
+    └── teststrategie.md          # opbouw van de testsuite
 ```
 
 `api-tests/`, `web-tests/` en `mobile-tests/` zijn drie onafhankelijke projecten, elk met hun eigen build-bestand, dependencies en pipeline. Een trage browsertest blokkeert de API-tests dus niet.
+
+De opbouw en de keuzes van de testsuite (testpiramide, lagen volgens de gTAA, testware, beleid voor flaky tests) staan in [`docs/teststrategie.md`](docs/teststrategie.md).
 
 ## Lokaal draaien
 
