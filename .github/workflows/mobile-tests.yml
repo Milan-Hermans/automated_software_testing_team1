@@ -157,7 +157,7 @@ jobs:
 
       - name: Samenvatting
         if: always()
-        run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34) / ${{ matrix.name }} (${{ matrix.tags }})" --bugs known-bugs.json >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34) / ${{ matrix.name }} (${{ matrix.tags }})" ${{ matrix.expected_red && '--bugs known-bugs.json' || '' }} >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, screenshots en Appium-log bewaren
         if: always()

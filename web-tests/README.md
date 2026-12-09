@@ -104,7 +104,7 @@ Elke testklasse (of methode) heeft `@Author`. De historiek (`git log --follow`) 
 
 Dat zijn 17 verschillende stories; Milan dekt er 9 en Niek 8, plus het gezamenlijke end-to-end scenario.
 
-## Rooktests
+## Smoketests
 
 Een kleine selectie met `@Tag("smoke")` (inloggen per rol, de publieke catalogus). Lokaal: `mvn test -Dgroups=smoke`. In CI: Actions > **Web tests (Playwright)** > Run workflow > `suite = smoke`.
 

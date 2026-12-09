@@ -83,7 +83,7 @@ emulator -avd qacademy-api34 -no-snapshot-save -no-boot-anim   # terminal 1
 appium                                                          # terminal 2
 cd mobile-tests
 mvn test                                    # alle scenario's, ook @known-bug (die falen zolang de bug bestaat)
-mvn test "-Dcucumber.filter.tags=@smoke"    # enkel de rooktest
+mvn test "-Dcucumber.filter.tags=@smoke"    # enkel de smoketest
 ```
 
 Toolchain, versies, tags en rapporten: [`mobile-tests/README.md`](mobile-tests/README.md).
@@ -93,7 +93,7 @@ Toolchain, versies, tags en rapporten: [`mobile-tests/README.md`](mobile-tests/R
 | Workflow | Starten | Wat |
 |---|---|---|
 | [`api-tests.yml`](.github/workflows/api-tests.yml) | Actions > **API tests (Newman)** > Run workflow (`suite` = full of smoke) | Newman tegen team 1 of team 2, HTML/JUnit/JSON-rapport als artifact, samenvatting in de Summary. Poort: enkel fouten zonder bugrapport maken de run rood; bekende bugs staan apart met link |
-| [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting), job *Bekende bugs* (niet-blokkerend, met link naar het bugrapport) en bij `suite = smoke` enkel de job *Rooktests*. HTML-rapport, JUnit-XML, traces en screenshots als artifact |
+| [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting), job *Bekende bugs* (niet-blokkerend, met link naar het bugrapport) en bij `suite = smoke` enkel de job *Smoketests*. HTML-rapport, JUnit-XML, traces en screenshots als artifact |
 | [`mobile-tests.yml`](.github/workflows/mobile-tests.yml) | Actions > **Mobile tests (Appium)** > Run workflow (optioneel Cucumber-tags, bv. `@smoke`), ook bij PR/push op `mobile-tests/` en elke nacht om 04:00 | Android 14-emulator (API 34) met KVM, Appium 3 + UiAutomator2, `mvn test`. Twee rondes: *stabiel* (poort, moet groen zijn) en *bekende-bugs* (`@known-bug`, niet-blokkerend). Cucumber-HTML/JSON/XML, Surefire-XML, screenshots + page source van falende scenario's en de Appium-log als artifact |
 
 | [`full-suite.yml`](.github/workflows/full-suite.yml) | Actions > **Full suite (API + web + mobile)** > Run workflow (`suite` = full of smoke) | Eindopdracht: API, web en mobiel na elkaar in één run (zie [Eindopdracht](#eindopdracht-pe-4)) |

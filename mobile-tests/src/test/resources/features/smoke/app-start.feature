@@ -1,6 +1,6 @@
 @author-niek @smoke
 Feature: App starten
-  Rooktest voor de opzet: de app installeert, start vanuit een bekende toestand
+  Smoketest voor de opzet: de app installeert, start vanuit een bekende toestand
   en de test-id's zijn vindbaar.
 
   Scenario: Een vers gestarte app toont het loginscherm

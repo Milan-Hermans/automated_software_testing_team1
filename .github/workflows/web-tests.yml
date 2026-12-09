@@ -12,7 +12,7 @@ on:
         default: 'chromium'
         type: string
       suite:
-        description: 'full = alle tests, smoke = enkel de rooktests (@Tag smoke)'
+        description: 'full = alle tests, smoke = enkel de smoketests (@Tag smoke)'
         required: false
         default: 'full'
         type: string
@@ -190,11 +190,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Rooktests (@Tag("smoke")): een paar minuten, bv. voor een snelle check na een nieuwe versie van de SUT.
+  # Smoketests (@Tag("smoke")): een paar minuten, bv. voor een snelle check na een nieuwe versie van de SUT.
   # Blokkerend, net als de stabiele tests.
   smoke-tests:
     if: ${{ inputs.suite == 'smoke' }}
-    name: Rooktests (${{ inputs.browser || 'chromium' }})
+    name: Smoketests (${{ inputs.browser || 'chromium' }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -227,7 +227,7 @@ jobs:
       - name: Playwright-browser installeren
         run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
 
-      - name: Rooktests uitvoeren
+      - name: Smoketests uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
         run: mvn -B -Pci test -Dgroups=smoke -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER
@@ -238,7 +238,7 @@ jobs:
 
       - name: Samenvatting
         if: always()
-        run: python3 scripts/test-summary.py "Rooktests ($BROWSER)" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test-summary.py "Smoketests ($BROWSER)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, traces en screenshots bewaren
         if: always()
