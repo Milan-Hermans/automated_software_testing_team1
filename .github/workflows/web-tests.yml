@@ -2,7 +2,15 @@ name: Web tests (Playwright)
 
 # Manueel starten via Actions > "Web tests (Playwright)" > Run workflow.
 # Draait ook bij een pull request of push naar main die de web-tests raakt, en elke nacht.
+# Ook aanroepbaar vanuit full-suite.yml (workflow_call).
 on:
+  workflow_call:
+    inputs:
+      browser:
+        description: 'Welke browser? (chromium, firefox of webkit)'
+        required: false
+        default: 'chromium'
+        type: string
   workflow_dispatch:
     inputs:
       browser:

@@ -1,7 +1,15 @@
 name: API tests (Newman)
 
 # Manueel starten via Actions > "API tests (Newman)" > Run workflow.
+# Ook aanroepbaar vanuit full-suite.yml (workflow_call), zonder dat de pipeline daardoor van de andere afhangt.
 on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'Tegen welke server testen? (team1 of team2)'
+        required: false
+        default: 'team1'
+        type: string
   workflow_dispatch:
     inputs:
       environment:

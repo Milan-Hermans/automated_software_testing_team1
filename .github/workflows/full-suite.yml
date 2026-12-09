@@ -1,0 +1,60 @@
+name: Full suite (API + web + mobile)
+
+# Eindopdracht (PE 4): de volledige testsuite in één run, met één overzicht.
+# Manueel starten via Actions > "Full suite (API + web + mobile)" > Run workflow.
+#
+# De drie pipelines blijven onafhankelijk (elk met een eigen workflow, die ook los draait). Deze workflow roept ze enkel
+# na elkaar aan. Na elkaar, niet tegelijk: de API-collectie reset als eerste stap de testdata van de gedeelde
+# testaccounts, en web en mobiel gebruiken dezelfde accounts. Een falende job (een test die een bug in de app vindt)
+# stopt de volgende niet. Een rode run betekent dus "er zijn bugs gevonden", niet "de pipeline is stuk".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (Newman)
+    uses: ./.github/workflows/api-tests.yml
+    secrets: inherit
+
+  web:
+    name: Web (Playwright)
+    needs: api
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/web-tests.yml
+    secrets: inherit
+
+  mobile:
+    name: Mobiel (Appium)
+    needs: web
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/mobile-tests.yml
+    secrets: inherit
+
+  overview:
+    name: Overzicht
+    needs: [api, web, mobile]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Overzicht in de samenvatting
+        env:
+          API: ${{ needs.api.result }}
+          WEB: ${{ needs.web.result }}
+          MOBILE: ${{ needs.mobile.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## Full suite: overzicht"
+            echo ""
+            echo "| Niveau | Resultaat |"
+            echo "|---|---|"
+            echo "| API (Newman) | $API |"
+            echo "| Web (Playwright) | $WEB |"
+            echo "| Mobiel (Appium) | $MOBILE |"
+            echo ""
+            echo "- \`failure\` betekent dat minstens één test faalde. Elke falende test hoort bij een bugrapport in \`bug-reports/\` (index in \`bug-reports/README.md\`)."
+            echo "- Per niveau staan de samenvatting (gefaalde tests en reden) bovenaan bij de job en de volledige rapporten, screenshots en traces onder *Artifacts* van deze run: $RUN_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
