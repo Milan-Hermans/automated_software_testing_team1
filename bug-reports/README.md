@@ -37,3 +37,15 @@ Scenario's die een bekende bug aantonen, hebben de tag `@known-bug`. De pipeline
 | Bug | Titel | Ernst | Scenario | Toestel / Android / app |
 |---|---|---|---|---|
 | [MOB-BUG-001](MOB-BUG-001-retry-na-offline-zoeken-toont-geen-resultaat.md) | Retry na offline zoeken toont het zoekresultaat niet | Midden | `mobile/offline.feature`: "Zoeken zonder verbinding in een geladen lijst, Retry na herstel toont het zoekresultaat" | Pixel 6-emulator / 14 (API 34) / 1.0.0 |
+
+## Koppeling met de pipelines
+
+Elke bug die een test rood maakt, staat ook in een koppelbestand, zodat de samenvatting van de run bij de falende test het bugrapport toont en de pipeline enkel rood wordt bij een fout zonder bugrapport:
+
+| Niveau | Koppelbestand | Samenvatting |
+|---|---|---|
+| API | [`api-tests/known-bugs.json`](../api-tests/known-bugs.json) | tabel *Bekende bugs* met link naar het bugrapport |
+| Web | [`web-tests/known-bugs.json`](../web-tests/known-bugs.json) | job *Bekende bugs* |
+| Mobiel | [`mobile-tests/known-bugs.json`](../mobile-tests/known-bugs.json) | ronde *bekende-bugs* |
+
+Een nieuwe bug melden: bugrapport schrijven, rij toevoegen aan de tabel hierboven en aan het koppelbestand van het niveau. Wordt een bug opgelost, dan verwijderen we de rij uit het koppelbestand (en bij web/mobiel de tag `known-bug`).

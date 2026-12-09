@@ -1,6 +1,7 @@
 // Zet een Newman JSON-rapport om naar Markdown voor de samenvatting van een GitHub Actions-run.
 // Gebruik: node tools/newman-summary.mjs reports/<rapport>.json "Titel" >> "$GITHUB_STEP_SUMMARY"
 import fs from 'node:fs';
+import { classify, bugLink } from './classify.mjs';
 
 const [file, title = 'Newman'] = process.argv.slice(2);
 if (!file || !fs.existsSync(file)) {
@@ -26,20 +27,30 @@ for (const ex of run.executions) {
   }
 }
 
-const failed = rows.filter((r) => r.error);
+const { known, unexpected, maybeFixed } = classify(report);
 const out = [
   `## ${title}`,
   '',
-  `**${requests.total} requests - ${assertions.total} assertions - ${assertions.failed} gefaald**`,
+  `**${requests.total} requests - ${assertions.total} assertions - ${assertions.failed} gefaald** (${known.length} door bekende bugs, ${unexpected.length} onverwacht)`,
   '',
 ];
 
-if (failed.length) {
-  out.push('Gefaalde tests (= gevonden bugs of afwijkingen van de acceptatiecriteria):', '');
+if (unexpected.length) {
+  out.push('### Onverwachte fouten (pipeline rood: fout in onze test of een nieuwe bug)', '');
   out.push('| Request | Test | Detail |', '|---|---|---|');
-  failed.forEach((r) => out.push(`| ${esc(r.request)} | ${esc(r.test)} | ${esc(r.error)} |`));
+  unexpected.forEach((r) => out.push(`| ${esc(r.request)} | ${esc(r.test)} | ${esc(r.error)} |`));
+  out.push('');
 } else {
-  out.push('Alle tests geslaagd.');
+  out.push('Geen onverwachte fouten: de pipeline is groen.', '');
+}
+if (known.length) {
+  out.push('### Bekende bugs (verwacht rood, de app is fout)', '');
+  out.push('| Bugrapport | Request | Test | Verwacht / werkelijk |', '|---|---|---|---|');
+  known.forEach((r) => out.push(`| ${bugLink(r.bug)} | ${esc(r.request)} | ${esc(r.test)} | ${esc(r.error)} |`));
+  out.push('');
+}
+if (maybeFixed.length) {
+  out.push(`Geen fout gezien voor ${maybeFixed.map(bugLink).join(', ')}: mogelijk opgelost (of niet in deze run uitgevoerd).`, '');
 }
 
 // Responstijden (TC-20, performance): per endpoint min/mediaan/gemiddelde/max, zodat een traag

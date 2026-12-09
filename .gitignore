@@ -20,3 +20,9 @@ course_material/
 .idea/
 .DS_Store
 *.log
+
+# Opdrachtmateriaal en oude rapporten (bevatten tokens); relevante stukken staan in docs/
+assignments/
+
+# Python-cache
+__pycache__/

@@ -56,7 +56,9 @@ Het HTML-rapport komt in `reports/newman-report.html`, samen met een JUnit- en e
 
 ### In GitHub Actions
 
-Actions > **API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests en de responstijden per endpoint staat in de *Summary* van de run. Een rode build is hier normaal: de tests vangen bugs in de SUT op.
+Actions > **API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUnit en JSON) staat daarna bij de run onder *Artifacts*, ook als de build rood is. Een samenvatting met de gefaalde tests en de responstijden per endpoint staat in de *Summary* van de run. De pipeline heeft een **poort**: enkel een fout die niet bij een bekend bugrapport hoort, maakt hem rood (zie [`known-bugs.json`](known-bugs.json): per bug de request of assertion). De bekende bugs (BUG-001 t/m BUG-006) staan apart in de Summary, met een link naar het bugrapport. Een nieuwe bug of een fout in onze test is dus altijd zichtbaar als rood. Een nieuwe bug melden we dus in `bug-reports/` en voegen we toe aan `known-bugs.json`.
+
+Met de invoer `suite = smoke` draait enkel een snelle selectie (de folders Setup, Autorisatie, Publieke catalogus en Opruimen), bv. voor een snelle check; `full` draait alles.
 
 De pipeline haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding.
 

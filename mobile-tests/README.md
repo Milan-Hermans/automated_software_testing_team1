@@ -28,8 +28,9 @@ Rapporten: `target/cucumber-reports/cucumber.html`, met `.json` en JUnit-`.xml` 
 [`.github/workflows/mobile-tests.yml`](../.github/workflows/mobile-tests.yml) start een Android 14-emulator (API 34, Pixel 6, KVM) op `ubuntu-latest`, installeert Appium 3.9.1 + UiAutomator2 8.7.3 en draait `mvn test`.
 
 - **Triggers:** manueel (met een optionele tag-filter), bij een PR of push op `mobile-tests/`, en elke nacht om 04:00.
-- **Falen:** een falend scenario laat de job falen.
-- **Artifact `mobile-tests-report`:** het Cucumber-rapport, de Surefire-XML, screenshots en page source van falende scenario's, en de Appium-log.
+- **Twee rondes** na elkaar op dezelfde emulatorconfiguratie: *stabiel* (alles behalve `@known-bug`) is de poort en moet groen zijn; *bekende-bugs* (`@known-bug`) draait apart en blokkeert niet: rood is daar verwacht. De Summary toont per falend `@known-bug`-scenario een link naar het bugrapport (koppeling in [`known-bugs.json`](known-bugs.json)). Met een eigen tag-invoer (bv. `@smoke`) draait enkel die ene, blokkerende ronde.
+- **Falen:** een falend scenario in de stabiele ronde laat de job falen.
+- **Artifacts `mobile-tests-report-stabiel` en `mobile-tests-report-bekende-bugs`:** het Cucumber-rapport, de Surefire-XML, screenshots en page source van falende scenario's, en de Appium-log.
 - **Wachtwoord:** komt uit de secret `QACADEMY_PASSWORD`.
 
 ## Opbouw
@@ -87,6 +88,8 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M3 wachtwoord tonen | `features/auth/login-show-hide.feature` | Milan |
 | M4 uitloggen | `features/auth/logout.feature` | Milan |
 | M6 melding voor admin | `features/auth/admin.feature` | Milan |
+| M24 student ziet enkel de studenten-tabs | `features/auth/role-student.feature` | Milan |
+| M29 instructor ziet geen Catalog- en Progress-tab (deel: tabs; de cursusdetailmelding is niet getest) | `features/auth/role-instructor.feature` | Milan |
 | M5 catalogus als gast | `features/catalog/guest.feature` | Niek |
 | M8 bladeren | `features/catalog/browse.feature` | Niek |
 | M9 zoeken | `features/catalog/search.feature` | Niek |
@@ -94,3 +97,4 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
 | M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
 | End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |
+| Rooktest: app start, scrollen als gast | `features/smoke/app-start.feature` | Niek |

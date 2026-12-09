@@ -2,7 +2,20 @@ name: Web tests (Playwright)
 
 # Manueel starten via Actions > "Web tests (Playwright)" > Run workflow.
 # Draait ook bij een pull request of push naar main die de web-tests raakt, en elke nacht.
+# Ook aanroepbaar vanuit full-suite.yml (workflow_call).
 on:
+  workflow_call:
+    inputs:
+      browser:
+        description: 'Welke browser? (chromium, firefox of webkit)'
+        required: false
+        default: 'chromium'
+        type: string
+      suite:
+        description: 'full = alle tests, smoke = enkel de rooktests (@Tag smoke)'
+        required: false
+        default: 'full'
+        type: string
   workflow_dispatch:
     inputs:
       browser:
@@ -14,6 +27,14 @@ on:
           - chromium
           - firefox
           - webkit
+      suite:
+        description: 'Welke tests? (full of smoke)'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - smoke
   pull_request:
     paths:
       - 'web-tests/**'
@@ -46,6 +67,7 @@ jobs:
   # Opgesplitst in shards die tegelijk draaien: elke shard is een aparte JVM met eigen run-id, cursussen en sessies,
   # dus ze storen elkaar niet. Verdeling op basis van de gemeten duur (de auth-tests zijn het zwaarst).
   stable-tests:
+    if: ${{ inputs.suite != 'smoke' }}
     name: Stabiele tests (${{ inputs.browser || 'chromium' }}) / ${{ matrix.shard.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -116,6 +138,7 @@ jobs:
 
   # Tests die een bekende bug in de SUT aantonen (@Tag("known-bug")): rood is hier de verwachting en blokkeert niets.
   known-bug-tests:
+    if: ${{ inputs.suite != 'smoke' }}
     name: Bekende bugs (${{ inputs.browser || 'chromium' }})
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -153,13 +176,75 @@ jobs:
       - name: Samenvatting
         if: always()
         run: |
-          python3 scripts/test-summary.py "Bekende bugs ($BROWSER) - rood = bug nog aanwezig" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/test-summary.py "Bekende bugs ($BROWSER) - rood = bug nog aanwezig" --bugs known-bugs.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, traces en screenshots bewaren
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: known-bug-tests-${{ inputs.browser || 'chromium' }}
+          path: |
+            web-tests/target/surefire-reports/
+            web-tests/target/site/
+            web-tests/target/playwright/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Rooktests (@Tag("smoke")): een paar minuten, bv. voor een snelle check na een nieuwe versie van de SUT.
+  # Blokkerend, net als de stabiele tests.
+  smoke-tests:
+    if: ${{ inputs.suite == 'smoke' }}
+    name: Rooktests (${{ inputs.browser || 'chromium' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Java 21 installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: web-tests/pom.xml
+
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Playwright-browsers cachen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.BROWSER }}-${{ hashFiles('web-tests/pom.xml') }}
+
+      - name: Playwright-browser installeren
+        run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
+
+      - name: Rooktests uitvoeren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: mvn -B -Pci test -Dgroups=smoke -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER
+
+      - name: HTML-rapport maken
+        if: always()
+        run: mvn -B -q surefire-report:report-only
+
+      - name: Samenvatting
+        if: always()
+        run: python3 scripts/test-summary.py "Rooktests ($BROWSER)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapporten, traces en screenshots bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-tests-${{ inputs.browser || 'chromium' }}
           path: |
             web-tests/target/surefire-reports/
             web-tests/target/site/

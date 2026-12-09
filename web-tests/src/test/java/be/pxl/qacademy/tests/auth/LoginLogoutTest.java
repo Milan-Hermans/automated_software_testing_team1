@@ -28,6 +28,7 @@ class LoginLogoutTest {
 
 	@ParameterizedTest(name = "{0}")
 	@EnumSource(value = Role.class, names = {"ADMIN", "INSTRUCTOR", "STUDENT_FRESH"})
+	@Tag("smoke")
 	@DisplayName("Inloggen met geldige gegevens toont de gebruikersnaam en het menu van die rol")
 	void validLoginShowsUserAndMenu(Role role, Page page) {
 		LoginPage login = new LoginPage(page).open();

@@ -4,11 +4,19 @@ name: Mobile tests (Appium)
 # - Manueel via Actions > "Mobile tests (Appium)" > Run workflow, met een keuze welke scenario's (Cucumber-tags).
 # - Bij een pull request of push naar main die de mobile-tests raakt: zo zie je vóór het mergen of de suite nog werkt.
 # - Elke nacht, na de web-tests (03:00): de backend van de school verandert ook zonder commits van ons.
+# Ook aanroepbaar vanuit full-suite.yml (workflow_call).
 on:
+  workflow_call:
+    inputs:
+      tags:
+        description: 'Cucumber-tags (leeg = stabiele scenarios en daarna apart de @known-bug-scenarios)'
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       tags:
-        description: 'Cucumber-tags, bv. @smoke, "@M13 or @M19" of @known-bug (leeg = alles behalve @known-bug)'
+        description: 'Cucumber-tags, bv. @smoke, "@M13 or @M19" of @known-bug (leeg = stabiele scenarios en daarna apart de @known-bug-scenarios)'
         required: false
         default: ''
         type: string
@@ -34,19 +42,25 @@ permissions:
 
 env:
   API_LEVEL: 34
-  # Scenario's met @known-bug tonen een gemelde bug in de app (zie bug-reports/) en falen dus. Ze blokkeren de pipeline
-  # niet; manueel draaien kan met de tag @known-bug.
-  CUCUMBER_TAGS: ${{ inputs.tags || 'not @known-bug' }}
 
 defaults:
   run:
     working-directory: mobile-tests
 
 jobs:
+  # Twee rondes na elkaar op dezelfde testaccounts (max-parallel 1):
+  # 1. stabiel: alle scenario's behalve @known-bug. Deze ronde is de poort en moet groen zijn.
+  # 2. bekende-bugs: de @known-bug-scenario's (zie bug-reports/). Rood is verwacht en blokkeert niets.
+  # Met een eigen tag-invoer (bv. @smoke) draait enkel die ene ronde, en die is wel blokkerend.
   mobile-tests:
-    name: Mobile tests (Android 14, API 34)
+    name: Mobile tests (Android 14, API 34) / ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.expected_red }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: ${{ fromJSON(inputs.tags && format('{{"include":[{{"name":"gekozen","tags":"{0}","expected_red":false}}]}}', inputs.tags) || '{"include":[{"name":"stabiel","tags":"not @known-bug","expected_red":false},{"name":"bekende-bugs","tags":"@known-bug","expected_red":true}]}') }}
     steps:
       - name: Code ophalen
         uses: actions/checkout@v4
@@ -139,17 +153,17 @@ jobs:
           # Een trage CI-emulator toont soms "Pixel Launcher isn't responding" over de app: systeemfoutdialogen uit.
           script: |
             adb shell settings put global hide_error_dialogs 1
-            mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ env.CUCUMBER_TAGS }}"
+            mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ matrix.tags }}"
 
       - name: Samenvatting
         if: always()
-        run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34)${CUCUMBER_TAGS:+ / $CUCUMBER_TAGS}" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34) / ${{ matrix.name }} (${{ matrix.tags }})" --bugs known-bugs.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rapporten, screenshots en Appium-log bewaren
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-tests-report
+          name: mobile-tests-report-${{ matrix.name }}
           path: |
             mobile-tests/target/cucumber-reports/
             mobile-tests/target/surefire-reports/

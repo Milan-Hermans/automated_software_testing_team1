@@ -21,7 +21,7 @@ Taken 1 tot 11, 13 en 14 (voorbereiding, scaffold, fixtures, factories, page obj
 **Doel:** QAcademy end-to-end testen via de browser (Playwright for Java), met CI en bugrapporten.
 **Aanpak:** POM + Factory/Builder + JUnit-extension voor een ingelogde sessie per rol. Setup en cleanup via de API met een admin-token, assertions via de UI.
 **Stack:** Java 21, Playwright 1.63.0, JUnit 6.1.3, Maven, Surefire (HTML + JUnit-XML), PDFBox 3.0.5, GitHub Actions (versies zoals in `course_material/playwright_introduction-main/pom.xml`).
-**Spec:** [`assignment.md`](assignment.md), rubric [`../rubrics/web-testing.md`](../rubrics/web-testing.md).
+**Spec:** [`assignment.md`](assignment.md), rubric [`rubrics/web-testing.md`](../rubrics/web-testing.md).
 
 ## Wat de rubric vraagt (doel = "Uitstekend")
 
