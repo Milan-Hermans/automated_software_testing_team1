@@ -104,6 +104,10 @@ Elke testklasse (of methode) heeft `@Author`. De historiek (`git log --follow`) 
 
 Dat zijn 17 verschillende stories; Milan dekt er 9 en Niek 8, plus het gezamenlijke end-to-end scenario.
 
+## Rooktests
+
+Een kleine selectie met `@Tag("smoke")` (inloggen per rol, de publieke catalogus). Lokaal: `mvn test -Dgroups=smoke`. In CI: Actions > **Web tests (Playwright)** > Run workflow > `suite = smoke`.
+
 ## Bekende bugs
 
 Tests met `@Tag("known-bug")` tonen een bug in de SUT aan en zijn rood zolang de bug bestaat. Ze staan in de aparte, niet-blokkerende job "Bekende bugs" van de pipeline. Zie [`../bug-reports/`](../bug-reports/).

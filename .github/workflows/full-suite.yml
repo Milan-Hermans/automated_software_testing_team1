@@ -5,10 +5,24 @@ name: Full suite (API + web + mobile)
 #
 # De drie pipelines blijven onafhankelijk (elk met een eigen workflow, die ook los draait). Deze workflow roept ze enkel
 # na elkaar aan. Na elkaar, niet tegelijk: de API-collectie reset als eerste stap de testdata van de gedeelde
-# testaccounts, en web en mobiel gebruiken dezelfde accounts. Een falende job (een test die een bug in de app vindt)
-# stopt de volgende niet. Een rode run betekent dus "er zijn bugs gevonden", niet "de pipeline is stuk".
+# testaccounts, en web en mobiel gebruiken dezelfde accounts.
+#
+# Groen of rood:
+# - Elk niveau heeft een poort die enkel rood wordt door een fout in onze testcode of een nieuwe, nog niet gemelde bug.
+# - Tests die een gemelde bug van de app aantonen (bug-reports/) draaien wel mee, maar blokkeren niet: ze staan apart in
+#   de samenvatting van het niveau, met een link naar het bugrapport. Rood is daar verwacht.
+# - Een falend niveau stopt het volgende niet.
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'full = alle tests, smoke = enkel de rooktests per niveau'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - smoke
 
 permissions:
   contents: read
@@ -17,6 +31,8 @@ jobs:
   api:
     name: API (Newman)
     uses: ./.github/workflows/api-tests.yml
+    with:
+      suite: ${{ inputs.suite }}
     secrets: inherit
 
   web:
@@ -24,6 +40,8 @@ jobs:
     needs: api
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/web-tests.yml
+    with:
+      suite: ${{ inputs.suite }}
     secrets: inherit
 
   mobile:
@@ -31,6 +49,8 @@ jobs:
     needs: web
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/mobile-tests.yml
+    with:
+      tags: ${{ inputs.suite == 'smoke' && '@smoke' || '' }}
     secrets: inherit
 
   overview:
@@ -41,20 +61,24 @@ jobs:
     steps:
       - name: Overzicht in de samenvatting
         env:
+          SUITE: ${{ inputs.suite }}
           API: ${{ needs.api.result }}
           WEB: ${{ needs.web.result }}
           MOBILE: ${{ needs.mobile.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BUGS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/bug-reports/README.md
         run: |
+          label() { case "$1" in success) echo "✅ geslaagd (poort groen)";; failure) echo "❌ onverwachte fout";; cancelled) echo "⚪ geannuleerd";; skipped) echo "⚪ overgeslagen";; *) echo "$1";; esac; }
           {
-            echo "## Full suite: overzicht"
+            echo "## Full suite ($SUITE): overzicht"
             echo ""
-            echo "| Niveau | Resultaat |"
-            echo "|---|---|"
-            echo "| API (Newman) | $API |"
-            echo "| Web (Playwright) | $WEB |"
-            echo "| Mobiel (Appium) | $MOBILE |"
+            echo "| Niveau | Poort (onze tests) | Bekende bugs (verwacht rood) |"
+            echo "|---|---|---|"
+            echo "| API (Newman) | $(label "$API") | in de samenvatting van de job *API*, met link naar het bugrapport |"
+            echo "| Web (Playwright) | $(label "$WEB") | in de samenvatting van de job *Bekende bugs* |"
+            echo "| Mobiel (Appium) | $(label "$MOBILE") | in de samenvatting van de ronde *bekende-bugs* |"
             echo ""
-            echo "- \`failure\` betekent dat minstens één test faalde. Elke falende test hoort bij een bugrapport in \`bug-reports/\` (index in \`bug-reports/README.md\`)."
-            echo "- Per niveau staan de samenvatting (gefaalde tests en reden) bovenaan bij de job en de volledige rapporten, screenshots en traces onder *Artifacts* van deze run: $RUN_URL"
+            echo "- **Poort groen** = alle tests die niet bij een bekende bug horen slagen. **Onverwachte fout** = een fout in onze testcode of een nieuwe bug: zonder bugrapport mag dat niet."
+            echo "- Elke falende test van een bekende bug heeft een bugrapport: [bug-reports/README.md]($BUGS_URL)."
+            echo "- Per niveau staan de samenvatting (gefaalde tests en reden) bij de job en de volledige rapporten, screenshots en traces onder *Artifacts* van deze run: $RUN_URL"
           } >> "$GITHUB_STEP_SUMMARY"

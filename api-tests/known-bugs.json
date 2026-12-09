@@ -1,0 +1,11 @@
+[
+  { "bug": "BUG-005", "request": "TC-05 " },
+  { "bug": "BUG-001", "request": "TC-14b" },
+  { "bug": "BUG-002", "request": "TC-14c" },
+  { "bug": "BUG-003", "request": "TC-18 Stap 7" },
+  { "bug": "BUG-004", "request": "TC-19 Stap 6" },
+  { "bug": "BUG-004", "request": "TC-19 Stap 7" },
+  { "bug": "BUG-004", "request": "TC-19 Stap 9" },
+  { "bug": "BUG-004", "request": "TC-19 Stap 10" },
+  { "bug": "BUG-006", "assertion": "TC-20" }
+]

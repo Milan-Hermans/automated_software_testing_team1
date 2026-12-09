@@ -92,11 +92,11 @@ Toolchain, versies, tags en rapporten: [`mobile-tests/README.md`](mobile-tests/R
 
 | Workflow | Starten | Wat |
 |---|---|---|
-| [`api-tests.yml`](.github/workflows/api-tests.yml) | Actions > **API tests (Newman)** > Run workflow | Newman tegen team 1 of team 2, HTML/JUnit/JSON-rapport als artifact, samenvatting in de Summary |
-| [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting) en job *Bekende bugs* (niet-blokkerend). HTML-rapport, JUnit-XML, traces en screenshots als artifact |
-| [`mobile-tests.yml`](.github/workflows/mobile-tests.yml) | Actions > **Mobile tests (Appium)** > Run workflow (optioneel Cucumber-tags, bv. `@smoke`), ook bij PR/push op `mobile-tests/` en elke nacht om 04:00 | Android 14-emulator (API 34) met KVM, Appium 3 + UiAutomator2, `mvn test`. Faalt bij een falend scenario. Cucumber-HTML/JSON/XML, Surefire-XML, screenshots + page source van falende scenario's en de Appium-log als artifact |
+| [`api-tests.yml`](.github/workflows/api-tests.yml) | Actions > **API tests (Newman)** > Run workflow (`suite` = full of smoke) | Newman tegen team 1 of team 2, HTML/JUnit/JSON-rapport als artifact, samenvatting in de Summary. Poort: enkel fouten zonder bugrapport maken de run rood; bekende bugs staan apart met link |
+| [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting), job *Bekende bugs* (niet-blokkerend, met link naar het bugrapport) en bij `suite = smoke` enkel de job *Rooktests*. HTML-rapport, JUnit-XML, traces en screenshots als artifact |
+| [`mobile-tests.yml`](.github/workflows/mobile-tests.yml) | Actions > **Mobile tests (Appium)** > Run workflow (optioneel Cucumber-tags, bv. `@smoke`), ook bij PR/push op `mobile-tests/` en elke nacht om 04:00 | Android 14-emulator (API 34) met KVM, Appium 3 + UiAutomator2, `mvn test`. Twee rondes: *stabiel* (poort, moet groen zijn) en *bekende-bugs* (`@known-bug`, niet-blokkerend). Cucumber-HTML/JSON/XML, Surefire-XML, screenshots + page source van falende scenario's en de Appium-log als artifact |
 
-| [`full-suite.yml`](.github/workflows/full-suite.yml) | Actions > **Full suite (API + web + mobile)** > Run workflow | Eindopdracht: API, web en mobiel na elkaar in één run (zie [Eindopdracht](#eindopdracht-pe-4)) |
+| [`full-suite.yml`](.github/workflows/full-suite.yml) | Actions > **Full suite (API + web + mobile)** > Run workflow (`suite` = full of smoke) | Eindopdracht: API, web en mobiel na elkaar in één run (zie [Eindopdracht](#eindopdracht-pe-4)) |
 
 Het wachtwoord komt in alle pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
 
@@ -110,7 +110,9 @@ De drie testsuites vormen samen één testsuite. De workflow [`full-suite.yml`](
 
 - **Runs:** [Actions > Full suite](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/full-suite.yml). Per run staat een overzicht (resultaat per niveau) in de *Summary*, met per niveau de gefaalde tests en de reden.
 - **Rapporten:** onder *Artifacts* van elke run: Newman-HTML/JUnit/JSON (API), surefire-HTML/JUnit-XML met traces en screenshots (web), Cucumber-HTML/JSON/XML met screenshots, page source en Appium-log (mobiel). Ze worden ook bij een rode run bewaard (30 dagen).
-- **Rood is normaal:** een test die een bug in de app vindt, laat de run falen. Elke falende test is terug te vinden in [`bug-reports/README.md`](bug-reports/README.md). Een falende test zonder bugrapport is een fout in onze testcode.
+- **Groen en bugs:** elk niveau heeft een poort die enkel rood wordt door een fout in onze testcode of een nieuwe, nog niet gemelde bug. Tests die een gemelde bug van de app aantonen draaien wel mee, maar blokkeren niet; ze staan apart in de Summary van het niveau, met een link naar het bugrapport in [`bug-reports/`](bug-reports/README.md) (koppeling per niveau in `known-bugs.json`). Een groene run betekent dus: "onze tests kloppen en er zijn geen onbekende bugs"; de bekende bugs staan er zichtbaar naast.
+- **Smoke:** `suite = smoke` draait per niveau een snelle selectie (API: folders Setup, Autorisatie, Publieke catalogus; web: `@Tag("smoke")`; mobiel: `@smoke`).
+- **Rapport per run:** de Summary van de run (overzicht per niveau, falende tests met reden en bugrapport) plus de artifacts met de volledige rapporten.
 - **Geen geheimen:** het wachtwoord komt enkel uit de secret `QACADEMY_PASSWORD`; het staat niet in de repository en niet in de rapporten.
 - **Opdracht en checklist:** [`docs/opdracht-4/`](docs/opdracht-4/).
 

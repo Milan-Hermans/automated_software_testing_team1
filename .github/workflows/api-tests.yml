@@ -1,6 +1,8 @@
 name: API tests (Newman)
 
 # Manueel starten via Actions > "API tests (Newman)" > Run workflow.
+# De poort van deze pipeline: enkel fouten die niet bij een bugrapport horen (api-tests/known-bugs.json) maken hem rood.
+# Falende assertions door een bekende bug van de app staan apart in de samenvatting, met een link naar het bugrapport.
 # Ook aanroepbaar vanuit full-suite.yml (workflow_call), zonder dat de pipeline daardoor van de andere afhangt.
 on:
   workflow_call:
@@ -9,6 +11,11 @@ on:
         description: 'Tegen welke server testen? (team1 of team2)'
         required: false
         default: 'team1'
+        type: string
+      suite:
+        description: 'full = alle folders, smoke = setup, autorisatie, publieke catalogus en opruimen'
+        required: false
+        default: 'full'
         type: string
   workflow_dispatch:
     inputs:
@@ -20,6 +27,14 @@ on:
         options:
           - team1
           - team2
+      suite:
+        description: 'Welke tests? (full of smoke)'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - smoke
 
 defaults:
   run:
@@ -55,18 +70,27 @@ jobs:
           fi
 
       # --env-var overschrijft de waarde uit de environment-file met die uit de secret.
+      # --suppress-exit-code: het rapport moet er altijd komen; de poort is de aparte stap "Poort" onderaan.
+      # Smoke: enkel de folders die geen testdata van de andere folders nodig hebben.
       - name: Collectie uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
-        run: >
-          npx newman run postman/collections/qacademy-api.postman_collection.json
-          -e postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json
-          --env-var "password=$QACADEMY_PASSWORD"
-          -r cli,htmlextra,junit,json
-          --reporter-htmlextra-export reports/newman-report.html
-          --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }})"
-          --reporter-junit-export reports/newman-report.xml
-          --reporter-json-export reports/newman-report.json
+          SUITE: ${{ inputs.suite || 'full' }}
+        run: |
+          FOLDERS=()
+          if [ "$SUITE" = "smoke" ]; then
+            FOLDERS=(--folder "00 Setup - testdata" --folder "01 Autorisatie" --folder "02 Publieke catalogus (US-01 - US-02)" --folder "99 Opruimen")
+          fi
+          npx newman run postman/collections/qacademy-api.postman_collection.json \
+            -e postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json \
+            --env-var "password=$QACADEMY_PASSWORD" \
+            "${FOLDERS[@]}" \
+            --suppress-exit-code \
+            -r cli,htmlextra,junit,json \
+            --reporter-htmlextra-export reports/newman-report.html \
+            --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }}, ${SUITE})" \
+            --reporter-junit-export reports/newman-report.xml \
+            --reporter-json-export reports/newman-report.json
 
       # if: always() = ook uitvoeren als de vorige stap rood is. Een rode build betekent dat een
       # test een bug vond; het rapport moet er dan net wel zijn.
@@ -88,3 +112,8 @@ jobs:
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "📄 **HTML-testrapport:** [newman-report-${{ inputs.environment }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip, open \`newman-report.html\`)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Poort: rood bij een fout die niet bij een bekend bugrapport hoort (onze testcode of een nieuwe bug).
+      # Bekende bugs (api-tests/known-bugs.json) blokkeren niet: ze staan bovenaan in de samenvatting.
+      - name: Poort (onverwachte fouten)
+        run: node tools/newman-gate.mjs reports/newman-report.json

@@ -1,0 +1,57 @@
+[
+  {
+    "bug": "WEB-BUG-001",
+    "match": [
+      "fullHardCapCourseRejectsThirdStudent",
+      "HARD_CAP vol (2 van 2)"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-002",
+    "match": [
+      "fullWaitlistCourseQueuesNextStudent",
+      "WAITLIST vol (1 van 1)",
+      "cancellingConfirmedSeatPromotesOldestWaitlisted",
+      "vrijgekomen plaats gaat naar de oudste"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-003",
+    "match": [
+      "invalidFilterMessageDoesNotBlameBackend",
+      "beweert dat de backend niet draait"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-005",
+    "match": [
+      "cannotReadAttendanceOfForeignCourse",
+      "attendancePageOfForeignCourseShowsNoStudents",
+      "cannotRecordExamResultForForeignCourse",
+      "waaraan ik niet ben toegewezen",
+      "vreemde cursus"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-006",
+    "match": [
+      "cancelPendingPaymentSubscription",
+      "heeft geen Cancel-knop"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-007",
+    "match": [
+      "RedirectToCatalog",
+      "RedirectsToCatalog",
+      "niet bereikbaar"
+    ]
+  },
+  {
+    "bug": "WEB-BUG-008",
+    "match": [
+      "editTitleAndPrice",
+      "Titel en prijs wijzigen is meteen zichtbaar"
+    ]
+  }
+]

@@ -75,6 +75,7 @@ class CatalogBrowseTest {
 	}
 
 	@Test
+	@Tag("smoke")
 	@DisplayName("Een bezoeker ziet de catalogus zonder in te loggen en zonder privé-menu's")
 	void visitorSeesCatalogWithoutPrivateMenus(Page page) {
 		CatalogPage catalog = new CatalogPage(page).open();
