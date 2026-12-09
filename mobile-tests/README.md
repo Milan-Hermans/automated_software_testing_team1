@@ -87,6 +87,8 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M3 wachtwoord tonen | `features/auth/login-show-hide.feature` | Milan |
 | M4 uitloggen | `features/auth/logout.feature` | Milan |
 | M6 melding voor admin | `features/auth/admin.feature` | Milan |
+| M24 student ziet enkel de studenten-tabs | `features/auth/role-student.feature` | Milan |
+| M29 instructor ziet geen Catalog- en Progress-tab (deel: tabs; de cursusdetailmelding is niet getest) | `features/auth/role-instructor.feature` | Milan |
 | M5 catalogus als gast | `features/catalog/guest.feature` | Niek |
 | M8 bladeren | `features/catalog/browse.feature` | Niek |
 | M9 zoeken | `features/catalog/search.feature` | Niek |
@@ -94,3 +96,4 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
 | M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
 | End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |
+| Rooktest: app start, scrollen als gast | `features/smoke/app-start.feature` | Niek |

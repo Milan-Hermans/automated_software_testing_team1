@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Aanmelden, uitloggen en rollen (M1, M2, M3, M4, M6). Auteur: Milan. */
+/** Aanmelden, uitloggen en rollen (M1, M2, M3, M4, M6, M24, M29). Auteur: Milan. */
 public class AuthSteps {
 
 	private final TestData testData;
@@ -140,5 +140,11 @@ public class AuthSteps {
 	public void iAmToldThatAdminsUseTheWebApplication() {
 		String message = adminNotice.message();
 		assertTrue(message.toLowerCase().contains("web"), message);
+	}
+
+	@Then("the visible tabs are {string}")
+	public void theVisibleTabsAre(String expected) {
+		String actual = nav.visibleTabs().stream().map(BottomNav.Tab::label).collect(Collectors.joining(", "));
+		assertEquals(expected, actual);
 	}
 }
