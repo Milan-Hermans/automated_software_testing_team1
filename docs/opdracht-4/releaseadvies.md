@@ -2,6 +2,16 @@
 
 Basis voor de presentatie (de slides zelf maken we apart). Cijfers komen uit de runs van de *Full suite* in Actions; zie [README](../../README.md#eindopdracht-pe-4) voor het starten en het vinden van rapporten.
 
+## Runs
+
+| Run | Soort | Resultaat | Link |
+|---|---|---|---|
+| Full suite #1 | volledig | 36m 59s, poort groen op alle niveaus | [run](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48327703833) |
+| Full suite #2 | volledig | 34m 40s, zelfde uitkomst als #1 (API 11 bekende bugs, web 120 groen en 27 bug-tests, mobiel 21 groen en 1 bug-scenario) | [run](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48339001854) |
+| Smoketest #3 | `suite = smoke` | 6m 57s: API 33 requests en 60 assertions (3 bekende bugs), web 4 van 4, mobiel 2 van 2 | [run](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48347008705) |
+
+BUG-006 (trage checkout) is flaky: 1969 ms in run 1, 732 ms in run 2 en 2045 ms bij de reset-aanroep in de smoketest.
+
 ## Wat testen we, en wat bewust niet
 
 | Niveau | Wat | Aantal (run 9 december) | Bewust niet |
