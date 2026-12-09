@@ -1,6 +1,6 @@
 # Bugrapporten
 
-Eén bestand per bug. API-bugs (PE 1) heten `BUG-xxx` en volgen [`BUG-template.md`](BUG-template.md); web-bugs (PE 2) heten `WEB-BUG-xxx` en volgen [`WEB-BUG-template.md`](WEB-BUG-template.md).
+Eén bestand per bug. API-bugs (PE 1) heten `BUG-xxx` en volgen [`BUG-template.md`](BUG-template.md); web-bugs (PE 2) heten `WEB-BUG-xxx` en volgen [`WEB-BUG-template.md`](WEB-BUG-template.md); mobiele bugs (PE 3) heten `MOB-BUG-xxx` en volgen [`MOB-BUG-template.md`](MOB-BUG-template.md).
 
 ## API (PE 1, Postman/Newman)
 
@@ -29,3 +29,11 @@ Screenshots staan in [`images/`](images/). Tests die een bekende bug aantonen, h
 | [WEB-BUG-008](WEB-BUG-008-publieke-detailpagina-toont-oude-prijs.md) | Publieke detailpagina toont na het wijzigen nog de oude prijs | Hoog | `AdminCourseManagementTest.editTitleAndPrice` | - |
 
 De bugs zijn handmatig bevestigd met Playwright op 5 november 2026 en zijn vastgelegd als tests. Komt er een nieuwe versie van de SUT, draai dan de job "Bekende bugs" opnieuw: wordt een test groen, dan is de bug opgelost en verwijderen we de tag.
+
+## Mobiel (PE 3, Appium)
+
+Scenario's die een bekende bug aantonen, hebben de tag `@known-bug`. De pipeline `mobile-tests.yml` slaat ze standaard over; manueel draaien kan met de tag `@known-bug` als invoer. Zolang de bug bestaat, zijn ze rood.
+
+| Bug | Titel | Ernst | Scenario | Toestel / Android / app |
+|---|---|---|---|---|
+| [MOB-BUG-001](MOB-BUG-001-retry-na-offline-zoeken-toont-geen-resultaat.md) | Retry na offline zoeken toont het zoekresultaat niet | Midden | `mobile/offline.feature`: "Zoeken zonder verbinding in een geladen lijst, Retry na herstel toont het zoekresultaat" | Pixel 6-emulator / 14 (API 34) / 1.0.0 |

@@ -2,6 +2,7 @@
 
 [![API tests](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/api-tests.yml/badge.svg)](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/api-tests.yml)
 [![Web tests](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/web-tests.yml/badge.svg)](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/web-tests.yml)
+[![Mobile tests](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/mobile-tests.yml/badge.svg)](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/workflows/mobile-tests.yml)
 
 Test automation suite (TAS) van team 1 (Milan Hermans, Niek Herrebout) voor het vak Automated Software Testing (PXL, 43SWM3230). We testen QAcademy, een opleidingsplatform: Angular-frontend, Spring Boot REST API, PostgreSQL en Keycloak.
 
@@ -19,12 +20,14 @@ Test automation suite (TAS) van team 1 (Milan Hermans, Niek Herrebout) voor het 
 ├── README.md                     # dit bestand
 ├── .github/workflows/
 │   ├── api-tests.yml             # PE 1: Postman-collectie via Newman
-│   └── web-tests.yml             # PE 2: Playwright-tests (stabiel + bekende bugs)
+│   ├── web-tests.yml             # PE 2: Playwright-tests (stabiel + bekende bugs)
+│   └── mobile-tests.yml          # PE 3: Appium + Cucumber op een Android-emulator
 ├── api-tests/                    # PE 1: Node-project (package.json), eigen README
 │   ├── postman/                  # collectie en environments (zonder wachtwoord)
 │   ├── tools/                    # run-newman.mjs, newman-summary.mjs
 │   └── reports/                  # Newman-rapporten (niet in git)
 ├── web-tests/                    # PE 2: Maven-project (pom.xml), eigen README
+├── mobile-tests/                 # PE 3: Maven-project, Appium + Cucumber, eigen README
 │   └── src/test/java/be/pxl/qacademy/
 │       ├── config/ api/ factories/ fixtures/ pages/ pdf/
 │       └── tests/                # catalog/ auth/ admin/ student/ instructor/ e2e/
@@ -32,10 +35,10 @@ Test automation suite (TAS) van team 1 (Milan Hermans, Niek Herrebout) voor het 
 └── docs/
     ├── opdracht-1/               # opdracht, rubric, user stories, testplan, logboek
     ├── opdracht-2/               # opdracht, rubric, stappenplan, logboek
-    └── opdracht-3/               # logboek
+    └── opdracht-3/               # opdracht, rubric, user stories, voorbereiding, logboek
 ```
 
-`api-tests/` en `web-tests/` zijn twee onafhankelijke projecten, elk met hun eigen build-bestand, dependencies en pipeline. Een trage browsertest blokkeert de API-tests dus niet.
+`api-tests/`, `web-tests/` en `mobile-tests/` zijn drie onafhankelijke projecten, elk met hun eigen build-bestand, dependencies en pipeline. Een trage browsertest blokkeert de API-tests dus niet.
 
 ## Lokaal draaien
 
@@ -71,8 +74,9 @@ Meer opties (browser, headed, traces): [`web-tests/README.md`](web-tests/README.
 |---|---|---|
 | [`api-tests.yml`](.github/workflows/api-tests.yml) | Actions > **API tests (Newman)** > Run workflow | Newman tegen team 1 of team 2, HTML/JUnit/JSON-rapport als artifact, samenvatting in de Summary |
 | [`web-tests.yml`](.github/workflows/web-tests.yml) | Actions > **Web tests (Playwright)** > Run workflow, ook bij PR/push op `web-tests/` en elke nacht | Job *Stabiele tests* (moet groen zijn, 1 retry, flaky tests zichtbaar in de samenvatting) en job *Bekende bugs* (niet-blokkerend). HTML-rapport, JUnit-XML, traces en screenshots als artifact |
+| [`mobile-tests.yml`](.github/workflows/mobile-tests.yml) | Actions > **Mobile tests (Appium)** > Run workflow (optioneel Cucumber-tags, bv. `@smoke`), ook bij PR/push op `mobile-tests/` en elke nacht om 04:00 | Android 14-emulator (API 34) met KVM, Appium 3 + UiAutomator2, `mvn test`. Faalt bij een falend scenario. Cucumber-HTML/JSON/XML, Surefire-XML, screenshots + page source van falende scenario's en de Appium-log als artifact |
 
-Het wachtwoord komt in beide pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
+Het wachtwoord komt in alle pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
 
 ## Bugrapporten
 
@@ -84,7 +88,7 @@ Alle bugs (API en web) staan in [`bug-reports/`](bug-reports/), met een overzich
 |---|---|---|---|
 | PE 1 | API-tests met Postman en Newman | [`api-tests/`](api-tests/) | [`docs/opdracht-1/`](docs/opdracht-1/): [testplan](docs/opdracht-1/testplan.md), [logboek](docs/opdracht-1/logboek.md) |
 | PE 2 | Web testing met Playwright for Java | [`web-tests/`](web-tests/) | [`docs/opdracht-2/`](docs/opdracht-2/): [stappenplan](docs/opdracht-2/stappenplan.md), [logboek](docs/opdracht-2/logboek.md) |
-| PE 3 | Nog niet bekend | - | [`docs/opdracht-3/logboek.md`](docs/opdracht-3/logboek.md) |
+| PE 3 | Mobile testing met Appium en Cucumber | [`mobile-tests/`](mobile-tests/) | [`docs/opdracht-3/`](docs/opdracht-3/): [opdracht](docs/opdracht-3/assignment.md), [voorbereiding](docs/opdracht-3/voorbereiding.md), [logboek](docs/opdracht-3/logboek.md) |
 
 ## Wie schreef wat
 

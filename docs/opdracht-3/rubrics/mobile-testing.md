@@ -1,0 +1,11 @@
+# Rubric: Mobile Testing (PE 3)
+
+_Bron: Google Sheet "Rubrics and Details PE Automated Software Testing", tab Mobile Testing. Uitgelezen op 30 nov 2026._
+
+| Categorie | % | Uitstekend (20 - 18) | Goed (16 - 13) | Voldoende (~10) | Onvoldoende (8 - 0) |
+|---|---|---|---|---|---|
+| Design patterns | 15% | Page Objects en Factory/Builder consequent, heldere herbruikbare Gherkin-stappen, plus een herbruikbare driver-/sessiefixture met bekende begintoestand, eigen wait/scroll-helpers en automatische screenshot + page source bij falen. | Page Objects, Cucumber en Factory/Builder consequent toegepast.  | Page Objects en Cucumber meestal toegepast. | Weinig of geen structuur; locators en logica verspreid door de tests; vaste sleeps. |
+| Test implementation | 60% | Overtreft de verwachtingen | 12 verschillende testen door het team, elk teamlid ≥ 5 eigen stories met aantoonbaar auteurschap; netwerktest (foutmelding en herstel) en de twee gebaren stabiel gedekt. | 8–11 stories, netwerktest of gebaren onvolledig. Meestal stabiel. Auteurschap grotendeels zichtbaar. | Onvoldoende stories, geen netwerk- of gebarentests; tests hangen van elkaar of van seed-data af; onstabiel door eigen fouten (timing, app-staat); auteurschap niet te achterhalen of een teamlid schreef (bijna) niets zelf. |
+| Test execution, CI and Reporting | 25% | Suite headless vanaf de command line én in een werkende GitHub Actions-pipeline met emulator (minstens manueel, met gemotiveerde triggers). Pipeline faalt bij falende tests en bewaart altijd XML/HTML-rapport en screenshots van falende tests. Geheimen/URL's via secrets/variables. Mono-repo met drie onafhankelijke pipelines. Voor elke falende test een gedetailleerd bugrapport (stappen, verwacht vs. actueel, ernst, bewijs, toestel/Android-versie/app-versie). | Zoals uitstekend met (kleine) tekortkomingen |  Suite draait in CI maar met manuele stappen; beperkte rapportage; geheimen correct. | Geen werkende pipeline, tests falen door fouten in de testcode, wachtwoorden in de repository, eerdere pipelines kapot, of bugrapportering ontbreekt. |
+
+> Individuele beoordeling: het cijfer voor Test implementation kan per teamlid verschillen op basis van auteurschap (tags, `git blame`, PR's) en de verdediging. Het end-to-end scenario is vereist voor "goed".
