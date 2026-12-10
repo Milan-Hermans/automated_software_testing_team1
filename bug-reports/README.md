@@ -48,4 +48,4 @@ Elke bug die een test rood maakt, staat ook in een koppelbestand, zodat de samen
 | Web | [`web-tests/known-bugs.json`](../web-tests/known-bugs.json) | job *Bekende bugs* |
 | Mobiel | [`mobile-tests/known-bugs.json`](../mobile-tests/known-bugs.json) | ronde *bekende-bugs* |
 
-Een nieuwe bug melden: bugrapport schrijven, rij toevoegen aan de tabel hierboven en aan het koppelbestand van het niveau. Wordt een bug opgelost, dan verwijderen we de rij uit het koppelbestand (en bij web/mobiel de tag `known-bug`).
+Een nieuwe bug melden: bugrapport schrijven, rij toevoegen aan de tabel hierboven en aan het koppelbestand van het niveau. Vaak begint dat bij een automatisch issue: faalt een test onverwacht op `main`, dan maakt de pipeline een issue met label `ci-fout` (zie [root-README](../README.md#automatische-issues-bij-een-gefaalde-run-bonus)). Is de oorzaak een bug van de app, dan wordt dat issue een bugrapport hier, de test wordt gekoppeld en het issue gesloten. Wordt een bug opgelost, dan verwijderen we de rij uit het koppelbestand (en bij web/mobiel de tag `known-bug`).

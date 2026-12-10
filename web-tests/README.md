@@ -108,6 +108,23 @@ Elke testklasse (of methode) heeft `@Author`. De historiek (`git log --follow`) 
 
 Dat zijn 17 verschillende stories; Milan dekt er 9 en Niek 8, plus het gezamenlijke end-to-end scenario.
 
+## Browsers (browser-matrix)
+
+Lokaal kies je de browser met `-Dbrowser.type` (`chromium`, `firefox`, `webkit`). In CI lopen de stabiele tests en de smoketests per browser in een matrix:
+
+| Run | Browsers |
+|---|---|
+| Elke nacht (03:00) | Chromium, Firefox en WebKit naast elkaar (12 jobs: 4 shards per browser) |
+| Manueel met `browser = alle` (ook in de Full suite) | Chromium, Firefox en WebKit |
+| Manueel met één browser | die browser |
+| Pull request en push | Chromium (dat zijn ook de verplichte checks voor `main`) |
+
+De job *Bekende bugs* draait in één browser (Chromium bij `alle`): een bug van de app hangt niet af van de browser. Elke browser heeft zijn eigen artifacts (`stable-tests-<browser>-<shard>`) en samenvatting.
+
+## Elke test bewust laten falen (mutatiecontrole)
+
+[`scripts/mutation-check.py`](scripts/mutation-check.py) bewijst voor elke stabiele testmethode dat ze iets aantoont: het past de laatste assertie aan (verwachte tekst + `#mutant`, aantal of statuscode + 1, of de assertie omgekeerd), draait enkel die test zonder retry, en eist dat hij faalt op precies die regel. Overleeft de mutant, dan probeert het de vorige assertie. Uitleg en voorbeelden: [root-README](../README.md#elke-test-bewust-laten-falen). In CI: Actions > **Mutatiecontrole web-tests**.
+
 ## Smoketests
 
 Een kleine selectie met `@Tag("smoke")` (inloggen per rol, de publieke catalogus). Lokaal: `mvn test -Dgroups=smoke`. In CI: Actions > **Web tests (Playwright)** > Run workflow > `suite = smoke`.
@@ -121,4 +138,4 @@ Tests met `@Tag("known-bug")` tonen een bug in de SUT aan en zijn rood zolang de
 1. Maak of hergebruik een page object in `pages/` (enkel locators en acties).
 2. Vraag testdata aan via `TestData` en `CourseFactory`/`CourseBuilder`; nooit een vaste cursus uit de database, behalve om de catalogus te lezen.
 3. Gebruik `@WebTest`, `@Author("...")`, een `@Tag("story-XX")` en eventueel `@LoginAs(Role.X)`.
-4. Laat de test bewust falen (pas een verwachte waarde aan) en kijk of de assertie echt iets toont.
+4. Laat de test bewust falen (pas een verwachte waarde aan) en kijk of de assertie echt iets toont: `python3 scripts/mutation-check.py --test Klasse#methode` doet dat voor je.

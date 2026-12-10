@@ -44,7 +44,7 @@ public final class Sessions {
 		if (!role.isAnonymous()) {
 			options.setStorageState(BrowserHolder.storageState(role));
 		}
-		BrowserContext context = BrowserHolder.browser().newContext(options);
+		BrowserContext context = BrowserHolder.newContext(options);
 		context.setDefaultTimeout(15_000);
 		if (!"off".equals(TestConfig.traceMode())) {
 			context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));

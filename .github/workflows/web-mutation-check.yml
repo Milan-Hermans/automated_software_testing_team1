@@ -80,6 +80,8 @@ jobs:
       - name: Elke test bewust laten falen
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+          # De browser is in de vorige stap geïnstalleerd; Playwright moet bij het starten niet alle browsers downloaden.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
           python3 scripts/mutation-check.py --package "${{ matrix.package }}" --out target/mutation-report.json \
             -- -Dbrowser.type=chromium "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL"

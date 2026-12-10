@@ -187,6 +187,7 @@ class CatalogFilterTest {
 		CatalogPage catalog = new CatalogPage(page).open().filter(token, "1000", null, "15");
 
 		assertThat(catalog.emptyMessage()).isVisible();
+		assertThat(catalog.cards()).hasCount(0);
 	}
 
 	@ParameterizedTest(name = "{0}")
