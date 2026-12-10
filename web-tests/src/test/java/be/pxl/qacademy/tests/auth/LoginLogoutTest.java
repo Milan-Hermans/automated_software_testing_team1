@@ -65,6 +65,10 @@ class LoginLogoutTest {
 		login.logout();
 
 		page.navigate(TestConfig.baseUrl() + "/my-subscriptions");
+		// Eerst de redirect laten afronden (de app stuurt door naar de catalogus of naar Keycloak). WebKit in CI liet het
+		// Playwright-driverproces crashen als we tijdens die redirect al op de pagina wachtten.
+		page.waitForURL(url -> !url.endsWith("/my-subscriptions"));
+		page.waitForLoadState();
 
 		// Geen toegang meer: ofwel terug naar de catalogus met "Log in", ofwel (sinds half november 2026) meteen
 		// het loginformulier van Keycloak. In beide gevallen is de gebruiker uitgelogd.
