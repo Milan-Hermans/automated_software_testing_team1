@@ -57,6 +57,10 @@ permissions:
 
 env:
   BROWSER: ${{ inputs.browser || 'chromium' }}
+  # URL's van de SUT uit de repository variables (Settings > Secrets and variables > Actions > Variables).
+  # Zonder variable valt de pipeline terug op de server van team 1, net als lokaal (pom.xml).
+  BASE_URL: ${{ vars.BASE_URL || 'https://qacademya.duckdns.org' }}
+  KEYCLOAK_URL: ${{ vars.KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org/realms/qacademy' }}
 
 defaults:
   run:
@@ -114,11 +118,18 @@ jobs:
       - name: Tests uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
-        run: mvn -B -Pci test -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER "-Dtest=${{ matrix.shard.tests }}"
+        run: mvn -B -Pci test -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL" "-Dtest=${{ matrix.shard.tests }}"
 
       - name: HTML-rapport maken
         if: always()
         run: mvn -B -q surefire-report:report-only
+
+      # Playwright-traces bevatten het netwerkverkeer van de app, dus ook Bearer-tokens. Die halen we eruit.
+      - name: Wachtwoord en tokens uit rapporten en traces halen
+        if: always()
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: python3 ../.github/scripts/redact-secrets.py target/surefire-reports target/reports target/playwright
 
       - name: Samenvatting
         if: always()
@@ -131,7 +142,7 @@ jobs:
           name: stable-tests-${{ inputs.browser || 'chromium' }}-${{ matrix.shard.name }}
           path: |
             web-tests/target/surefire-reports/
-            web-tests/target/site/
+            web-tests/target/reports/
             web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30
@@ -164,14 +175,30 @@ jobs:
       - name: Playwright-browser installeren
         run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps $BROWSER"
 
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
       - name: Tests met bekende bugs uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
-        run: mvn -B test -Dgroups=known-bug -Dbrowser.type=$BROWSER
+        run: mvn -B test -Dgroups=known-bug -Dbrowser.type=$BROWSER "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL"
 
       - name: HTML-rapport maken
         if: always()
         run: mvn -B -q surefire-report:report-only
+
+      # Playwright-traces bevatten het netwerkverkeer van de app, dus ook Bearer-tokens. Die halen we eruit.
+      - name: Wachtwoord en tokens uit rapporten en traces halen
+        if: always()
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: python3 ../.github/scripts/redact-secrets.py target/surefire-reports target/reports target/playwright
 
       - name: Samenvatting
         if: always()
@@ -185,7 +212,7 @@ jobs:
           name: known-bug-tests-${{ inputs.browser || 'chromium' }}
           path: |
             web-tests/target/surefire-reports/
-            web-tests/target/site/
+            web-tests/target/reports/
             web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30
@@ -230,11 +257,18 @@ jobs:
       - name: Smoketests uitvoeren
         env:
           QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
-        run: mvn -B -Pci test -Dgroups=smoke -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER
+        run: mvn -B -Pci test -Dgroups=smoke -DexcludedGroups=known-bug -Dbrowser.type=$BROWSER "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL"
 
       - name: HTML-rapport maken
         if: always()
         run: mvn -B -q surefire-report:report-only
+
+      # Playwright-traces bevatten het netwerkverkeer van de app, dus ook Bearer-tokens. Die halen we eruit.
+      - name: Wachtwoord en tokens uit rapporten en traces halen
+        if: always()
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: python3 ../.github/scripts/redact-secrets.py target/surefire-reports target/reports target/playwright
 
       - name: Samenvatting
         if: always()
@@ -247,7 +281,7 @@ jobs:
           name: smoke-tests-${{ inputs.browser || 'chromium' }}
           path: |
             web-tests/target/surefire-reports/
-            web-tests/target/site/
+            web-tests/target/reports/
             web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30

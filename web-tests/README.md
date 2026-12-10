@@ -40,7 +40,7 @@ mvn test -Dtrace=on                   # trace voor elke test bewaren (standaard:
 | `groups` / `excludedGroups` | leeg | JUnit-tags, bv. `known-bug`, `e2e`, `story-C2` |
 | `qacademy.password` of env `QACADEMY_PASSWORD` | geen | wachtwoord van de testaccounts |
 
-De code is lokaal en in CI dezelfde; enkel deze properties verschillen.
+De code is lokaal en in CI dezelfde; enkel deze properties verschillen. In CI komen `base.url` en `keycloak.url` uit de repository variables `BASE_URL` en `KEYCLOAK_URL` (Settings > Secrets and variables > Actions > Variables), het wachtwoord uit de secret `QACADEMY_PASSWORD`.
 
 ## Rapporten
 
@@ -49,11 +49,13 @@ Na `mvn test`:
 | Wat | Waar |
 |---|---|
 | JUnit-XML | `target/surefire-reports/TEST-*.xml` |
-| HTML-rapport | `mvn surefire-report:report-only` maakt `target/site/surefire-report.html` |
+| HTML-rapport | `mvn surefire-report:report-only` maakt `target/reports/surefire.html` |
 | Trace, screenshot (enkel bij falen) | `target/playwright/<klasse>/<test>/` |
 | Samenvatting in Markdown | `python3 scripts/test-summary.py` |
 
 Een trace openen: `mvn org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="show-trace target/playwright/.../ADMIN-trace.zip"`.
+
+In CI haalt [`redact-secrets.py`](../.github/scripts/redact-secrets.py) het wachtwoord en alle tokens (ook in de netwerkdata van de Playwright-traces) uit de rapporten, vóór ze als artifact bewaard worden.
 
 Met het profiel `ci` (`mvn -Pci test`) wordt een falende test 1× herhaald. Slaagt hij dan, dan staat hij als **flaky** in de samenvatting en moeten we hem onderzoeken.
 
@@ -71,7 +73,7 @@ src/test/java/be/pxl/qacademy/
 ```
 
 - **Page Object Model**: locators en acties staan in `pages/`, nooit in een test. Page objects geven `Locator`s terug; de assertions staan in de tests. Alle locators gebruiken de `data-testid`'s van de app.
-- **Builder en Factory**: `CourseBuilder.aCourse().label("x").price(50).waitlist(5)` bouwt een `CourseSpec`; `CourseFactory.paid()`, `.free()`, `.fullAfter(2)` enzovoort geven vooraf ingestelde builders. Titel en slug bevatten een unieke run-id.
+- **Builder en Factory**: `CourseBuilder.aCourse().label("x").price(50).waitlist(5)` bouwt een `CourseSpec`; `CourseFactory.paid()`, `.free()`, `.fullAfter(2)` enzovoort geven vooraf ingestelde builders. Titel en slug bevatten een unieke run-id. Gebruikers die een test zelf aanmaakt, krijgen een unieke gebruikersnaam en een realistische naam van [Datafaker](https://www.datafaker.net/) (`QAcademyApi.createUser`).
 - **Fixtures**: `@WebTest` activeert de extension. Een testmethode vraagt `Page` (ingelogd als de rol uit `@LoginAs`, standaard anoniem), `Sessions` (meerdere rollen in één test), `TestData` (cursussen en gebruikers die na de test worden opgeruimd) en/of `QAcademyApi`.
 - **Ingelogde sessie per rol**: elke rol logt één keer in via de echte Keycloak-loginpagina; de `storageState` wordt hergebruikt door elke test (een nieuwe `BrowserContext` per test). Zo zijn tests onafhankelijk en snel.
 - **Onafhankelijk en herhaalbaar**: elke test maakt zijn eigen cursussen aan (via de API, met een unieke run-id), wijst `instructor.test` toe, publiceert en ruimt op: verwijderen, of annuleren als er inschrijvingen zijn. De demo-cursussen worden enkel gelezen (catalogustests). `Reset test data` gebruiken we niet, want dat wist ook de data van de rest van het team.
@@ -81,6 +83,8 @@ src/test/java/be/pxl/qacademy/
 
 Elke testklasse (of methode) heeft `@Author`. De historiek (`git log --follow`) toont wie de commit deed.
 
+> **Let op bij `git blame`:** de klassen van Niek (`tests/student/` en `tests/instructor/`) kwamen in de repository via één commit van Milan, *"Opdracht 2: tests voor student, certificaat en instructor (Niek)"*, omdat Niek ze toen nog niet zelf kon pushen. `git blame` toont daarom Milan voor die regels. Niek schreef ze (zie het [logboek van PE 2](../docs/opdracht-2/logboek.md), 12-14/11) en de latere wijzigingen eraan staan op zijn naam, bv. *"fix: student-tests geannuleerde cursus en annuleren van onbetaalde inschrijving"* en *"Web-tests: pipeline weer groen na wijzigingen in de SUT"*. `@Author` is dus de bron voor het auteurschap per test.
+
 | Story | Klasse | Auteur |
 |---|---|---|
 | C1 Catalogus bekijken | `CatalogBrowseTest` | Milan |
@@ -88,8 +92,8 @@ Elke testklasse (of methode) heeft `@Author`. De historiek (`git log --follow`) 
 | C3 Pagineren | `CatalogPaginationTest` | Milan |
 | C4 Cursusdetail en modules | `CourseDetailTest` | Milan |
 | A1 Inloggen en uitloggen | `LoginLogoutTest` | Milan |
-| A2 Student: geen admin/instructor | `StudentAuthorizationTest`, `VisitorAuthorizationTest` | Milan |
-| A3 Instructor: geen admin | `InstructorAuthorizationTest` | Milan |
+| A2 Student: geen admin/instructor (toegang geweigerd: stabiele `...DenyAccess`-tests; doorverwijzing naar de catalogus: WEB-BUG-007) | `StudentAuthorizationTest`, `VisitorAuthorizationTest` | Milan |
+| A3 Instructor: geen admin (idem) | `InstructorAuthorizationTest` | Milan |
 | AD1 Cursussen en modules beheren | `AdminCourseManagementTest` | Milan |
 | AD2 Locaties en gebruikers beheren | `AdminLocationsAndUsersTest` | Milan |
 | S1 Inschrijven (betaald en gratis) | `StudentEnrollmentTest` | Niek |

@@ -2,10 +2,12 @@ package be.pxl.qacademy.mobile.screens;
 
 import be.pxl.qacademy.mobile.support.Gestures;
 import be.pxl.qacademy.mobile.support.Waits;
+import org.openqa.selenium.WebElement;
 
 /**
- * Schermen van de instructor: My courses (instructor-course-&lt;slug&gt;) en Manage course met de tab Attendance
- * (attendance-chip-&lt;userId&gt;-PRESENT|ABSENT|EXCUSED).
+ * Schermen van de instructor: My courses (instructor-course-&lt;slug&gt;) en Manage course met de tabs Attendance
+ * (attendance-chip-&lt;userId&gt;-PRESENT|ABSENT|EXCUSED) en Results (per student result-score-input-, result-passed-switch-,
+ * result-save-, result-message- en result-error-, met een id als achtervoegsel).
  */
 public class InstructorScreens {
 
@@ -30,5 +32,33 @@ public class InstructorScreens {
 
 	public String attendanceMessage() {
 		return Waits.visible("attendance-message").getText();
+	}
+
+	public void openResultsTab() {
+		Waits.clickable("manage-tab-results").click();
+		Waits.visible("results-mark-list");
+	}
+
+	/**
+	 * Vult het resultaat in voor de (enige) student van de cursus en bewaart het. De Passed-schakelaar kiest de
+	 * instructor zelf, los van de score (M28).
+	 */
+	public void recordResult(String score, boolean passed) {
+		WebElement input = Waits.visibleByPrefix("result-score-input-");
+		String rowId = input.getAttribute("resource-id").substring("result-score-input-".length());
+		input.clear();
+		if (!score.isEmpty()) {
+			input.sendKeys(score);
+		}
+		WebElement passedSwitch = Waits.visible("result-passed-switch-" + rowId);
+		if (passed != Boolean.parseBoolean(passedSwitch.getAttribute("checked"))) {
+			passedSwitch.click();
+		}
+		Gestures.scrollDownTo("results-mark-list", "result-save-" + rowId).click();
+	}
+
+	/** Wacht op deze melding onder het formulier ("Result saved." of een foutmelding) en geeft terug wat er staat. */
+	public String resultFeedback(String expected) {
+		return Waits.textByPrefix(expected, "result-message-", "result-error-");
 	}
 }

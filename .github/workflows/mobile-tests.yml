@@ -42,6 +42,9 @@ permissions:
 
 env:
   API_LEVEL: 34
+  # URL's van de SUT (voor de API-setup van de tests) uit de repository variables; zonder variable die van team 1.
+  BASE_URL: ${{ vars.BASE_URL || 'https://qacademya.duckdns.org' }}
+  KEYCLOAK_URL: ${{ vars.KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org/realms/qacademy' }}
 
 defaults:
   run:
@@ -153,11 +156,21 @@ jobs:
           # Een trage CI-emulator toont soms "Pixel Launcher isn't responding" over de app: systeemfoutdialogen uit.
           script: |
             adb shell settings put global hide_error_dialogs 1
-            mvn -B test -Ddevice.udid=emulator-5554 "-Dcucumber.filter.tags=${{ matrix.tags }}"
+            mvn -B test -Ddevice.udid=emulator-5554 "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL" "-Dcucumber.filter.tags=${{ matrix.tags }}"
 
       - name: Samenvatting
         if: always()
         run: python3 scripts/test-summary.py "Mobile tests (Android 14, API 34) / ${{ matrix.name }} (${{ matrix.tags }})" ${{ matrix.expected_red && '--bugs known-bugs.json' || '' }} >> "$GITHUB_STEP_SUMMARY"
+
+      # Het Appium-log bevat elke getypte tekst, dus ook het wachtwoord bij het inloggen. Dat halen we eruit,
+      # net als tokens, vóór de bestanden als artifact bewaard worden.
+      - name: Wachtwoord en tokens uit rapporten en Appium-log halen
+        if: always()
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          pkill -f appium || true
+          python3 ../.github/scripts/redact-secrets.py target/cucumber-reports target/surefire-reports target/screenshots target/appium.log
 
       - name: Rapporten, screenshots en Appium-log bewaren
         if: always()

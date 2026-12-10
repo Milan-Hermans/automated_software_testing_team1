@@ -92,6 +92,14 @@ jobs:
             --reporter-junit-export reports/newman-report.xml \
             --reporter-json-export reports/newman-report.json
 
+      # Newman bewaart de environment (met het wachtwoord) en de Authorization-headers in zijn rapporten.
+      # Die halen we eruit vóór iets bewaard of getoond wordt: geen wachtwoorden of tokens in de artifacts.
+      - name: Wachtwoord en tokens uit de rapporten halen
+        if: always()
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: python3 ../.github/scripts/redact-secrets.py reports/
+
       # if: always() = ook uitvoeren als de vorige stap rood is. Een rode build betekent dat een
       # test een bug vond; het rapport moet er dan net wel zijn.
       - name: Samenvatting in de Actions-tab

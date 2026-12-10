@@ -2,6 +2,7 @@
 // Het wachtwoord komt uit de omgevingsvariabele QACADEMY_PASSWORD, nooit uit een bestand in de repo.
 // Gebruik: node tools/run-newman.mjs [team1|team2]
 import newman from 'newman';
+import { execFileSync } from 'node:child_process';
 import { classify } from './classify.mjs';
 
 const team = process.argv[2] || 'team1';
@@ -24,6 +25,12 @@ newman.run({
   },
 }, (err, summary) => {
   if (err) { console.error(err); process.exit(1); }
+  // Zelfde opschoning als in GitHub Actions: geen wachtwoord of tokens in de rapporten (vereist python3).
+  try {
+    execFileSync('python3', ['../.github/scripts/redact-secrets.py', 'reports/'], { stdio: 'inherit' });
+  } catch {
+    console.warn('Let op: rapporten niet opgeschoond (python3 ontbreekt?). Deel ze niet.');
+  }
   // Enkel onverwachte fouten (niet gekoppeld aan een bugrapport in known-bugs.json) maken de run rood.
   const { known, unexpected } = classify({ run: summary.run });
   console.log(`Bekende bugs (verwacht rood): ${known.length}. Onverwachte fouten: ${unexpected.length}.`);

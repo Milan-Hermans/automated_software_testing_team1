@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -60,6 +61,33 @@ class StudentAuthorizationTest {
 		Course course = data.course(CourseFactory.paid().label("student editor"));
 
 		AccessAssertions.assertRedirectedToCatalog(page, "/admin/courses/" + course.id() + "/edit");
+	}
+
+	// Stabiel: enkel de weigering zelf (niet op de pagina, pagina niet getoond), los van WEB-BUG-007.
+	@ParameterizedTest(name = "{0}")
+	@CsvSource({"/admin, admin-home-page", "/admin/users, admin-users-page", "/admin/courses, admin-courses-page",
+			"/admin/locations, admin-locations-page", "/my-courses, ''"})
+	@DisplayName("Admin- en instructor-pagina's: een student krijgt via de URL geen toegang")
+	void adminAndInstructorPagesDenyAccess(String path, String pageTestId, Page page) {
+		AccessAssertions.assertAccessDenied(page, path, pageTestId);
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@CsvSource({"subscribers, course-subscribers-page", "attendance, course-attendance-page",
+			"exam-results, course-exam-results-page"})
+	@DisplayName("Beheerpagina's van een cursus: een student krijgt via de URL geen toegang")
+	void coursePagesDenyAccess(String section, String pageTestId, Page page, TestData data) {
+		Course course = data.course(CourseFactory.paid().label("student geen toegang " + section));
+
+		AccessAssertions.assertAccessDenied(page, "/courses/" + course.id() + "/" + section, pageTestId);
+	}
+
+	@Test
+	@DisplayName("Het bewerkscherm van een cursus: een student krijgt via de URL geen toegang")
+	void courseEditorDeniesAccess(Page page, TestData data) {
+		Course course = data.course(CourseFactory.paid().label("student geen toegang editor"));
+
+		AccessAssertions.assertAccessDenied(page, "/admin/courses/" + course.id() + "/edit", "admin-course-edit-page");
 	}
 
 	@Test

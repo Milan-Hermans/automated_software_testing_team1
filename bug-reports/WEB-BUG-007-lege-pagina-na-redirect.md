@@ -29,7 +29,7 @@ Hetzelfde voor een instructor op `/admin`, `/my-subscriptions`, `/my-attendance`
 
 ## Impact
 
-De toegang is wel geweigerd (geen datalek), maar de gebruiker ziet een lege pagina zonder uitleg en denkt dat de site stuk is.
+De toegang is wel geweigerd (geen datalek), maar de gebruiker ziet een lege pagina zonder uitleg en denkt dat de site stuk is. Dat de toegang geweigerd wordt, controleren de stabiele tests `...DenyAccess` in dezelfde klassen: de gebruiker blijft niet op de verboden URL en de beschermde pagina wordt niet getoond. Die tests zijn groen; enkel wat er ná de weigering verschijnt, is deze bug.
 
 ## Bewijs
 
