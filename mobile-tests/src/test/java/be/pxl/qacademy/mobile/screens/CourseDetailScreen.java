@@ -2,6 +2,7 @@ package be.pxl.qacademy.mobile.screens;
 
 import be.pxl.qacademy.mobile.support.Gestures;
 import be.pxl.qacademy.mobile.support.Waits;
+import io.appium.java_client.AppiumBy;
 
 /** Detail van één cursus. Modules hebben test-id's module-item-1, module-item-2, ... */
 public class CourseDetailScreen {
@@ -64,6 +65,20 @@ public class CourseDetailScreen {
 	/** Bv. "Your subscription: Confirmed". */
 	public String subscriptionStatus() {
 		return Waits.visible("detail-subscription-status").getText();
+	}
+
+	/** Melding voor wie geen student is, bv. "Only students can subscribe to courses." (M29). */
+	public String notStudentMessage() {
+		return Gestures.scrollScreenDownTo("detail-not-student").getText();
+	}
+
+	/** Foutmelding als het detail niet kan laden, bv. "Course not found" (M14). */
+	public String errorMessage() {
+		return Waits.visible("detail-error").getText();
+	}
+
+	public boolean showsRetry() {
+		return Waits.visible(AppiumBy.androidUIAutomator("new UiSelector().text(\"Retry\")"), Waits.DEFAULT).isDisplayed();
 	}
 
 	public void back() {

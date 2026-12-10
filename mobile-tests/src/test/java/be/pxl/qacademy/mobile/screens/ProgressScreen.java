@@ -1,27 +1,68 @@
 package be.pxl.qacademy.mobile.screens;
 
-import be.pxl.qacademy.mobile.support.DriverFactory;
+import be.pxl.qacademy.mobile.support.Gestures;
 import be.pxl.qacademy.mobile.support.Waits;
-import io.appium.java_client.AppiumBy;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-/** Progress van een student. Tab Attendance: rijen attendance-row-&lt;id&gt; met attendance-title-&lt;id&gt; en attendance-status-&lt;id&gt;. */
+/**
+ * Progress van een student, met drie tabs. Elke rij heeft test-id's met het id van de rij als achtervoegsel:
+ * <ul>
+ *   <li>Attendance: attendance-title-&lt;id&gt;, attendance-status-&lt;id&gt;;</li>
+ *   <li>Results: result-title-&lt;id&gt;, result-score-&lt;id&gt;, result-passed-&lt;id&gt;;</li>
+ *   <li>Certificates: certificate-title-&lt;id&gt;, -number-, -score-, -modules-, -instructors-, -download-.</li>
+ * </ul>
+ */
 public class ProgressScreen {
-
-	private static final String TITLE_PREFIX = "attendance-title-";
 
 	/** Status van de rij met deze cursustitel, bv. "Present". */
 	public String attendanceStatus(String courseTitle) {
-		Waits.clickable("progress-tab-attendance").click();
-		Waits.visible("attendance-list");
-		// De rijen laden na de lijst: blijven zoeken tot de rij van deze cursus er staat.
-		String id = new WebDriverWait(DriverFactory.driver(), Waits.DEFAULT).withMessage(
-						"Geen aanwezigheid voor '" + courseTitle + "' in Progress > Attendance")
-				.until(driver -> driver.findElements(AppiumBy.androidUIAutomator(
-								"new UiSelector().resourceIdMatches(\"^" + TITLE_PREFIX + ".*\")")).stream()
-						.filter(title -> courseTitle.equals(title.getText()))
-						.map(title -> title.getAttribute("resource-id").substring(TITLE_PREFIX.length()))
-						.findFirst().orElse(null));
+		openTab("progress-tab-attendance", "attendance-list");
+		String id = Waits.rowIdWithText("attendance-title-", courseTitle);
 		return Waits.visible("attendance-status-" + id).getText();
+	}
+
+	/** Opent de tab Results en geeft het id van de rij met deze cursustitel. */
+	public String openResult(String courseTitle) {
+		openTab("progress-tab-results", "results-list");
+		return Waits.rowIdWithText("result-title-", courseTitle);
+	}
+
+	public String resultScore(String rowId) {
+		return Waits.visible("result-score-" + rowId).getText();
+	}
+
+	public String resultPassed(String rowId) {
+		return Waits.visible("result-passed-" + rowId).getText();
+	}
+
+	/** Opent de tab Certificates en geeft het id van het certificaat van deze cursus. */
+	public String openCertificate(String courseTitle) {
+		openTab("progress-tab-certificates", "certificates-list");
+		return Waits.rowIdWithText("certificate-title-", courseTitle);
+	}
+
+	/** Tekst van een veld van het certificaat: number, score, modules of instructors. */
+	public String certificateField(String rowId, String field) {
+		return Gestures.scrollDownTo("certificates-list", "certificate-" + field + "-" + rowId).getText();
+	}
+
+	/** Tikt op Download PDF en geeft de melding "Saved: &lt;naam&gt; (N bytes)". */
+	public String downloadCertificate(String rowId) {
+		Gestures.scrollDownTo("certificates-list", "certificate-download-" + rowId).click();
+		return Waits.visibleTextStartingWith("Saved: ").getText();
+	}
+
+	/** Tab Certificates zonder certificaten: de melding van de lege lijst. */
+	public String certificatesEmptyMessage() {
+		openTabWithoutList("progress-tab-certificates");
+		return Waits.visible("certificates-empty").getText();
+	}
+
+	private static void openTab(String tabId, String listId) {
+		Waits.clickable(tabId).click();
+		Waits.visible(listId);
+	}
+
+	private static void openTabWithoutList(String tabId) {
+		Waits.clickable(tabId).click();
 	}
 }
