@@ -10,9 +10,9 @@ Onze tests geven vertrouwen dat QAcademy nog werkt zoals het gespecificeerd is, 
 
 | Laag | Tool | Rol | Aandeel |
 |---|---|---|---|
-| API | Postman + Newman | Snel en stabiel: autorisatie per rol, validatie, capaciteitsbeleid, scenario's, responstijd | de meeste controles (104 requests, 223 assertions) |
-| Web | Playwright for Java + JUnit 5 | Echte UI en Keycloak-login: gebruikersflows per rol | 147 tests |
-| Mobiel | Appium + Cucumber | Gerichte kernflows op een Android-emulator | 22 scenario's |
+| API | Postman + Newman | Snel en stabiel: autorisatie per rol, validatie, capaciteitsbeleid, scenario's, responstijd | de meeste controles (104 requests, 226 assertions) |
+| Web | Playwright for Java + JUnit 5 | Echte UI en Keycloak-login: gebruikersflows per rol | 165 tests (138 stabiel, 27 voor bekende bugs) |
+| Mobiel | Appium + Cucumber | Gerichte kernflows op een Android-emulator | 27 scenario's (26 stabiel, 1 voor een bekende bug) |
 
 De piramide blijft breed onderaan: wat op API-niveau kan, testen we daar en niet via de UI. Zo vermijden we een "ijskegel" met veel trage UI-tests en weinig snelle tests.
 
