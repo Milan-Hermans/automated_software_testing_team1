@@ -4,6 +4,7 @@ import be.pxl.qacademy.config.Role;
 import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.factories.CourseSpec;
 import com.google.gson.Gson;
+import net.datafaker.Faker;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class QAcademyApi {
 
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+	private static final Faker FAKER = new Faker(Locale.of("nl"));
 	private static final Gson GSON = new Gson();
 	private static final Map<String, CachedToken> TOKENS = new ConcurrentHashMap<>();
 	private static final Map<String, String> USER_IDS = new ConcurrentHashMap<>();
@@ -148,8 +151,11 @@ public final class QAcademyApi {
 		JsonObject body = new JsonObject();
 		body.addProperty("username", username);
 		body.addProperty("email", username + "@example.com");
-		body.addProperty("firstName", "Web");
-		body.addProperty("lastName", username);
+		// Realistische, maar willekeurige namen (Datafaker); de unieke gebruikersnaam identificeert de gebruiker.
+		String firstName = personName(FAKER.name().firstName(), "Test");
+		String lastName = personName(FAKER.name().lastName(), "Gebruiker");
+		body.addProperty("firstName", firstName);
+		body.addProperty("lastName", lastName);
 		body.addProperty("password", TestConfig.password());
 		body.addProperty("role", role);
 		Response response = asAdmin("POST", "/api/admin/users", body);
@@ -157,7 +163,7 @@ public final class QAcademyApi {
 			throw new IllegalStateException("Gebruiker aanmaken mislukt: HTTP " + response.status() + " " + response.body());
 		}
 		JsonObject json = response.object();
-		return new User(json.get("id").getAsString(), username, username + "@example.com", "Web", username);
+		return new User(json.get("id").getAsString(), username, username + "@example.com", firstName, lastName);
 	}
 
 	public void disableUser(String userId) {
@@ -307,6 +313,12 @@ public final class QAcademyApi {
 		if (!response.ok()) {
 			throw new IllegalStateException("Setup mislukt (" + action + "): HTTP " + response.status() + " " + response.body());
 		}
+	}
+
+	/** Enkel letters, spaties en koppeltekens, zodat een naam nooit een locator of tekstvergelijking breekt. */
+	private static String personName(String generated, String fallback) {
+		String clean = generated.replaceAll("[^\\p{L} -]", "").trim();
+		return clean.isEmpty() ? fallback : clean;
 	}
 
 	private static String encode(String value) {
