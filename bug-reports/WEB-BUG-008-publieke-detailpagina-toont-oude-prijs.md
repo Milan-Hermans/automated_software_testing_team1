@@ -40,4 +40,8 @@ Bezoekers zien een andere prijs dan wat ze bij inschrijven en betalen aangereken
 
 ## Bewijs
 
-Playwright-trace en screenshots: artifact van de job "Bekende bugs" in de pipeline `web-tests.yml`.
+Publieke detailpagina na het wijzigen (Full suite-run van 9 dec 2026, [run 48339001854](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48339001854)): de nieuwe titel ("... wijzigen gewijzigd") staat er, de prijs is nog 100 EUR in plaats van 75 EUR.
+
+![Publieke detailpagina toont de nieuwe titel maar de oude prijs](images/WEB-BUG-008-detail-toont-oude-prijs.png)
+
+De volledige Playwright-trace staat bij elke run in het artifact van de job "Bekende bugs" van `web-tests.yml`.

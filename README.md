@@ -103,6 +103,8 @@ Toolchain, versies, tags en rapporten: [`mobile-tests/README.md`](mobile-tests/R
 
 Het wachtwoord komt in alle pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
 
+`main` is beschermd: wijzigingen komen er enkel via een pull request, en de stabiele web- en mobiele pipelines moeten groen zijn voor een merge.
+
 ## Bugrapporten
 
 Alle bugs staan in [`bug-reports/`](bug-reports/), met een overzichtstabel per niveau in [`bug-reports/README.md`](bug-reports/README.md): 6 API-bugs (`BUG-xxx`), 8 web-bugs (`WEB-BUG-xxx`) en 1 mobiele bug (`MOB-BUG-xxx`). Elke test die faalt door een fout in de app, heeft een bugrapport met stappen, verwacht en werkelijk resultaat, ernst en bewijs (bij mobiel ook toestel, Android-versie en app-versie).
@@ -116,7 +118,7 @@ De drie testsuites vormen samen één testsuite. De workflow [`full-suite.yml`](
 - **Groen en bugs:** elk niveau heeft een poort die enkel rood wordt door een fout in onze testcode of een nieuwe, nog niet gemelde bug. Tests die een gemelde bug van de app aantonen draaien wel mee, maar blokkeren niet; ze staan apart in de Summary van het niveau, met een link naar het bugrapport in [`bug-reports/`](bug-reports/README.md) (koppeling per niveau in `known-bugs.json`). Een groene run betekent dus: "onze tests kloppen en er zijn geen onbekende bugs"; de bekende bugs staan er zichtbaar naast.
 - **Smoke:** `suite = smoke` draait per niveau een snelle selectie (API: folders Setup, Autorisatie, Publieke catalogus; web: `@Tag("smoke")`; mobiel: `@smoke`).
 - **Rapport per run:** de Summary van de run (overzicht per niveau, falende tests met reden en bugrapport) plus de artifacts met de volledige rapporten.
-- **Geen geheimen:** het wachtwoord komt enkel uit de secret `QACADEMY_PASSWORD`; het staat niet in de repository en niet in de rapporten.
+- **Geen geheimen:** het wachtwoord komt enkel uit de secret `QACADEMY_PASSWORD` en staat niet in de repository. Newman-rapporten, Playwright-traces en het Appium-log bevatten van nature wachtwoord en tokens; [`redact-secrets.py`](.github/scripts/redact-secrets.py) vervangt die door `***` vóór iets als artifact bewaard wordt. De URL's van de SUT komen in web en mobiel uit de repository variables `BASE_URL` en `KEYCLOAK_URL`.
 - **Opdracht en checklist:** [`docs/opdracht-4/`](docs/opdracht-4/).
 
 ## Documentatie per opdracht
@@ -130,7 +132,7 @@ De drie testsuites vormen samen één testsuite. De workflow [`full-suite.yml`](
 
 ## Wie schreef wat
 
-Elke web-testklasse heeft een `@Author`-annotatie. Het overzicht per user story staat in [`web-tests/README.md`](web-tests/README.md#wie-schreef-wat). Elke mobiele `.feature` heeft een auteurstag (`@author-milan`, `@author-niek`), zie [`mobile-tests/README.md`](mobile-tests/README.md#wie-schreef-wat). `git log --follow <bestand>` en `git blame` tonen wie welke commit deed.
+Elke web-testklasse heeft een `@Author`-annotatie (waarom `git blame` bij Nieks web-tests Milan toont: zie [`web-tests/README.md`](web-tests/README.md#wie-schreef-wat)). Het overzicht per user story staat in [`web-tests/README.md`](web-tests/README.md#wie-schreef-wat). Elke mobiele `.feature` heeft een auteurstag (`@author-milan`, `@author-niek`), zie [`mobile-tests/README.md`](mobile-tests/README.md#wie-schreef-wat). `git log --follow <bestand>` en `git blame` tonen wie welke commit deed.
 
 ## Afspraken
 

@@ -25,7 +25,7 @@ Hier houden we bij wat we wanneer gedaan hebben voor de tweede opdracht, het end
 | 18/11/2026 | Milan | README's geschreven: die van `web-tests`, die van opdracht 2 en de hoofd-README, met een toelichting dat de mappenstructuur nog niet overeenkomt met de opdracht en binnenkort wordt aangepast. |
 | 19/11/2026 | Milan + Niek | Laatste controle van de repository op wachtwoorden en server-IP's en de pipeline klaargezet om manueel te starten. |
 
-## Nog te doen
+## Opvolging
 
-- De volledige suite lokaal en in GitHub Actions draaien en elke test die niet slaagt onderzoeken: de tests zijn tegen de live omgeving geschreven op basis van de verkenning, maar nog niet allemaal uitgevoerd.
+- ~~De volledige suite lokaal en in GitHub Actions draaien en elke test die niet slaagt onderzoeken.~~ Gedaan: sinds 8 december is de job *Stabiele tests* groen (PR #9 `fix-web-tests`); elke rode test hoort bij een bugrapport (WEB-BUG-001 tot 008), zie `web-tests/known-bugs.json`.
 - Elke test bewust laten falen (een verwachte waarde aanpassen) om te zien dat de assertie iets aantoont, zoals de opdracht vraagt.

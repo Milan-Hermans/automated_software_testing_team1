@@ -32,7 +32,7 @@ De bugs zijn handmatig bevestigd met Playwright op 5 november 2026 en zijn vastg
 
 ## Mobiel (PE 3, Appium)
 
-Scenario's die een bekende bug aantonen, hebben de tag `@known-bug`. De pipeline `mobile-tests.yml` slaat ze standaard over; manueel draaien kan met de tag `@known-bug` als invoer. Zolang de bug bestaat, zijn ze rood.
+Scenario's die een bekende bug aantonen, hebben de tag `@known-bug`. De pipeline `mobile-tests.yml` draait ze in een aparte, niet-blokkerende ronde *bekende-bugs*, na de ronde *stabiel*. Zolang de bug bestaat, zijn ze rood.
 
 | Bug | Titel | Ernst | Scenario | Toestel / Android / app |
 |---|---|---|---|---|

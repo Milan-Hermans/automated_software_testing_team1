@@ -30,7 +30,8 @@ Rapporten: `target/cucumber-reports/cucumber.html`, met `.json` en JUnit-`.xml` 
 - **Triggers:** manueel (met een optionele tag-filter), bij een PR of push op `mobile-tests/`, en elke nacht om 04:00.
 - **Twee rondes** na elkaar op dezelfde emulatorconfiguratie: *stabiel* (alles behalve `@known-bug`) is de poort en moet groen zijn; *bekende-bugs* (`@known-bug`) draait apart en blokkeert niet: rood is daar verwacht. De Summary toont per falend `@known-bug`-scenario een link naar het bugrapport (koppeling in [`known-bugs.json`](known-bugs.json)). Met een eigen tag-invoer (bv. `@smoke`) draait enkel die ene, blokkerende ronde.
 - **Falen:** een falend scenario in de stabiele ronde laat de job falen.
-- **Artifacts `mobile-tests-report-stabiel` en `mobile-tests-report-bekende-bugs`:** het Cucumber-rapport, de Surefire-XML, screenshots en page source van falende scenario's, en de Appium-log.
+- **Artifacts `mobile-tests-report-stabiel` en `mobile-tests-report-bekende-bugs`:** het Cucumber-rapport, de Surefire-XML, screenshots en page source van falende scenario's, en de Appium-log. Het Appium-log bevat alles wat getypt wordt; vóór het bewaren vervangt [`redact-secrets.py`](../.github/scripts/redact-secrets.py) het wachtwoord en tokens door `***`.
+- **URL's:** de API-setup gebruikt `vars.BASE_URL` en `vars.KEYCLOAK_URL` (repository variables), met de server van team 1 als terugvalwaarde.
 - **Wachtwoord:** komt uit de secret `QACADEMY_PASSWORD`.
 
 ## Opbouw
@@ -56,7 +57,7 @@ mobile-tests/
 - **Na elk scenario** staat het netwerk weer aan, ook als het scenario faalde.
 - **Test-id's** zoeken we met `AppiumBy.id("login-submit")`. De app is gemaakt met Jetpack Compose, daarom staat `appium:disableIdLocatorAutocompletion` aan.
 - **Geen `Thread.sleep`:** enkel expliciete waits via `Waits`.
-- **Testdata per scenario:** `TestData` maakt cursussen en gebruikers aan via de API (titel met unieke run-id, `M ...`) en ruimt ze na het scenario op, ook als het faalt. PicoContainer geeft per scenario dezelfde `TestData` aan `Hooks` en aan elke step-klasse die ze in haar constructor vraagt.
+- **Testdata per scenario:** `TestData` maakt cursussen en gebruikers aan via de API (titel met unieke run-id, `M ...`; nieuwe gebruikers met een unieke gebruikersnaam en een realistische naam van Datafaker) en ruimt ze na het scenario op, ook als het faalt. PicoContainer geeft per scenario dezelfde `TestData` aan `Hooks` en aan elke step-klasse die ze in haar constructor vraagt.
 - **Gebaren (`Gestures`):** `scrollDownTo(container, target)` scrolt tot een element zichtbaar is, `pullToRefresh(container)` sleept de lijst vanaf bovenaan naar beneden. Ze gebruiken `mobile: scrollGesture` en `mobile: dragGesture`, die werken met Compose-lijsten.
 - **Systeemdialogen:** op een trage emulator kan Android "... isn't responding" tonen. De `Before`-hook klikt dan op "Wait", en de pipeline zet `hide_error_dialogs` aan.
 
@@ -89,12 +90,14 @@ Elke `.feature` heeft een auteurstag; `mvn test "-Dcucumber.filter.tags=@author-
 | M4 uitloggen | `features/auth/logout.feature` | Milan |
 | M6 melding voor admin | `features/auth/admin.feature` | Milan |
 | M24 student ziet enkel de studenten-tabs | `features/auth/role-student.feature` | Milan |
-| M29 instructor ziet geen Catalog- en Progress-tab (deel: tabs; de cursusdetailmelding is niet getest) | `features/auth/role-instructor.feature` | Milan |
+| M29 instructor binnen zijn rol: enkel My courses en Profile, op een cursusdetail "Only students can subscribe to courses." (andermans cursus: op API-niveau, TC-14) | `features/auth/role-instructor.feature` | Milan |
+| M14 cursus openen via een link `qacademy://course/<id>`, ook als gast; onbestaand id → "Course not found" met Retry | `features/catalog/deep-link.feature` | Milan |
+| End-to-end: examenresultaat registreren met validatie (M28), resultaat bekijken (M21), certificaat met modules en instructor, PDF downloaden (M22), geen certificaat zonder geslaagd examen | `features/e2e/result-certificate-flow.feature` | Milan |
 | M5 catalogus als gast | `features/catalog/guest.feature` | Niek |
 | M8 bladeren | `features/catalog/browse.feature` | Niek |
 | M9 zoeken | `features/catalog/search.feature` | Niek |
 | M11 cursusdetail, scrollen tot een module (gebaar) | `features/catalog/course-detail.feature` | Niek |
 | M13 offline: foutmelding en herstel (netwerktest) | `features/mobile/offline.feature` | Niek |
 | M19 My courses, pull-to-refresh (gebaar) | `features/student/my-courses-refresh.feature` | Niek |
-| End-to-end: inschrijven, aanwezigheid, zichtbaar bij de student | `features/e2e/` | Niek |
+| End-to-end: inschrijven (M15), aanwezigheid registreren (M27), zichtbaar bij de student (M21) | `features/e2e/attendance-flow.feature` | Niek |
 | Smoketest: app start, scrollen als gast | `features/smoke/app-start.feature` | Niek |
