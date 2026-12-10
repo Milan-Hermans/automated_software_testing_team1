@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -59,6 +60,30 @@ class InstructorAuthorizationTest {
 	@DisplayName("Studentpagina's zijn voor een instructor niet bereikbaar via de URL")
 	void studentPagesRedirectToCatalog(String path, Page page) {
 		AccessAssertions.assertRedirectedToCatalog(page, path);
+	}
+
+	// Stabiel: enkel de weigering zelf (niet op de pagina, pagina niet getoond), los van WEB-BUG-007.
+	@ParameterizedTest(name = "{0}")
+	@CsvSource({"/admin, admin-home-page", "/admin/users, admin-users-page", "/admin/courses, admin-courses-page",
+			"/admin/locations, admin-locations-page"})
+	@DisplayName("Admin-pagina's: een instructor krijgt via de URL geen toegang")
+	void adminPagesDenyAccess(String path, String pageTestId, Page page) {
+		AccessAssertions.assertAccessDenied(page, path, pageTestId);
+	}
+
+	@Test
+	@DisplayName("Het bewerkscherm van de eigen cursus: een instructor krijgt via de URL geen toegang")
+	void courseEditorDeniesAccess(Page page, TestData data) {
+		Course course = data.course(CourseFactory.paid().label("instructor geen toegang editor"));
+
+		AccessAssertions.assertAccessDenied(page, "/admin/courses/" + course.id() + "/edit", "admin-course-edit-page");
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@ValueSource(strings = {"/my-subscriptions", "/my-exam-results", "/my-attendance", "/my-certificates"})
+	@DisplayName("Studentpagina's: een instructor krijgt via de URL geen toegang")
+	void studentPagesDenyAccess(String path, Page page) {
+		AccessAssertions.assertAccessDenied(page, path, "");
 	}
 
 	@Test
