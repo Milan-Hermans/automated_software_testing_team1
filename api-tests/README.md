@@ -26,10 +26,11 @@ api-tests/
 ├── package-lock.json
 ├── postman/
 │   ├── collections/           # Postman-collectie
-│   ├── environments/          # Postman-environments (zonder wachtwoord)
-│   └── data/                  # Voorzien voor data-driven runs (nu leeg)
+│   └── environments/          # Postman-environments (zonder wachtwoord)
 ├── tools/
 │   ├── run-newman.mjs         # Draait de collectie met het wachtwoord uit QACADEMY_PASSWORD
+│   ├── classify.mjs           # Deelt falende assertions in: bekende bug (known-bugs.json) of onverwacht
+│   ├── newman-gate.mjs        # Poort van de pipeline: rood enkel bij onverwachte fouten
 │   └── newman-summary.mjs     # JSON-rapport naar een samenvatting voor GitHub Actions
 └── reports/                   # Newman-rapporten (HTML, JUnit, JSON), genegeerd door git
 ```
@@ -60,7 +61,7 @@ Actions > **API tests (Newman)** > **Run workflow**. Het testrapport (HTML, JUni
 
 Met de invoer `suite = smoke` draait enkel een snelle selectie (de folders Setup, Autorisatie, Publieke catalogus en Opruimen), bv. voor een snelle check; `full` draait alles.
 
-De pipeline haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding.
+De pipeline haalt het wachtwoord uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt de secret, dan stopt de workflow meteen met een duidelijke foutmelding. Newman schrijft de environment (met het wachtwoord) en de Authorization-headers in zijn rapporten; [`redact-secrets.py`](../.github/scripts/redact-secrets.py) vervangt het wachtwoord en alle tokens door `***` voor de rapporten als artifact bewaard worden. `npm test` doet lokaal hetzelfde (met `python3`).
 
 ## Opbouw van de collectie
 

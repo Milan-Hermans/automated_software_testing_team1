@@ -56,7 +56,7 @@ password=<wachtwoord>
 | student.second | STUDENT |
 | student.third | STUDENT |
 
-Het wachtwoord staat in de opdracht op Blackboard en in de environment van team 1 (`postman/environments/qacademy-team1.postman_environment.json`), zodat Newman en Postman lokaal zonder extra instellingen werken. GitHub Actions haalt het uit de repository secret `QACADEMY_PASSWORD`.
+Het wachtwoord staat in de opdracht op Blackboard, niet in de repository. Lokaal komt het uit de omgevingsvariabele `QACADEMY_PASSWORD` (Newman) of de *current value* van de environment in Postman; GitHub Actions haalt het uit de repository secret `QACADEMY_PASSWORD`.
 
 ## Testdata resetten
 

@@ -37,7 +37,7 @@ We testen bewust met **20 testcases**. Elke testcase controleert een eigen regel
 |---|---|
 | API team 1 | https://qacademya.duckdns.org (Swagger: `/swagger-ui.html`) |
 | Keycloak | https://qacademy-auth.duckdns.org, realm `qacademy`, client `qacademy-test-tools` (gedeeld met team 2) |
-| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat in de environment van team 1 voor lokaal gebruik; GitHub Actions gebruikt enkel de secret `QACADEMY_PASSWORD` |
+| Testaccounts | admin.test (ADMIN), instructor.test (INSTRUCTOR), student.fresh, student.second, student.third (STUDENT). Het wachtwoord staat niet in de repository: lokaal uit de omgevingsvariabele `QACADEMY_PASSWORD`, in GitHub Actions uit de gelijknamige secret |
 | Postman | collectie `postman/collections/qacademy-api.postman_collection.json`, environments `postman/environments/qacademy-team1/-team2` |
 | Newman | 6.x met reporters cli, htmlextra (HTML-rapport), junit en json |
 | CI | GitHub Actions, `.github/workflows/api-tests.yml`, manueel te starten |
@@ -116,7 +116,7 @@ Het resultaat is **20 testcases**: 16 aparte regels, 3 scenario's en de responst
 
 - De **statuscode** uit de user story (201 bij aanmaken, 204 bij verwijderen, 400/401/403/404/409 bij fouten).
 - De **inhoud** van de response die de regel aantoont: status, prijs, aantal records, enzovoort.
-- Bij de inschrijving op de gratis cursus ook het **JSON-schema** (SubscriptionResponse in TC-06a).
+- Het **JSON-schema** van de belangrijkste responses: de inschrijving (SubscriptionResponse in TC-06a), de pagina-envelope van de catalogus (TC-02), de roster (TC-17 stap 7) en de examenresultaten van een student (TC-17 stap 10).
 - De **responstijd** (TC-20, op elke request via het test-script van de collectie), zie 4.5.
 
 ### 4.5 Performance (niet-functioneel)
@@ -248,7 +248,7 @@ Per testcase: de regel uit de user story, de precondities, de testdata en per re
 
 | Stap | Request | Verwacht resultaat |
 |---|---|---|
-| - | `GET /api/public/courses?q=<runId>` zonder token | 200; envelope met `content`, `page`, `size`, `totalElements`, `totalPages`; page 0 en size 20; elke cursus is PUBLISHED; de gratis en betalende cursus staan erin, de DRAFT-cursus niet |
+| - | `GET /api/public/courses?q=<runId>` zonder token | 200; envelope met `content`, `page`, `size`, `totalElements`, `totalPages` (JSON-schema); page 0 en size 20; elke cursus is PUBLISHED; de gratis en betalende cursus staan erin, de DRAFT-cursus niet |
 
 #### TC-03 Leeftijdsfilter rond minAge
 
@@ -507,10 +507,10 @@ Elk scenario heeft zijn eigen cursus, zodat de stappen enkel van elkaar afhangen
 | 4 | De cursus staat in de publieke catalogus | 200; de cursus staat erin |
 | 5 | Student 3 schrijft in | 201; PENDING_PAYMENT |
 | 6 | Student 3 betaalt met EXTERNAL | 201; inschrijving CONFIRMED |
-| 7 | Admin bekijkt de roster | 200; 1 inschrijver, CONFIRMED |
+| 7 | Admin bekijkt de roster | 200; roster volgt het schema; 1 inschrijver, CONFIRMED |
 | 8 | De instructor registreert student 3 als PRESENT | 200 |
 | 9 | De instructor registreert een examenresultaat (90, geslaagd) | 201 |
-| 10 | Student 3 bekijkt `/exam-results/me` | 200; score 90, geslaagd |
+| 10 | Student 3 bekijkt `/exam-results/me` | 200; resultaten volgen het schema; score 90, geslaagd |
 | 11 | Student 3 bekijkt `/subscriptions/me` | 200; inschrijving CONFIRMED |
 
 #### TC-18 Scenario 2: HARD_CAP telt enkel CONFIRMED
