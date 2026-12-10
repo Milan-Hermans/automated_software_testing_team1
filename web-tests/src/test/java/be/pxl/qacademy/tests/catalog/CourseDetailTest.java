@@ -79,7 +79,7 @@ class CourseDetailTest {
 	void unknownCourseShowsNotFound(Page page) {
 		CourseDetailPage detail = new CourseDetailPage(page).open("00000000-0000-0000-0000-00000000dead");
 
-		assertThat(page.getByTestId("error-alert")).hasText("Course not found.");
+		assertThat(detail.errorAlert()).hasText("Course not found.");
 		assertThat(detail.title()).hasCount(0);
 	}
 

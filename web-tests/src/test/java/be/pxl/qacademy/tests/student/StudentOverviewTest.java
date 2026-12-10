@@ -3,14 +3,12 @@ package be.pxl.qacademy.tests.student;
 import be.pxl.qacademy.api.QAcademyApi.Course;
 import be.pxl.qacademy.api.QAcademyApi.User;
 import be.pxl.qacademy.config.Role;
-import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.factories.CourseFactory;
 import be.pxl.qacademy.fixtures.Author;
 import be.pxl.qacademy.fixtures.LoginAs;
 import be.pxl.qacademy.fixtures.Sessions;
 import be.pxl.qacademy.fixtures.TestData;
 import be.pxl.qacademy.fixtures.WebTest;
-import be.pxl.qacademy.pages.LoginPage;
 import be.pxl.qacademy.pages.MyAttendancePage;
 import be.pxl.qacademy.pages.MyCertificatesPage;
 import be.pxl.qacademy.pages.MyExamResultsPage;
@@ -81,8 +79,7 @@ class StudentOverviewTest {
 	@DisplayName("Een student zonder activiteit ziet overal een lege-staatmelding")
 	void emptyStates(Sessions sessions, TestData data) {
 		User user = data.user("STUDENT");
-		Page page = sessions.page(Role.ANONYMOUS);
-		new LoginPage(page).open().signInAndWaitForApp(user.username(), TestConfig.password());
+		Page page = sessions.signInAs(user.username());
 
 		assertThat(new MySubscriptionsPage(page).open().emptyMessage()).isVisible();
 		assertThat(new MyAttendancePage(page).open().emptyMessage()).isVisible();

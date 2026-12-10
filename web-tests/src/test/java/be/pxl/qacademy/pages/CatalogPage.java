@@ -19,6 +19,10 @@ public class CatalogPage extends BasePage {
 
 	// ---- filters ----
 
+	public Locator listPage() {
+		return page.getByTestId("course-list-page");
+	}
+
 	public Locator searchInput() {
 		return page.getByTestId("filter-q-input");
 	}
