@@ -103,7 +103,7 @@ Toolchain, versies, tags en rapporten: [`mobile-tests/README.md`](mobile-tests/R
 
 Het wachtwoord komt in alle pipelines uit de repository secret `QACADEMY_PASSWORD` (Settings > Secrets and variables > Actions). Ontbreekt het secret, dan stopt de workflow met een duidelijke fout.
 
-`main` is beschermd: wijzigingen komen er enkel via een pull request, en de stabiele web- en mobiele pipelines moeten groen zijn voor een merge.
+`main` is beschermd: wijzigingen komen er enkel via een pull request, en de stabiele web- en mobiele pipelines moeten groen zijn voor een merge. Een pull request die enkel documentatie wijzigt start die pipelines niet (padfilters); zo een PR merget een beheerder van de repo na nazicht.
 
 ## Bugrapporten
 

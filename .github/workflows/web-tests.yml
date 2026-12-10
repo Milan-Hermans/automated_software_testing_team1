@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       browser:
-        description: 'Welke browser? (chromium, firefox of webkit)'
+        description: 'Welke browser? (chromium, firefox, webkit of alle = de drie naast elkaar)'
         required: false
         default: 'chromium'
         type: string
@@ -27,6 +27,7 @@ on:
           - chromium
           - firefox
           - webkit
+          - alle
       suite:
         description: 'Welke tests? (full of smoke)'
         required: true
@@ -56,7 +57,9 @@ permissions:
   contents: read
 
 env:
-  BROWSER: ${{ inputs.browser || 'chromium' }}
+  # Browser voor de jobs zonder matrix (bekende bugs). Bij 'alle' is dat Chromium: een bug van de app hangt niet van
+  # de browser af. De stabiele tests en de smoketests lopen wel per browser (matrix 'browser' in die jobs).
+  BROWSER: ${{ inputs.browser != 'alle' && inputs.browser || 'chromium' }}
   # URL's van de SUT uit de repository variables (Settings > Secrets and variables > Actions > Variables).
   # Zonder variable valt de pipeline terug op de server van team 1, net als lokaal (pom.xml).
   BASE_URL: ${{ vars.BASE_URL || 'https://qacademya.duckdns.org' }}
@@ -72,12 +75,17 @@ jobs:
   # dus ze storen elkaar niet. Verdeling op basis van de gemeten duur (de auth-tests zijn het zwaarst).
   stable-tests:
     if: ${{ inputs.suite != 'smoke' }}
-    name: Stabiele tests (${{ inputs.browser || 'chromium' }}) / ${{ matrix.shard.name }}
+    name: Stabiele tests (${{ matrix.browser }}) / ${{ matrix.shard.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BROWSER: ${{ matrix.browser }}
     strategy:
       fail-fast: false
       matrix:
+        # Browser-matrix: de nachtelijke run en 'alle' testen in Chromium, Firefox en WebKit naast elkaar; een PR,
+        # een push en een gewone manuele run enkel in de gekozen browser (standaard Chromium).
+        browser: ${{ fromJSON((github.event_name == 'schedule' || inputs.browser == 'alle') && '["chromium","firefox","webkit"]' || format('["{0}"]', inputs.browser || 'chromium')) }}
         shard:
           - { name: auth-visitor, tests: '**/auth/VisitorAuthorizationTest,**/auth/LoginLogoutTest' }
           - { name: auth-rollen, tests: '**/auth/StudentAuthorizationTest,**/auth/InstructorAuthorizationTest' }
@@ -139,7 +147,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stable-tests-${{ inputs.browser || 'chromium' }}-${{ matrix.shard.name }}
+          name: stable-tests-${{ matrix.browser }}-${{ matrix.shard.name }}
           path: |
             web-tests/target/surefire-reports/
             web-tests/target/reports/
@@ -150,7 +158,7 @@ jobs:
   # Tests die een bekende bug in de SUT aantonen (@Tag("known-bug")): rood is hier de verwachting en blokkeert niets.
   known-bug-tests:
     if: ${{ inputs.suite != 'smoke' }}
-    name: Bekende bugs (${{ inputs.browser || 'chromium' }})
+    name: Bekende bugs (${{ inputs.browser != 'alle' && inputs.browser || 'chromium' }})
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 30
@@ -209,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: known-bug-tests-${{ inputs.browser || 'chromium' }}
+          name: known-bug-tests-${{ env.BROWSER }}
           path: |
             web-tests/target/surefire-reports/
             web-tests/target/reports/
@@ -221,9 +229,15 @@ jobs:
   # Blokkerend, net als de stabiele tests.
   smoke-tests:
     if: ${{ inputs.suite == 'smoke' }}
-    name: Smoketests (${{ inputs.browser || 'chromium' }})
+    name: Smoketests (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      BROWSER: ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON((github.event_name == 'schedule' || inputs.browser == 'alle') && '["chromium","firefox","webkit"]' || format('["{0}"]', inputs.browser || 'chromium')) }}
     steps:
       - name: Code ophalen
         uses: actions/checkout@v4
@@ -278,10 +292,42 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-tests-${{ inputs.browser || 'chromium' }}
+          name: smoke-tests-${{ matrix.browser }}
           path: |
             web-tests/target/surefire-reports/
             web-tests/target/reports/
             web-tests/target/playwright/
           if-no-files-found: warn
           retention-days: 30
+
+  # Bonus: automatisch een issue (bugrapport) voor elke test die onverwacht faalt. Enkel voor runs op main (nachtelijk,
+  # manueel of via de Full suite), niet voor pull requests: daar staat de fout al bij de PR.
+  # Geen dubbels: één issue per test en browser, bijgewerkt bij elke volgende run en gesloten zodra de test weer
+  # slaagt. Tests van bekende bugs krijgen geen issue (die hebben al een bugrapport). Zie .github/scripts/ci-issues.py.
+  issues:
+    name: Automatische issues
+    needs: [stable-tests, known-bug-tests, smoke-tests]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Testresultaten van deze run ophalen
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-tests-*'
+          path: artifacts
+
+      - name: Issues aanmaken, bijwerken of sluiten
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOB_RESULT: ${{ (needs.stable-tests.result == 'failure' || needs.smoke-tests.result == 'failure') && 'failure' || 'success' }}
+        run: python3 .github/scripts/ci-issues.py artifacts --level web --job-result "$JOB_RESULT"

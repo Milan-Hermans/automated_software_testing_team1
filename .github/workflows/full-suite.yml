@@ -12,6 +12,10 @@ name: Full suite (API + web + mobile)
 # - Tests die een gemelde bug van de app aantonen (bug-reports/) draaien wel mee, maar blokkeren niet: ze staan apart in
 #   de samenvatting van het niveau, met een link naar het bugrapport. Rood is daar verwacht.
 # - Een falend niveau stopt het volgende niet.
+#
+# Rapport: de job "Overzicht" maakt één testrapport voor de hele run (API, web en mobiel samen): artifact "testrapport"
+# (testrapport.html) en dezelfde samenvatting in de Summary. Zie .github/scripts/test-report.py.
+# Issues: elk niveau maakt automatisch een issue voor een onverwacht falende test (zie .github/scripts/ci-issues.py).
 on:
   workflow_dispatch:
     inputs:
@@ -23,6 +27,14 @@ on:
         options:
           - full
           - smoke
+      browser:
+        description: 'Web: chromium, of alle = Chromium, Firefox en WebKit naast elkaar (browser-matrix)'
+        required: true
+        default: 'chromium'
+        type: choice
+        options:
+          - chromium
+          - alle
 
 permissions:
   contents: read
@@ -31,6 +43,10 @@ jobs:
   api:
     name: API (Newman)
     uses: ./.github/workflows/api-tests.yml
+    # issues: write voor de job "Automatische issues" in de aangeroepen workflow.
+    permissions:
+      contents: read
+      issues: write
     with:
       suite: ${{ inputs.suite }}
     secrets: inherit
@@ -40,8 +56,12 @@ jobs:
     needs: api
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/web-tests.yml
+    permissions:
+      contents: read
+      issues: write
     with:
       suite: ${{ inputs.suite }}
+      browser: ${{ inputs.browser }}
     secrets: inherit
 
   mobile:
@@ -49,6 +69,9 @@ jobs:
     needs: web
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/mobile-tests.yml
+    permissions:
+      contents: read
+      issues: write
     with:
       tags: ${{ inputs.suite == 'smoke' && '@smoke' || '' }}
     secrets: inherit
@@ -59,26 +82,46 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Overzicht in de samenvatting
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      # Alle artifacts van de run (API, web en mobiel), elk in een eigen map.
+      - name: Testresultaten van alle niveaus ophalen
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Eén testrapport voor de hele run maken
         env:
           SUITE: ${{ inputs.suite }}
           API: ${{ needs.api.result }}
           WEB: ${{ needs.web.result }}
           MOBILE: ${{ needs.mobile.result }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          BUGS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/bug-reports/README.md
         run: |
-          label() { case "$1" in success) echo "✅ geslaagd (poort groen)";; failure) echo "❌ onverwachte fout";; cancelled) echo "⚪ geannuleerd";; skipped) echo "⚪ overgeslagen";; *) echo "$1";; esac; }
+          python3 .github/scripts/test-report.py artifacts --out testrapport --suite "$SUITE" \
+            --title "QAcademy: testrapport full suite ($SUITE)" --job "api=$API" --job "web=$WEB" --job "mobiel=$MOBILE"
+          cat testrapport/testrapport.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Testrapport bewaren
+        id: upload-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: testrapport
+          path: testrapport/
+          retention-days: 30
+
+      - name: Uitleg en link naar het rapport
+        env:
+          REPORT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+          BUGS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/bug-reports/README.md
+          ISSUES_URL: ${{ github.server_url }}/${{ github.repository }}/issues?q=is%3Aissue+is%3Aopen+label%3Aci-fout
+        run: |
           {
-            echo "## Full suite ($SUITE): overzicht"
             echo ""
-            echo "| Niveau | Poort (onze tests) | Bekende bugs (verwacht rood) |"
-            echo "|---|---|---|"
-            echo "| API (Newman) | $(label "$API") | in de samenvatting van de job *API*, met link naar het bugrapport |"
-            echo "| Web (Playwright) | $(label "$WEB") | in de samenvatting van de job *Bekende bugs* |"
-            echo "| Mobiel (Appium) | $(label "$MOBILE") | in de samenvatting van de ronde *bekende-bugs* |"
+            echo "📄 **Testrapport van de hele run:** [testrapport downloaden]($REPORT_URL) (zip, open \`testrapport.html\`)"
             echo ""
-            echo "- **Poort groen** = alle tests die niet bij een bekende bug horen slagen. **Onverwachte fout** = een fout in onze testcode of een nieuwe bug: zonder bugrapport mag dat niet."
+            echo "- **Poort groen** = alle tests die niet bij een bekende bug horen slagen. **Rood** = een fout in onze testcode of een nieuwe bug: zonder bugrapport mag dat niet."
             echo "- Elke falende test van een bekende bug heeft een bugrapport: [bug-reports/README.md]($BUGS_URL)."
-            echo "- Per niveau staan de samenvatting (gefaalde tests en reden) bij de job en de volledige rapporten, screenshots en traces onder *Artifacts* van deze run: $RUN_URL"
+            echo "- Onverwacht falende tests krijgen automatisch een issue: [open issues met label ci-fout]($ISSUES_URL)."
+            echo "- Per niveau staan de samenvatting bij de job en de volledige rapporten (Newman, surefire met traces, Cucumber met screenshots) onder *Artifacts*."
           } >> "$GITHUB_STEP_SUMMARY"

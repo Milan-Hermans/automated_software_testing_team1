@@ -1,0 +1,37 @@
+name: Scripts (rapport en issues)
+
+# Tests van de hulpscripts in .github/scripts: het gecombineerde testrapport en de automatische issues
+# (geen dubbels, heropenen, sluiten, verzamel-issue). Tegen een nagebootste GitHub-API: er worden geen echte issues gemaakt.
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/scripts-tests.yml'
+      - '*/known-bugs.json'
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/scripts-tests.yml'
+      - '*/known-bugs.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unittests:
+    name: Unittests scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 installeren
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tests uitvoeren
+        run: python3 -W error::ResourceWarning -m unittest discover -s .github/scripts/tests -v
