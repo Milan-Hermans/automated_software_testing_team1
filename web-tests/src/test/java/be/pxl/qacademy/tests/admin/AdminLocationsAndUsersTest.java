@@ -14,6 +14,7 @@ import be.pxl.qacademy.fixtures.WebTest;
 import be.pxl.qacademy.pages.AdminCourseEditPage;
 import be.pxl.qacademy.pages.AdminLocationsPage;
 import be.pxl.qacademy.pages.AdminUsersPage;
+import be.pxl.qacademy.pages.CatalogPage;
 import be.pxl.qacademy.pages.LoginPage;
 import com.google.gson.JsonObject;
 import com.microsoft.playwright.Page;
@@ -116,10 +117,9 @@ class AdminLocationsAndUsersTest {
 
 		assertThat(users.row(email)).containsText("STUDENT");
 		assertThat(users.row(email)).containsText("Enabled");
-		LoginPage login = new LoginPage(sessions.page(Role.ANONYMOUS)).open();
-		login.signInAndWaitForApp(username, TestConfig.password());
-		assertThat(login.currentUsername()).hasText(username);
-		assertThat(login.navMySubscriptions()).isVisible();
+		CatalogPage app = new CatalogPage(sessions.signInAs(username));
+		assertThat(app.currentUsername()).hasText(username);
+		assertThat(app.navMySubscriptions()).isVisible();
 	}
 
 	@Test
@@ -133,9 +133,7 @@ class AdminLocationsAndUsersTest {
 		users.createUser(username, email, "Nieuwe", "Docent", TestConfig.password(), "INSTRUCTOR");
 
 		assertThat(users.row(email)).containsText("INSTRUCTOR");
-		LoginPage login = new LoginPage(sessions.page(Role.ANONYMOUS)).open();
-		login.signInAndWaitForApp(username, TestConfig.password());
-		assertThat(login.navMyCourses()).isVisible();
+		assertThat(new CatalogPage(sessions.signInAs(username)).navMyCourses()).isVisible();
 	}
 
 	@Test
@@ -145,7 +143,7 @@ class AdminLocationsAndUsersTest {
 
 		users.newUserButton().click();
 
-		assertThat(users.roleSelect().locator("option")).hasText(new String[] {"STUDENT", "INSTRUCTOR"});
+		assertThat(users.roleOptions()).hasText(new String[] {"STUDENT", "INSTRUCTOR"});
 	}
 
 	@Test
@@ -193,9 +191,7 @@ class AdminLocationsAndUsersTest {
 
 		users.toggleEnabledButton(user.email()).click();
 		assertThat(users.row(user.email())).containsText("Enabled");
-		LoginPage allowed = new LoginPage(sessions.page(Role.ANONYMOUS)).open();
-		allowed.signInAndWaitForApp(user.username(), TestConfig.password());
-		assertThat(allowed.currentUsername()).hasText(user.username());
+		assertThat(new CatalogPage(sessions.signInAs(user.username())).currentUsername()).hasText(user.username());
 	}
 
 	@Test

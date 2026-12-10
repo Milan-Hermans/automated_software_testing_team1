@@ -30,7 +30,6 @@ public class LoginPage extends BasePage {
 		return page.locator("#kc-login");
 	}
 
-	/** Foutmelding van Keycloak bij ongeldige gegevens. */
 	/**
 	 * Foutmelding van Keycloak: bij een verkeerd wachtwoord onder het gebruikersnaamveld, bij een uitgeschakeld account
 	 * (sinds half november 2026) als melding bovenaan het formulier.

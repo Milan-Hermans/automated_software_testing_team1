@@ -3,6 +3,7 @@ package be.pxl.qacademy.fixtures;
 import be.pxl.qacademy.config.Role;
 import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.pages.CatalogPage;
+import be.pxl.qacademy.pages.LoginPage;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
@@ -25,6 +26,13 @@ public final class Sessions {
 	/** De pagina van een rol; de eerste keer wordt de catalogus geopend en gewacht tot de app klaar is. */
 	public Page page(Role role) {
 		return pages.computeIfAbsent(role, this::openSession);
+	}
+
+	/** Logt een gebruiker zonder opgeslagen sessie (bv. net aangemaakt) in via de anonieme sessie en wacht tot de app klaar is. */
+	public Page signInAs(String username) {
+		Page page = page(Role.ANONYMOUS);
+		new LoginPage(page).open().signInAndWaitForApp(username, TestConfig.password());
+		return page;
 	}
 
 	private Page openSession(Role role) {

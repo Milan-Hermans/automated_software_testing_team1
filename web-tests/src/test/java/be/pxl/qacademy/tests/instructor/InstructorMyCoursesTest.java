@@ -3,7 +3,6 @@ package be.pxl.qacademy.tests.instructor;
 import be.pxl.qacademy.api.QAcademyApi.Course;
 import be.pxl.qacademy.api.QAcademyApi.User;
 import be.pxl.qacademy.config.Role;
-import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.factories.CourseBuilder;
 import be.pxl.qacademy.factories.CourseFactory;
 import be.pxl.qacademy.fixtures.Author;
@@ -13,7 +12,6 @@ import be.pxl.qacademy.fixtures.TestData;
 import be.pxl.qacademy.fixtures.WebTest;
 import be.pxl.qacademy.pages.AttendancePage;
 import be.pxl.qacademy.pages.ExamResultsPage;
-import be.pxl.qacademy.pages.LoginPage;
 import be.pxl.qacademy.pages.MyCoursesPage;
 import be.pxl.qacademy.pages.SubscribersPage;
 import com.microsoft.playwright.Page;
@@ -51,8 +49,7 @@ class InstructorMyCoursesTest {
 
 		assertThat(new MyCoursesPage(page).open().row(theirs.title())).hasCount(0);
 
-		Page otherPage = sessions.page(Role.ANONYMOUS);
-		new LoginPage(otherPage).open().signInAndWaitForApp(other.username(), TestConfig.password());
+		Page otherPage = sessions.signInAs(other.username());
 		assertThat(new MyCoursesPage(otherPage).open().row(theirs.title())).isVisible();
 	}
 
@@ -78,8 +75,7 @@ class InstructorMyCoursesTest {
 	@DisplayName("Een instructor zonder toewijzingen ziet een lege-staatmelding")
 	void instructorWithoutCoursesSeesEmptyState(Sessions sessions, TestData data) {
 		User instructor = data.user("INSTRUCTOR");
-		Page page = sessions.page(Role.ANONYMOUS);
-		new LoginPage(page).open().signInAndWaitForApp(instructor.username(), TestConfig.password());
+		Page page = sessions.signInAs(instructor.username());
 
 		MyCoursesPage courses = new MyCoursesPage(page).open();
 

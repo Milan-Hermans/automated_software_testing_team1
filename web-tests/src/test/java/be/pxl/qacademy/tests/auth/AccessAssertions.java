@@ -3,6 +3,7 @@ package be.pxl.qacademy.tests.auth;
 import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.pages.BasePage;
 import be.pxl.qacademy.pages.CatalogPage;
+import be.pxl.qacademy.pages.LoginPage;
 import com.microsoft.playwright.Page;
 
 import java.util.regex.Pattern;
@@ -18,10 +19,11 @@ final class AccessAssertions {
 	/** Opent {@code path} rechtstreeks en verwacht dat de app de gebruiker naar de catalogus ("/") terugstuurt. */
 	static void assertRedirectedToCatalog(Page page, String path) {
 		page.navigate(TestConfig.baseUrl() + path);
-		new CatalogPage(page).waitForApp();
+		CatalogPage catalog = new CatalogPage(page);
+		catalog.waitForApp();
 
 		assertThat(page).hasURL(Pattern.compile("^" + BasePage.regexLiteral(TestConfig.baseUrl()) + "/?$"));
-		assertThat(page.getByTestId("course-list-page")).isVisible();
+		assertThat(catalog.listPage()).isVisible();
 	}
 
 	/**
@@ -32,8 +34,9 @@ final class AccessAssertions {
 	static void assertVisitorHasNoAccess(Page page, String path) {
 		page.navigate(TestConfig.baseUrl() + path);
 
-		assertThat(page.getByTestId("course-list-page").or(page.locator("#username"))).isVisible();
-		assertThat(page.getByTestId("logout-button")).hasCount(0);
+		CatalogPage catalog = new CatalogPage(page);
+		assertThat(catalog.listPage().or(new LoginPage(page).usernameInput())).isVisible();
+		assertThat(catalog.logoutButton()).hasCount(0);
 	}
 
 	/** Opent {@code path} rechtstreeks en verwacht dat de pagina met dit testid getoond wordt. */

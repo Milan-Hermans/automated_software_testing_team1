@@ -49,6 +49,10 @@ public class AdminUsersPage extends BasePage {
 		return page.getByTestId("user-password-input");
 	}
 
+	public Locator roleOptions() {
+		return roleSelect().locator("option");
+	}
+
 	public Locator roleSelect() {
 		return page.getByTestId("user-role-select");
 	}
