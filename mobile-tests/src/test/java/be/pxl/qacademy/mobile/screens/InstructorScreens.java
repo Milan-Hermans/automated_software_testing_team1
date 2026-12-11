@@ -46,9 +46,19 @@ public class InstructorScreens {
 	public void recordResult(String score, boolean passed) {
 		WebElement input = Waits.visibleByPrefix("result-score-input-");
 		String rowId = input.getAttribute("resource-id").substring("result-score-input-".length());
-		input.clear();
-		if (!score.isEmpty()) {
-			input.sendKeys(score);
+		// clear() werkt op een React Native-invoerveld niet altijd: dan blijft de vorige score staan en wordt de nieuwe
+		// erachter getypt (bv. "10185"). Daarom controleren we wat er echt in het veld staat.
+		for (int attempt = 0; attempt < 3; attempt++) {
+			input.clear();
+			if (!score.isEmpty()) {
+				input.sendKeys(score);
+			}
+			if (score.isEmpty() || score.equals(input.getText())) {
+				break;
+			}
+		}
+		if (!score.isEmpty() && !score.equals(input.getText())) {
+			throw new IllegalStateException("Score kon niet ingevuld worden: verwacht " + score + ", in het veld: " + input.getText());
 		}
 		WebElement passedSwitch = Waits.visible("result-passed-switch-" + rowId);
 		if (passed != Boolean.parseBoolean(passedSwitch.getAttribute("checked"))) {
