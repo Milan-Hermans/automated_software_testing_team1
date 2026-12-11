@@ -4,6 +4,8 @@ import be.pxl.qacademy.mobile.support.Gestures;
 import be.pxl.qacademy.mobile.support.Waits;
 import org.openqa.selenium.WebElement;
 
+import java.time.Duration;
+
 /**
  * Schermen van de instructor: My courses (instructor-course-&lt;slug&gt;) en Manage course met de tabs Attendance
  * (attendance-chip-&lt;userId&gt;-PRESENT|ABSENT|EXCUSED) en Results (per student result-score-input-, result-passed-switch-,
@@ -47,17 +49,18 @@ public class InstructorScreens {
 		WebElement input = Waits.visibleByPrefix("result-score-input-");
 		String rowId = input.getAttribute("resource-id").substring("result-score-input-".length());
 		// clear() werkt op een React Native-invoerveld niet altijd: dan blijft de vorige score staan en wordt de nieuwe
-		// erachter getypt (bv. "10185"). Daarom controleren we wat er echt in het veld staat.
-		for (int attempt = 0; attempt < 3; attempt++) {
+		// erachter getypt (bv. "10185"). Daarom wachten we tot het veld precies de score toont, en anders opnieuw.
+		// Het veld wordt asynchroon bijgewerkt, dus meteen na sendKeys uitlezen kan nog de oude waarde geven.
+		boolean filled = score.isEmpty();
+		for (int attempt = 0; attempt < 3 && !filled; attempt++) {
 			input.clear();
-			if (!score.isEmpty()) {
-				input.sendKeys(score);
-			}
-			if (score.isEmpty() || score.equals(input.getText())) {
-				break;
-			}
+			input.sendKeys(score);
+			filled = Waits.hasText(input, score, Duration.ofSeconds(3));
 		}
-		if (!score.isEmpty() && !score.equals(input.getText())) {
+		if (score.isEmpty()) {
+			input.clear();
+		}
+		if (!filled) {
 			throw new IllegalStateException("Score kon niet ingevuld worden: verwacht " + score + ", in het veld: " + input.getText());
 		}
 		WebElement passedSwitch = Waits.visible("result-passed-switch-" + rowId);
