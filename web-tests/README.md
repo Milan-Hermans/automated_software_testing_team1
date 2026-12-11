@@ -121,6 +121,14 @@ Lokaal kies je de browser met `-Dbrowser.type` (`chromium`, `firefox`, `webkit`)
 
 De job *Bekende bugs* draait in één browser (Chromium bij `alle`): een bug van de app hangt niet af van de browser. Elke browser heeft zijn eigen artifacts (`stable-tests-<browser>-<shard>`) en samenvatting.
 
+### WebKit
+
+In WebKit valt het Playwright-driverproces in CI soms weg ("Failed to read message from driver, pipe closed"). `BrowserHolder` start de browser dan opnieuw, zodat enkel de test die bezig was faalt en de rest van de shard doorloopt.
+
+Bij twee tests gebeurt het telkens, ook in de herkansing: `LoginLogoutTest.privatePageIsClosedAfterLogout` en `StudentOverviewTest.emptyStates`. Beide loggen eerst via het loginformulier van Keycloak in en openen daarna `/my-subscriptions`. Dan valt de driver weg, nog voor er een assertie loopt. Wachten tot de redirect afgerond is, hielp niet ([run 48737471732](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48737471732)). In Chromium en Firefox slagen beide tests, dus het gaat om de combinatie WebKit en CI, niet om een bug van de app.
+
+Daarom slaan we die twee tests in WebKit over (`assumeFalse(TestConfig.isWebKit(), ...)`); de reden staat in het rapport bij de overgeslagen test. In Chromium en Firefox blijven ze lopen, ook in de verplichte checks.
+
 ## Elke test bewust laten falen (mutatiecontrole)
 
 [`scripts/mutation-check.py`](scripts/mutation-check.py) bewijst voor elke stabiele testmethode dat ze iets aantoont: het past de laatste assertie aan (verwachte tekst + `#mutant`, aantal of statuscode + 1, of de assertie omgekeerd), draait enkel die test zonder retry, en eist dat hij faalt op precies die regel. Overleeft de mutant, dan probeert het de vorige assertie. Uitleg en voorbeelden: [root-README](../README.md#elke-test-bewust-laten-falen). In CI: Actions > **Mutatiecontrole web-tests**.

@@ -147,7 +147,7 @@ def _surefire_results(directory, level, variant, group, artifact, features=()):
                 status = "failed"
                 message = _first_line(problem.get("message") or problem.get("type") or problem.text)
             elif case.find("skipped") is not None:
-                status, message = "skipped", ""
+                status, message = "skipped", _first_line(case.find("skipped").get("message"))
             elif case.find("flakyFailure") is not None or case.find("flakyError") is not None:
                 flaky = case.find("flakyFailure") if case.find("flakyFailure") is not None else case.find("flakyError")
                 status, message = "flaky", _first_line(flaky.get("message") or flaky.get("type"))

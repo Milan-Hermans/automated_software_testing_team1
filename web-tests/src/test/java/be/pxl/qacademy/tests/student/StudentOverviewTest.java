@@ -3,6 +3,7 @@ package be.pxl.qacademy.tests.student;
 import be.pxl.qacademy.api.QAcademyApi.Course;
 import be.pxl.qacademy.api.QAcademyApi.User;
 import be.pxl.qacademy.config.Role;
+import be.pxl.qacademy.config.TestConfig;
 import be.pxl.qacademy.factories.CourseFactory;
 import be.pxl.qacademy.fixtures.Author;
 import be.pxl.qacademy.fixtures.LoginAs;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /** US S2: als student zie ik mijn inschrijvingen, mijn aanwezigheden en mijn examenresultaten. */
 @WebTest
@@ -78,6 +80,7 @@ class StudentOverviewTest {
 	@Test
 	@DisplayName("Een student zonder activiteit ziet overal een lege-staatmelding")
 	void emptyStates(Sessions sessions, TestData data) {
+		assumeFalse(TestConfig.isWebKit(), TestConfig.WEBKIT_DRIVER_CRASH);
 		User user = data.user("STUDENT");
 		Page page = sessions.signInAs(user.username());
 

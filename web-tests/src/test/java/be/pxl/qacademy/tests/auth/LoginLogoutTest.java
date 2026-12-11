@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /** US A1: als gebruiker log ik in en uit via Keycloak, met geldige én ongeldige credentials. */
 @WebTest
@@ -60,13 +61,13 @@ class LoginLogoutTest {
 	@Test
 	@DisplayName("Na uitloggen geeft een privé-URL geen toegang meer")
 	void privatePageIsClosedAfterLogout(Page page) {
+		assumeFalse(TestConfig.isWebKit(), TestConfig.WEBKIT_DRIVER_CRASH);
 		LoginPage login = new LoginPage(page).open();
 		login.signInAndWaitForApp(Role.STUDENT_FRESH.username(), TestConfig.password());
 		login.logout();
 
 		page.navigate(TestConfig.baseUrl() + "/my-subscriptions");
-		// Eerst de redirect laten afronden (de app stuurt door naar de catalogus of naar Keycloak). WebKit in CI liet het
-		// Playwright-driverproces crashen als we tijdens die redirect al op de pagina wachtten.
+		// Eerst de redirect laten afronden: de app stuurt door naar de catalogus of naar Keycloak.
 		page.waitForURL(url -> !url.endsWith("/my-subscriptions"));
 		page.waitForLoadState();
 

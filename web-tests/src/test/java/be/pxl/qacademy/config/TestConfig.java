@@ -25,6 +25,14 @@ public final class TestConfig {
 		return System.getProperty("browser.type", "chromium");
 	}
 
+	public static boolean isWebKit() {
+		return "webkit".equals(browserType());
+	}
+
+	/** Reden om een test in WebKit over te slaan: zie "Browsers (browser-matrix)" in web-tests/README.md. */
+	public static final String WEBKIT_DRIVER_CRASH = "Overgeslagen in WebKit: na een login via Keycloak en de navigatie naar "
+			+ "/my-subscriptions valt het Playwright-driverproces in CI weg (pipe closed), ook in de herkansing. In Chromium en Firefox slaagt deze test.";
+
 	public static boolean headless() {
 		return Boolean.parseBoolean(System.getProperty("headless", "true"));
 	}
