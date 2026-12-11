@@ -71,7 +71,10 @@ class CatalogBrowseTest {
 
 		CatalogPage catalog = new CatalogPage(page).open().search(course.title());
 
+		// Eerst wachten tot de zoekopdracht klaar is (de melding verschijnt), dan pas controleren dat de cursus ontbreekt:
+		// een controle op "niet zichtbaar" alleen zou ook slagen terwijl de catalogus nog laadt.
 		assertThat(catalog.emptyMessage()).isVisible();
+		assertThat(catalog.card(course.title())).hasCount(0);
 	}
 
 	@Test

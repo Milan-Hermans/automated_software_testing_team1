@@ -1,0 +1,104 @@
+name: Mutatiecontrole web-tests
+
+# PE 2: "Laat tests altijd eens bewust falen (bv. door een verwachte waarde aan te passen) om te zien dat ze iets
+# aantonen." Deze workflow doet dat voor elke stabiele web-test: per test wordt de assertie aangepast (verwachte
+# waarde of omgekeerd), de test uitgevoerd, en moet hij falen op precies die regel. Zie web-tests/scripts/mutation-check.py.
+#
+# Manueel starten via Actions > "Mutatiecontrole web-tests" > Run workflow (ongeveer 25 minuten, packages naast elkaar).
+# Ook elke zondag (zodat nieuwe tests ook gecontroleerd worden) en bij een PR die het script wijzigt.
+# Rood = een test die niets aantoont.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Enkel dit package (admin, auth, catalog, e2e, instructor, student); leeg = alle'
+        required: false
+        default: ''
+        type: string
+  schedule:
+    - cron: '0 5 * * 0'
+  # Bij een wijziging aan het script zelf: dan moet het bewijs opnieuw geleverd worden.
+  pull_request:
+    paths:
+      - 'web-tests/scripts/mutation-check.py'
+      - '.github/workflows/web-mutation-check.yml'
+
+concurrency:
+  group: qacademy-web-mutation-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BASE_URL: ${{ vars.BASE_URL || 'https://qacademya.duckdns.org' }}
+  KEYCLOAK_URL: ${{ vars.KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org/realms/qacademy' }}
+
+defaults:
+  run:
+    working-directory: web-tests
+
+jobs:
+  mutation-check:
+    name: Mutatiecontrole / ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.package && format('["{0}"]', inputs.package) || '["admin","auth","catalog","e2e","instructor","student"]') }}
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Java 21 installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: web-tests/pom.xml
+
+      - name: Secret controleren
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+        run: |
+          if [ -z "$QACADEMY_PASSWORD" ]; then
+            echo "::error::Repository secret QACADEMY_PASSWORD ontbreekt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Playwright-browsers cachen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('web-tests/pom.xml') }}
+
+      - name: Playwright-browser installeren
+        run: mvn -B -q org.codehaus.mojo:exec-maven-plugin:3.6.4:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"
+
+      - name: Elke test bewust laten falen
+        env:
+          QACADEMY_PASSWORD: ${{ secrets.QACADEMY_PASSWORD }}
+          # De browser is in de vorige stap geïnstalleerd; Playwright moet bij het starten niet alle browsers downloaden.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          python3 scripts/mutation-check.py --package "${{ matrix.package }}" --out target/mutation-report.json \
+            -- -Dbrowser.type=chromium "-Dbase.url=$BASE_URL" "-Dkeycloak.url=$KEYCLOAK_URL"
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          if [ -f target/mutation-report.md ]; then cat target/mutation-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      # Enkel het mutatierapport (JSON en Markdown), geen traces: die bevatten tokens.
+      - name: Mutatierapport bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report-${{ matrix.package }}
+          path: |
+            web-tests/target/mutation-report.json
+            web-tests/target/mutation-report.md
+          if-no-files-found: warn
+          retention-days: 30

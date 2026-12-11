@@ -8,6 +8,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 
 import java.util.Map;
@@ -18,6 +19,7 @@ final class BrowserHolder {
 
 	private static Playwright playwright;
 	private static Browser browser;
+	private static boolean shutdownHookAdded;
 	private static final Map<Role, String> STORAGE_STATES = new ConcurrentHashMap<>();
 
 	private BrowserHolder() {
@@ -39,18 +41,61 @@ final class BrowserHolder {
 				default -> playwright.chromium();
 			};
 			browser = browserType.launch(options);
-			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-				browser.close();
-				playwright.close();
-			}));
+			if (!shutdownHookAdded) {
+				Runtime.getRuntime().addShutdownHook(new Thread(BrowserHolder::closeQuietly));
+				shutdownHookAdded = true;
+			}
 		}
 		return browser;
+	}
+
+	/**
+	 * Een nieuwe browsercontext. Is de browser of het Playwright-driverproces weggevallen (in CI soms bij WebKit:
+	 * "pipe closed"), dan starten we beide opnieuw. Zonder dat zou elke volgende test in deze JVM falen met
+	 * "Playwright connection closed"; nu faalt enkel de test die bezig was (en krijgt die in CI zijn retry).
+	 */
+	static synchronized BrowserContext newContext(Browser.NewContextOptions options) {
+		try {
+			return browser().newContext(options);
+		} catch (PlaywrightException e) {
+			if (!connectionLost(e)) {
+				throw e;
+			}
+			System.err.println("Browser of Playwright-driver is weggevallen (" + e.getMessage() + "); opnieuw starten.");
+			closeQuietly();
+			return browser().newContext(options);
+		}
+	}
+
+	private static boolean connectionLost(PlaywrightException e) {
+		String message = String.valueOf(e.getMessage());
+		return message.contains("connection closed") || message.contains("pipe closed")
+				|| message.contains("Browser closed") || message.contains("Target closed") || message.contains("has been closed");
+	}
+
+	private static synchronized void closeQuietly() {
+		try {
+			if (browser != null) {
+				browser.close();
+			}
+		} catch (RuntimeException ignored) {
+			// al weg
+		}
+		try {
+			if (playwright != null) {
+				playwright.close();
+			}
+		} catch (RuntimeException ignored) {
+			// al weg
+		}
+		browser = null;
+		playwright = null;
 	}
 
 	/** De login van een rol als Playwright storageState (cookies + local storage); eenmalig via de echte Keycloak-login. */
 	static String storageState(Role role) {
 		return STORAGE_STATES.computeIfAbsent(role, r -> {
-			BrowserContext context = browser().newContext(new Browser.NewContextOptions().setViewportSize(1366, 900));
+			BrowserContext context = newContext(new Browser.NewContextOptions().setViewportSize(1366, 900));
 			try {
 				context.setDefaultTimeout(30_000);
 				Page page = context.newPage();

@@ -24,8 +24,9 @@ Hier houden we bij wat we wanneer gedaan hebben voor de tweede opdracht, het end
 | 17/11/2026 | Niek | Bugrapporten WEB-BUG-001 tot WEB-BUG-005 geschreven met stappen, verwacht en werkelijk resultaat, ernst en screenshots, en de overzichtstabel in `bug-reports/README.md`. |
 | 18/11/2026 | Milan | README's geschreven: die van `web-tests`, die van opdracht 2 en de hoofd-README, met een toelichting dat de mappenstructuur nog niet overeenkomt met de opdracht en binnenkort wordt aangepast. |
 | 19/11/2026 | Milan + Niek | Laatste controle van de repository op wachtwoorden en server-IP's en de pipeline klaargezet om manueel te starten. |
+| 10/12/2026 | Milan | Mutatiecontrole (`web-tests/scripts/mutation-check.py`, workflow `web-mutation-check.yml`): per stabiele test wordt een assertie bewust aangepast en moet de test op die regel falen. Twee catalogustests bleken te zwak en zijn aangescherpt. Browser-matrix: de web-tests draaien ook in Firefox en WebKit. `BrowserHolder` start de browser opnieuw als de driver crasht (gezien in WebKit), en `privatePageIsClosedAfterLogout` wacht op het einde van de redirect. |
 
 ## Opvolging
 
 - ~~De volledige suite lokaal en in GitHub Actions draaien en elke test die niet slaagt onderzoeken.~~ Gedaan: sinds 8 december is de job *Stabiele tests* groen (PR #9 `fix-web-tests`); elke rode test hoort bij een bugrapport (WEB-BUG-001 tot 008), zie `web-tests/known-bugs.json`.
-- Elke test bewust laten falen (een verwachte waarde aanpassen) om te zien dat de assertie iets aantoont, zoals de opdracht vraagt.
+- ~~Elke test bewust laten falen (een verwachte waarde aanpassen) om te zien dat de assertie iets aantoont, zoals de opdracht vraagt.~~ Gedaan op 10 december met de mutatiecontrole: 110 van 110 stabiele tests falen op de aangepaste assertie ([run](https://github.com/Milan-Hermans/automated_software_testing_team1/actions/runs/48642637478)).

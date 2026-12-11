@@ -184,3 +184,34 @@ jobs:
             mobile-tests/target/appium.log
           if-no-files-found: warn
           retention-days: 30
+
+  # Bonus: automatisch een issue (bugrapport) voor elk scenario dat onverwacht faalt (niet @known-bug).
+  # Enkel voor runs op main (nachtelijk, manueel of via de Full suite), niet voor pull requests.
+  # Geen dubbels: één issue per scenario, bijgewerkt bij elke volgende run en gesloten zodra het weer slaagt.
+  # Zie .github/scripts/ci-issues.py.
+  issues:
+    name: Automatische issues
+    needs: mobile-tests
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Testresultaten van deze run ophalen
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'mobile-tests-report-*'
+          path: artifacts
+
+      - name: Issues aanmaken, bijwerken of sluiten
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/ci-issues.py artifacts --level mobiel --job-result "${{ needs.mobile-tests.result }}"

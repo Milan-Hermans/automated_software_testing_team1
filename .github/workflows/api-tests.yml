@@ -1,6 +1,7 @@
 name: API tests (Newman)
 
-# Manueel starten via Actions > "API tests (Newman)" > Run workflow.
+# Manueel starten via Actions > "API tests (Newman)" > Run workflow. Draait ook elke nacht (vóór de web-tests om 03:00),
+# tegen team 1, en is aanroepbaar vanuit full-suite.yml (workflow_call).
 # De poort van deze pipeline: enkel fouten die niet bij een bugrapport horen (api-tests/known-bugs.json) maken hem rood.
 # Falende assertions door een bekende bug van de app staan apart in de samenvatting, met een link naar het bugrapport.
 # Ook aanroepbaar vanuit full-suite.yml (workflow_call), zonder dat de pipeline daardoor van de andere afhangt.
@@ -35,6 +36,18 @@ on:
         options:
           - full
           - smoke
+  # Elke nacht: de backend van de school verandert ook zonder commits van ons. Om 02:30, vóór de web-tests (03:00)
+  # en de mobiele tests (04:00), want de collectie reset de testdata van de gedeelde testaccounts.
+  schedule:
+    - cron: '30 2 * * *'
+
+# Nooit twee API-runs tegelijk: ze resetten dezelfde testdata.
+concurrency:
+  group: qacademy-api-tests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 defaults:
   run:
@@ -42,7 +55,7 @@ defaults:
 
 jobs:
   api-tests:
-    name: Postman-collectie via Newman (${{ inputs.environment }})
+    name: Postman-collectie via Newman (${{ inputs.environment || 'team1' }})
     runs-on: ubuntu-latest
     steps:
       - name: Code ophalen
@@ -82,13 +95,13 @@ jobs:
             FOLDERS=(--folder "00 Setup - testdata" --folder "01 Autorisatie" --folder "02 Publieke catalogus (US-01 - US-02)" --folder "99 Opruimen")
           fi
           npx newman run postman/collections/qacademy-api.postman_collection.json \
-            -e postman/environments/qacademy-${{ inputs.environment }}.postman_environment.json \
+            -e postman/environments/qacademy-${{ inputs.environment || 'team1' }}.postman_environment.json \
             --env-var "password=$QACADEMY_PASSWORD" \
             "${FOLDERS[@]}" \
             --suppress-exit-code \
             -r cli,htmlextra,junit,json \
             --reporter-htmlextra-export reports/newman-report.html \
-            --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment }}, ${SUITE})" \
+            --reporter-htmlextra-title "QAcademy API - PE 1 (${{ inputs.environment || 'team1' }}, ${SUITE})" \
             --reporter-junit-export reports/newman-report.xml \
             --reporter-json-export reports/newman-report.json
 
@@ -104,14 +117,14 @@ jobs:
       # test een bug vond; het rapport moet er dan net wel zijn.
       - name: Samenvatting in de Actions-tab
         if: always()
-        run: node tools/newman-summary.mjs reports/newman-report.json "QAcademy API - PE 1 (${{ inputs.environment }})" >> "$GITHUB_STEP_SUMMARY"
+        run: node tools/newman-summary.mjs reports/newman-report.json "QAcademy API - PE 1 (${{ inputs.environment || 'team1' }})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testrapport publiceren als artifact
         id: upload-report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: newman-report-${{ inputs.environment }}
+          name: newman-report-${{ inputs.environment || 'team1' }}
           path: api-tests/reports/
 
       # Rechtstreekse downloadlink naar het artifact bovenaan de samenvatting van de run.
@@ -119,9 +132,38 @@ jobs:
         if: always() && steps.upload-report.outputs.artifact-url != ''
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "📄 **HTML-testrapport:** [newman-report-${{ inputs.environment }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip, open \`newman-report.html\`)" >> "$GITHUB_STEP_SUMMARY"
+          echo "📄 **HTML-testrapport:** [newman-report-${{ inputs.environment || 'team1' }} downloaden](${{ steps.upload-report.outputs.artifact-url }}) (zip, open \`newman-report.html\`)" >> "$GITHUB_STEP_SUMMARY"
 
       # Poort: rood bij een fout die niet bij een bekend bugrapport hoort (onze testcode of een nieuwe bug).
       # Bekende bugs (api-tests/known-bugs.json) blokkeren niet: ze staan bovenaan in de samenvatting.
       - name: Poort (onverwachte fouten)
         run: node tools/newman-gate.mjs reports/newman-report.json
+
+  # Bonus: automatisch een issue (bugrapport) voor elke assertion die onverwacht faalt (niet in known-bugs.json).
+  # Enkel voor runs op main, niet voor pull requests. Geen dubbels: zie .github/scripts/ci-issues.py.
+  issues:
+    name: Automatische issues
+    needs: api-tests
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Testresultaten van deze run ophalen
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'newman-report-*'
+          path: artifacts
+
+      - name: Issues aanmaken, bijwerken of sluiten
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/ci-issues.py artifacts --level api --job-result "${{ needs.api-tests.result }}"
