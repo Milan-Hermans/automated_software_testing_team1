@@ -37,8 +37,19 @@ Runs van de voorbije dagen tonen, niet live uitvoeren. Elk teamlid komt aan het 
 |---|---|
 | Volledige suite in GitHub Actions | [`full-suite.yml`](../../.github/workflows/full-suite.yml) (en de drie losse pipelines) |
 | Minstens 2 runs | Actions > Full suite: twee runs met resultaat laten staan voor de presentatie |
-| Rapport per run | Summary van de run + artifacts per niveau (zie root-[README](../../README.md#eindopdracht-pe-4)) |
+| Rapport per run | Artifact *testrapport* (`testrapport.html`, `.md` en `.json`) en de Summary van de run, gemaakt door [`test-report.py`](../../.github/scripts/test-report.py); daarnaast de artifacts per niveau (zie root-[README](../../README.md#eindopdracht-pe-4)) |
 | Bugrapporten voor falende testen | [`bug-reports/`](../../bug-reports/) |
-| Geen wachtwoorden of tokens | Secret `QACADEMY_PASSWORD`; `.env` in `.gitignore` |
+| Geen wachtwoorden of tokens | Secret `QACADEMY_PASSWORD`; `.env` in `.gitignore`; [`redact-secrets.py`](../../.github/scripts/redact-secrets.py) schoont rapporten, traces en logs op |
 | README met uitvoeren en locatie van runs en rapporten | [root-README](../../README.md) |
 | Releaseadvies en spreekpunten | [`releaseadvies.md`](releaseadvies.md) |
+
+### Extra
+
+| Wat | Waar |
+|---|---|
+| Automatisch een issue bij een onverwacht falende test op `main`, zonder dubbels | [`ci-issues.py`](../../.github/scripts/ci-issues.py), in de API-, web- en mobiele pipeline |
+| Web-tests in Chromium, Firefox en WebKit ('s nachts en met `browser = alle`) | [`web-tests.yml`](../../.github/workflows/web-tests.yml) |
+| Stabiele web-tests in 4 shards tegelijk | [`web-tests.yml`](../../.github/workflows/web-tests.yml) |
+| Mutatiecontrole: elke stabiele web-test faalt aantoonbaar als zijn verwachte waarde verandert (110 van 110) | [`web-mutation-check.yml`](../../.github/workflows/web-mutation-check.yml), [`mutation-check.py`](../../web-tests/scripts/mutation-check.py) |
+| Nachtelijke API-run | [`api-tests.yml`](../../.github/workflows/api-tests.yml) |
+| Unittests van de CI-scripts | [`scripts-tests.yml`](../../.github/workflows/scripts-tests.yml) |

@@ -35,6 +35,7 @@ import xml.etree.ElementTree as ET  # invoer is ons eigen Surefire-rapport
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEST_DIR = os.path.join(ROOT, "src", "test", "java")
 TESTS_PKG = os.path.join(TEST_DIR, "be", "pxl", "qacademy", "tests")
+RUN_TIMEOUT = int(os.environ.get("MUTATION_RUN_TIMEOUT", "600"))
 ASSERT_START = re.compile(r"(?:(?:org\.junit\.jupiter\.api\.)?Assertions\.)?\b(assertThat|assertEquals|assertTrue|assertFalse|assertNotNull|assertNull)\(")
 JUNIT_FQN = "org.junit.jupiter.api.Assertions."
 
@@ -294,7 +295,12 @@ def run_test(cls, method, maven_args):
     cmd = ["mvn", "-B", "-q", "test", f"-Dtest={fqcn_glob}#{method}", "-DexcludedGroups=known-bug",
            "-Dsurefire.rerunFailingTestsCount=0", "-Dmaven.test.failure.ignore=true",
            "-Dsurefire.failIfNoSpecifiedTests=false"] + maven_args
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, check=False, cwd=ROOT, capture_output=True, text=True, timeout=RUN_TIMEOUT)
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        proc = subprocess.CompletedProcess(cmd, -1, out, f"\nafgebroken na {RUN_TIMEOUT} s")
+        return proc, []
     reports = glob.glob(os.path.join(ROOT, "target", "surefire-reports", f"TEST-*.{cls}.xml"))
     return proc, reports
 
