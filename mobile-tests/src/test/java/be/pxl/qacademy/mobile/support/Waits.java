@@ -84,6 +84,16 @@ public final class Waits {
 		return visible(AppiumBy.androidUIAutomator("new UiSelector().textStartsWith(\"" + text + "\")"), DEFAULT);
 	}
 
+	/** Wacht tot dit element precies {@code expected} toont; false na de timeout. */
+	public static boolean hasText(WebElement element, String expected, Duration timeout) {
+		try {
+			new WebDriverWait(DriverFactory.driver(), timeout).until(driver -> expected.equals(element.getText()));
+			return true;
+		} catch (TimeoutException e) {
+			return false;
+		}
+	}
+
 	/**
 	 * Wacht tot een element met een van deze test-id-voorvoegsels precies {@code expected} toont (bv. een melding die
 	 * een vorige foutmelding vervangt). Geeft {@code expected} terug, of na de timeout de teksten die er wel stonden,
