@@ -7,6 +7,7 @@ import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.WebElement;
 
+import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +29,8 @@ public class CatalogScreen {
 	private static final String MORE_ERROR = "catalog-more-error";
 	private static final String MORE_ERROR_RETRY = "catalog-more-error-retry";
 	private static final String TITLE_PREFIX = "course-title-";
+	/** Ruimer dan Waits.DEFAULT: op een CI-emulator duurt één scroll met controle 3 tot 4 seconden. */
+	private static final Duration ERROR_TIMEOUT = Duration.ofSeconds(45);
 	private static final Pattern COUNT = Pattern.compile("(\\d+) courses?");
 
 	public CatalogScreen waitUntilShown() {
@@ -73,7 +76,9 @@ public class CatalogScreen {
 
 	/** Wacht tot de kaart van deze cursus in de lijst staat (bv. na zoeken). */
 	public void waitForCourse(String slug) {
-		Waits.visible(TITLE_PREFIX + slug);
+		new WebDriverWait(DriverFactory.driver(), Waits.DEFAULT)
+				.withMessage("De cursus '" + slug + "' staat niet in de lijst")
+				.until(driver -> !driver.findElements(Waits.testId(TITLE_PREFIX + slug)).isEmpty());
 	}
 
 	public void openCourse(String slug) {
@@ -153,7 +158,13 @@ public class CatalogScreen {
 
 	/** Bovenaan of onderaan de lijst: blijft kijken en naar beneden scrollen tot een van beide er is (de request moet eerst falen). */
 	private static WebElement errorElement(String topId, String bottomId) {
-		return new WebDriverWait(DriverFactory.driver(), Waits.DEFAULT).until(driver -> {
+		// Het toetsenbord bedekt na het zoeken het grootste deel van de lijst: eerst sluiten, anders zijn er veel meer scrolls nodig.
+		if (DriverFactory.driver().isKeyboardShown()) {
+			DriverFactory.driver().hideKeyboard();
+		}
+		WebDriverWait wait = new WebDriverWait(DriverFactory.driver(), ERROR_TIMEOUT);
+		wait.withMessage("Geen foutmelding in de catalogus (" + topId + " of " + bottomId + ")");
+		return wait.until(driver -> {
 			for (String id : List.of(topId, bottomId)) {
 				List<WebElement> found = driver.findElements(Waits.testId(id));
 				if (!found.isEmpty()) {
